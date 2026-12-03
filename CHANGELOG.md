@@ -10,6 +10,30 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.7.1] – 2026-12-03
+
+### Changed
+
+- **GlassKit `^1.40.0` → `^1.42.1`.** Measured as before: the computed-style protocol over 8,905 elements on eight page types, 28 full-page pixel comparisons, and contrast on the demo's own backgrounds with the text hidden and the median of the ground. No size or position changed; 117 values in 20 patterns did, all colours, scrims and blur. What reaches the demo:
+  - **Tertiary buttons read brighter in the dark theme (1.42.0).** Their label is the control text at 85 % instead of the muted text at 65 %. The hero's second action goes from 4.00 to 5.55:1.
+  - **Controls on glass lie in a well (1.42.0, 1.42.1).** On a card, a list or an accordion item, tertiary buttons and badges take no blur of their own. In the dark theme the tertiary button lies in a dark well and the tinted badges on a darker scrim: the pricing card's action goes from 3.11 to 7.29:1, its "Beliebt" / "Popular" flag from 5.13 to 6.48:1, the badges in the decorative mockups from 3.78–4.30 to 4.81–5.36:1.
+  - **In the light theme** the badges' scrim is lighter, white at 50 % instead of 30 %. Their contrast stays at 4.90–5.12:1, and the pixel comparison finds 1 to 6 changed pixels on the home pages, none elsewhere.
+- **The no-JS light mirror** takes the seven lines GlassKit's changelog names and the token guard printed: `--gl-dialog-scrim`, `--gl-nested-well`, `--gl-nested-raised`, `--gl-nested-scrim`, `--gl-nested-control-text`, `--gl-color-control-text` and `--gl-tone-lift`. Without JavaScript the badges show the light theme's scrim.
+- **`npm audit fix`** resolves a new moderate advisory in `fast-xml-parser` within its range. RSS feed, sitemaps and `llms.txt` stay byte-identical. The 5 findings bound to Astro remain, as decided in [#22](https://github.com/JUNGHERZ/GlassKit-Web/issues/22).
+- **The family numbers** on the product page and in `llms.txt`: GlassKit Elements has 47 components now.
+- **`SKILL.md` §2c** names what GlassKit added for websites: tone badges, icon buttons and the theme toggle's auto state. Menu columns, folding lists, text-area actions and the table's fixed first column and row selection go with the app territory.
+
+### For derived projects
+
+- Take `src/styles/site.css` (seven mirror lines) and `SKILL.md`; bump GlassKit to `^1.42.1`; run `npm run check`, then `npm audit fix`, never with `--force`.
+- In the dark theme tertiary buttons read brighter, and on cards, lists and accordion items buttons and badges lie in a well. That is intended; a project that set `--gl-ctx-*` values on these surfaces itself keeps them. None of the five live projects does.
+
+### Template state at 1.7.1
+
+Astro 5 · GlassKit ^1.42.1 · everything else as at 1.7.0.
+
+---
+
 ## [1.7.0] – 2026-11-04
 
 ### Changed

@@ -19,7 +19,7 @@
 ## Family
 
 - [GlassKit](https://glasskit.jungherz.com/): the CSS foundation — 38 glassmorphism components, design tokens
-- [GlassKit Elements](https://glasskit-elements.jungherz.com/): 46 web components for application UIs
+- [GlassKit Elements](https://glasskit-elements.jungherz.com/): 47 web components for application UIs
 
 ## Optional
 

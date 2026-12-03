@@ -161,6 +161,16 @@ body { margin: 0; }
     --gl-dialog-control:       initial;
     --gl-badge-selected-color: initial;
     --gl-color-primary-on-glass: var(--gl-color-primary-text);
+    /* Bedienelemente auf Glas (GlassKit ≥ 1.42): Mulden, hellere Labels und die
+       Ton-Aufhellung gibt es nur im Dark-Theme, die Scrims unter getönten
+       Badges sind im Hellen weiß. */
+    --gl-dialog-scrim:         rgba(255, 255, 255, 0.50);
+    --gl-nested-well:          initial;
+    --gl-nested-raised:        initial;
+    --gl-nested-scrim:         rgba(255, 255, 255, 0.50);
+    --gl-nested-control-text:  initial;
+    --gl-color-control-text:   initial;
+    --gl-tone-lift:            initial;
   }
   /* Oberflächen-Presets (GlassKit ≥ 1.24, data-surface am <html>): Ohne
      data-theme griffe sonst der Glas-Spiegel oben. Werte = GlassKits
