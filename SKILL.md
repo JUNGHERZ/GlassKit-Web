@@ -156,7 +156,7 @@ section lead; never introduce raster/stock imagery for these purposes.
 
 ### 2c. GlassKit building blocks vs. the glw layer
 
-GlassKit keeps growing (38 components since 1.32, plus the droplet module in 1.27). Before adding a `glw-` block,
+GlassKit keeps growing (45 components since 1.44, plus the droplet module in 1.27). Before adding a `glw-` block,
 check whether GlassKit already has it — and know where the website layer stays
 separate on purpose:
 
@@ -169,6 +169,10 @@ separate on purpose:
 | `.glass-badge--md` (1.33) | A chip to choose with, e.g. a blog tag filter: 36 px high | — |
 | `.glass-badge--tone` with `--gl-badge-tone` (1.42) | Chips in a colour of the project's own for kinds that are no states: blog categories, service lines, teams. Any tone reads 4.5:1 in both themes without a text colour per tone | — |
 | `.glass-btn--icon` (1.42) | A square button for an icon alone, e.g. share or close; give it an `aria-label` | — |
+| `.glass-status--info`, `--success`, `--warning`, `--error` and `--sm` (1.43) | A hint in a state's colour in a section or under a field: tinted box, coloured icon, text at 5:1 | `Contact`'s result keeps `.glw-status--success` / `--error`, a border and an icon in the state colour on the plain status. GlassKit's tones would tint the whole box, a visible change; site.js sets the class names |
+| `.glass-code` (1.44) | A command, an embed snippet or a webhook body to copy, in a blog post or on a docs page: a `<figure>` with a caption and a copy button | — |
+| `.glass-pager` (1.44) | The foot of a long blog index or list: the range, the pages, previous and next | — |
+| `.glass-modal--media` (1.43) | A picture shown whole over the page, e.g. a gallery's lightbox | — |
 | `.glass-theme-toggle` with `.icon-auto` and `data-theme-mode="auto"` (1.41) | A third state that shows the page follows the system | The template's toggle has two states and starts from the system preference; a third needs the script from GlassKit's SKILL.md and a change to the bootstrap in BaseLayout |
 | `.glass-list--grid` (1.34) | Tiles side by side: link tiles, opening hours | The card grids of `Features` and `Cases`: full cards with their own copy, not list rows |
 | `.glass-avatar` (early) | Real team photos (`<img>` inside, `object-fit: cover`), neutral initials on glass; any size through `--gl-avatar-size` (1.37) | LUMEN's `.glw-avatar`: initials on a filled brand gradient, a different look rather than a variant — swap to `.glass-avatar` when a project brings photos |
@@ -178,7 +182,7 @@ separate on purpose:
 | `.glass-toast` + `__action` / `__close` (1.19) | JS-driven transient notices; `popover="manual"` (1.39) lifts one above an open modal or sheet | Form results: `Contact` keeps the inline `glass-status` next to the form — it persists and needs no JS to be read |
 | `.glass-sheet` (1.15) | App-like bottom sheets | The mobile menu: `<details>`-based, must work without JS |
 | `.glass-input-wrap` + `__prefix` / `__suffix` (1.22) | A unit, icon or button inside a field: price calculator, newsletter field with a send icon | — |
-| `.glass-skeleton` (1.14), `.glass-calendar`, `.glass-date-strip`, `.glass-image-picker` (1.16), `.glass-tooltip`, `.glass-menu`, `.glass-tree` (1.32), `.glass-input-group--label-end` and `__counter` (1.33, 1.37), `.glass-accordion__summary` and settings rows through `--label-start` + `--full` on toggle, checkbox and radio (1.39), `.glass-menu--columns`, `.glass-list__fold`, `.glass-textarea-wrap`, `.glass-table--sticky-first` and row selection (1.42) | Rarely on a static marketing site — app territory (GlassKit Elements) | — |
+| `.glass-skeleton` (1.14), `.glass-calendar`, `.glass-date-strip`, `.glass-image-picker` (1.16), `.glass-tooltip`, `.glass-menu`, `.glass-tree` (1.32), `.glass-input-group--label-end` and `__counter` (1.33, 1.37), `.glass-accordion__summary` and settings rows through `--label-start` + `--full` on toggle, checkbox and radio (1.39), `.glass-menu--columns`, `.glass-list__fold`, `.glass-textarea-wrap`, `.glass-table--sticky-first` and row selection (1.42), list cards and stacked rows, `.glass-dropzone` (1.43), `.glass-month`, `.glass-split`, `.glass-chip-field`, the small figures `.glass-distribution`, `.glass-meter`, `.glass-columns` and `.glass-figure-line` (1.44) | Rarely on a static marketing site — app territory (GlassKit Elements) | — |
 
 If a "not for" case changes upstream (e.g. `.glass-segmented` learns links or
 wrapping labels), migrate per the rule in §4 and register the pair in
@@ -528,6 +532,11 @@ quietly — that is what the guards are for.
      an upstream fix. Example: badge text colours forced for contrast before
      GlassKit 1.7.0; their light-mode half restores the very ink 1.7.0
      replaced. Remove such workarounds once the upstream fix is in.
+   - Boxes of the project's own with `position: absolute` that run past the
+     end of the page: since GlassKit 1.44.5 `.glass-bg` clips
+     (`overflow: clip`), so they are cut there. Keep them inside, or open them
+     in the top layer (`[popover]`). A `position: sticky` inside `.glass-bg`
+     sticks to the window now.
 10. **New opt-in sections/features** (new files under `src/components/` since
     the last sync): do NOT copy silently. List them with a one-line purpose
     each (from §2's catalog) and **ask the user per feature** whether to adopt

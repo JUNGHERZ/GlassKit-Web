@@ -171,6 +171,19 @@ body { margin: 0; }
     --gl-nested-control-text:  initial;
     --gl-color-control-text:   initial;
     --gl-tone-lift:            initial;
+    /* Info-Ton, Figuren, Monat, Split und Pager (GlassKit ≥ 1.43, 1.44): nur
+       ihre hellen Werte, die meisten Bausteine nutzt die Demo nicht. */
+    --gl-color-info:           #007aff;
+    --gl-color-info-on-surface: color-mix(in srgb, var(--gl-color-info) 72%, #000000);
+    --gl-palette-1:            #0076cb;
+    --gl-palette-2:            #b87500;
+    --gl-palette-3:            #a93163;
+    --gl-figure-muted:         #7b868e;
+    --gl-meter-track:          rgba(255, 255, 255, 0.30);
+    --gl-figure-label-color:   initial;
+    --gl-month-dot-shade:      35%;
+    --gl-split-scrim:          initial;
+    --gl-pager-current-rim:    initial;
   }
   /* Oberflächen-Presets (GlassKit ≥ 1.24, data-surface am <html>): Ohne
      data-theme griffe sonst der Glas-Spiegel oben. Werte = GlassKits
@@ -1858,11 +1871,8 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
   overflow: hidden;
 }
 
-/* GlassKits display:flex würde das hidden-Attribut überstimmen
-   (Author-CSS schlägt das UA-Stylesheet) – daher explizit: */
-.glw-status[hidden] { display: none; }
-
-/* Status-Varianten auf GlassKit glass-status */
+/* Status-Varianten auf GlassKit glass-status. Das hidden-Attribut setzt
+   GlassKit seit 1.44.1 selbst durch, für jedes Element mit glass-Klasse. */
 .glw-status--success { border-color: var(--gl-color-success); }
 .glw-status--success svg { stroke: var(--gl-color-success); }
 .glw-status--error { border-color: var(--gl-color-error); }

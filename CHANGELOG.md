@@ -10,6 +10,32 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.7.2] – 2026-12-17
+
+### Changed
+
+- **GlassKit `^1.42.1` → `^1.44.5`.** Seven releases and seven new components, 38 → 45. Measured as before: the computed-style protocol over 8,931 entries on eight page types, now with each page's scroll height, 28 full-page pixel comparisons, and PDF prints with and without JavaScript. No size, position or scroll height changed; 597 values in 46 patterns did. What reaches the demo:
+  - **Secondary buttons read darker in the dark theme (1.44.3).** Their label and icons are `#0e2530` instead of `#1a3a4a`, and so are the active audience button and the active language, which take the same ink. The hero's "Hochladen" goes from 7.28 to 9.60:1, the active segment from 8.20 to 10.81:1, the language pill from 8.00 to 10.55:1. The light theme is pixel-identical on every page.
+  - **`.glass-bg` clips instead of scrolling (1.44.5).** The page's wrapper was a scroll container. With `overflow: clip` a `position: sticky` inside it sticks to the window, and what runs past its end is cut. The demo has neither; its PDFs keep their page counts and sizes, with and without JavaScript.
+  - **Badges and buttons as wide as their text keep it on one line (1.44.0).** 427 values changed to `nowrap`; no box changed size at 1280 or 390 px.
+  - **`hidden` hides every GlassKit part (1.44.1).** The template's own `.glw-status[hidden]`, which kept the contact form's status hidden against GlassKit's `display: flex`, is gone; the smoke test checks that the status stays hidden until a submit.
+- **The no-JS light mirror** takes the eleven lines the token guard printed: `--gl-color-info`, `--gl-color-info-on-surface`, `--gl-palette-1` to `-3`, `--gl-figure-muted`, `--gl-meter-track`, `--gl-figure-label-color`, `--gl-month-dot-shade`, `--gl-split-scrim` and `--gl-pager-current-rim`.
+- **`npm audit fix`** resolves a critical advisory in `vite`, a dev server exposed to the network that could run code, and a moderate one in `semver`, both within their ranges. RSS feed, sitemaps, `llms.txt` and the JavaScript bundle stay byte-identical. Three new moderate findings, in `css-what`, `css-select` and `svgo` behind Astro's SVG optimisation, need Astro 7 like the others; they need crafted selectors or SVGs in a build, so the decision in [#22](https://github.com/JUNGHERZ/GlassKit-Web/issues/22) stands. 8 findings remain.
+- **The family numbers** on the product page and in `llms.txt`: GlassKit has 45 components now, GlassKit Elements 56.
+- **`SKILL.md`** names what GlassKit added for websites in §2c: status tones, the code block, the pager and the picture modal; the month, the split surface, the chip field and the small figures go with the app territory. §7 step 9 notes the clipping `.glass-bg`.
+
+### For derived projects
+
+- Take `src/styles/site.css` (eleven mirror lines, the status rule gone) and `SKILL.md`; bump GlassKit to `^1.44.5` in the same pass, since without GlassKit 1.44.1 the contact form's status shows before a submit; run `npm run check`, then `npm audit fix`, never with `--force`.
+- Look at boxes of the project's own with `position: absolute` that run past the end of the page: they are cut now (§7 step 9). None of the five live projects has one, or a `position: sticky`.
+- In the dark theme the secondary buttons, the active audience button and the active language read darker; that is intended.
+
+### Template state at 1.7.2
+
+Astro 5 · GlassKit ^1.44.5 · everything else as at 1.7.1.
+
+---
+
 ## [1.7.1] – 2026-12-03
 
 ### Changed
