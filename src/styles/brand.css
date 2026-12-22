@@ -20,6 +20,9 @@
      auskommentierten Blöcke unten — immer mit No-JS-Block.
    - Kontrast prüfen: Primary muss auf beiden Gründen funktionieren
      (Dark-Teal und Light-Grau) — im Zweifel Light-Variante dunkler.
+   - Eigener Seitengrund? Dann --gl-color-bg-dark und --gl-color-bg-mid
+     darauf setzen: Auf ihnen liegen die deckenden Flächen, die auch
+     Leser mit „Transparenz reduzieren“ bekommen (GlassKit ≥ 1.45).
    ============================================================ */
 
 

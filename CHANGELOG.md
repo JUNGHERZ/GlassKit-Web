@@ -10,6 +10,54 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.8.0] – 2026-12-22
+
+GlassKit 1.45 and 1.46 reorder the glass: what floats dims the page instead of covering it, and text on glass has tones of its own. GlassKit's parts follow by themselves; the template's own layer did not, so this release moves it onto the same order.
+
+### Changed
+
+- **GlassKit `^1.44.5` → `^1.46.0`.** The bump alone reached the demo in three places: the second line of list rows reads brighter on dark glass, checkboxes hold their input, and icons in primary buttons lost their fill (see below). Everything after this line is the template's own layer.
+- **The header is glass that dims.** Under the scrolled header the page used to shine through a milky pane, and the navigation stood on whatever passed: in the dark theme it read below 4.5:1 at 123 of 140 scroll positions, 2.02:1 over an orange button. It takes the glass of GlassKit's bars now (`--gl-float-dim-deep`), and its muted text and icons take GlassKit's tones for it. Lowest value over the whole page: navigation 2.02 → 10.75:1 in the dark theme and 2.95 → 6.51:1 in the light one, the inactive language 1.51 → 8.36:1 and 5.03 → 7.45:1. The colours still show through. Checked in Safari on an iPhone 17 with iOS 26.3 as well, in the simulator.
+- **Muted text on glass takes `--gl-color-text-muted-on-glass`.** 21 rules for cards, panes, leads and articles. Of 515 texts on six views of the demo, those below 4.5:1 (large text 3:1) go from 139 to 44 in the dark theme; what is left is white on the accent and the eyebrows, the brand's colour. Feature text goes from 3.67 to 4.96:1, process steps from 3.41 to 4.55:1, section leads from 3.73 to 5.06:1. The light theme is unchanged: the token is unset there.
+- **Reading cards on the short subpages lie on a scrim in the dark theme.** On the blog index and the legal pages the brightest part of the background lies right behind the cards. With `--gl-split-scrim`, which GlassKit uses for the panes of its split surface, blog teasers go from 3.15 to 5.54:1, legal text from 3.23 to 5.70:1 and "Read more" from 3.38 to 4.66:1.
+- **Icons in primary buttons are lines again.** GlassKit filled them until 1.44, so 1.4.0 had redrawn the hero's three icons as solid shapes. GlassKit 1.45 draws lines as in every other button, and the solid shapes came out hollow. The original line icons are back.
+- **`npm run check:markup` turned its third rule around.** It flagged open lines in those icons; now it names icons made only of closed shapes that do not say whether they are solid (`class="glass-icon--fill"`) or an outline (`fill="none"`). It also knows the flag menu's new base class.
+- **The no-JS light mirror** takes 21 lines, its preset rules 18, all printed by the token guard.
+- **`npm audit fix`** resolves four new high advisories (`parse5`, two packages behind it, `http-cache-semantics`); the build stays byte-identical. 8 findings remain, all bound to Astro 7 as decided in [#22](https://github.com/JUNGHERZ/GlassKit-Web/issues/22).
+
+### Fixed
+
+- **The flag menu for three and more languages had no glass.** Its panel stood on the page without any blur, in both themes, text on text. The header's `view-transition-name` cut everything inside it off from the page, and so did its `backdrop-filter` once scrolled. The name is gone: equal pixels stay equal while pages cross-fade. The glass lies on `.glw-header::before`, and the menu builds on `.glass-menu`. The demo has two languages and never showed the fault.
+- **Without JavaScript the header had no ground at all.** Only a script sets `.is-scrolled`, so the navigation lay bare on the content. The bar always shows there now.
+- **The badge on the showcase picture in the light theme** read 1.12:1, the light theme's dark ink on a dark picture. Its bar carries `data-theme="dark"` now, 5.03:1.
+- **Both points listed as "Known" are closed:** the feature text (since 1.5.0) and "Read more" on the blog cards (since 1.6.0).
+
+### Added
+
+- **"Reduce transparency" is honoured,** through GlassKit 1.45: every surface turns opaque and nothing blurs. The header follows, and so does the page without JavaScript.
+- **Four smoke tests,** for the header's glass, reduced transparency, muted text on glass and the icons, and a check of the bar without JavaScript.
+
+### Known
+
+- **The accent as text keeps the brand's colour.** Eyebrows in GlassKit's orange read 3.13:1 or more in the dark theme where the background is brightest, and about 2.2:1 in the light theme; `brand.css` has the opt-in for the light theme. White on the orange of primary buttons and avatars reads 2.66 to 3.15:1, GlassKit's look; `--gl-btn-primary-bg` and `--gl-color-primary-fill` change it.
+
+Measured in Chromium as before: 26 views in the computed-style protocol, every visible text against its rendered ground, the header at 123 to 140 scroll positions per theme, 21 full-page comparisons and PDF prints. No size, position or scroll height changed. In the light theme only the icons and the badge differ, besides the smoothing of the header's text at 390 px; in print the page counts stay.
+
+### For derived projects
+
+- Take `src/styles/site.css`, `scripts/` and `SKILL.md`, and bump GlassKit to `^1.46.0` in the same pass: the new rules need its tokens. Then `npm run check` and `npm audit fix`, never with `--force`.
+- **Look at the icons in primary buttons.** `check:markup` names each one made only of closed shapes. All five live projects have some, 13 in all. Solid ones get `class="glass-icon--fill"`, or go back to line icons as the template did.
+- Take `src/components/LanguageSwitcher.astro`, it holds no copy. The guard names its panel in every project that has the file, also with two languages, because the flag menu is in the source either way. Four of the five live projects have it.
+- Put `data-theme="dark"` on `.glw-media__bar` in the project's `Showcase`.
+- Rules of the project's own for `.glw-header`, for floating surfaces and for muted text on cards: §7 step 9.
+- From `tests/smoke.spec.ts` take the four new tests and the line for the bar without JavaScript.
+
+### Template state at 1.8.0
+
+Astro 5 · GlassKit ^1.46.0 · header and flag menu on GlassKit's floating glass · muted text in the tone of its ground · line icons in primary buttons · everything else as at 1.7.2.
+
+---
+
 ## [1.7.2] – 2026-12-17
 
 ### Changed

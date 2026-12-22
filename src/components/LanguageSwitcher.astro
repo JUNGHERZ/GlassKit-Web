@@ -55,9 +55,9 @@ const currentLabel = languages.find((l) => l.code === current)?.label ?? current
     <summary class="glass-pill" aria-label={`Sprache wählen – aktuell ${currentLabel}`}>
       <span class="glw-langmenu__flag" aria-hidden="true" set:html={flag(current)} />
     </summary>
-    <nav class="glw-langmenu__panel" aria-label="Sprache / Language">
+    <nav class="glass-menu glw-langmenu__panel" aria-label="Sprache / Language">
       {languages.map((l) => (
-        <a href={target(l.code)} lang={l.code} aria-current={l.code === current ? 'page' : undefined}>
+        <a class="glass-menu__item" href={target(l.code)} lang={l.code} aria-current={l.code === current ? 'page' : undefined}>
           <span class="glw-langmenu__flag" aria-hidden="true" set:html={flag(l.code)} />
           {l.label}
         </a>

@@ -16,11 +16,12 @@
       setzt davor den Skip-Link. Ein <main> in einer Seite oder Komponente
       ergäbe ein zweites, verschachteltes — ungültig und für Screenreader
       doppelt.
-   3. Icons in Primary-Buttons. GlassKit füllt sie (fill, stroke-width 0).
-      Offene Linien — ein Pfad ohne z, <line>, <polyline> — haben keine
-      Fläche: Sie verschwinden oder werden zu Dreiecken (ein Download-Pfeil
-      neben dem wichtigsten CTA). Überlagerte geschlossene Formen erkennt
-      die Regel nicht — die bleiben ein Fall für den Blick (SKILL.md §4).
+   3. Icons in Primary-Buttons. Seit GlassKit 1.45 sind sie Linien wie in
+      jedem anderen Button; vorher füllte GlassKit sie. Ein Icon nur aus
+      geschlossenen Formen kann beides sein: ein volles, das jetzt als
+      hohler Umriss erscheint, oder ein gewollter Umriss. Das sieht nur, wer
+      hinschaut — deshalb sagt das <svg> es selbst: class="glass-icon--fill"
+      für voll, fill="none" für Umriss (SKILL.md §4).
 
    Aufruf: npm run check:markup   (läuft auch als Teil von npm test)
    ============================================================ */
@@ -34,9 +35,11 @@ const GLASSKIT = resolve(root, 'node_modules/@jungherz-de/glasskit/glasskit.css'
 const SRC = resolve(root, 'src');
 const LAYOUTS = resolve(SRC, 'layouts');
 
-// override: glw-Klasse in site.css · base: GlassKit-Klasse darunter · since: Template-/GlassKit-Version
+// override: glw-Klasse in site.css · base: GlassKit-Klasse darunter · template/glasskit: seit welcher Version ·
+// note: was das Markup sonst noch braucht
 const PAIRS = [
   { override: 'glw-prose', base: 'glass-prose', template: '1.1.0', glasskit: '1.14.0' },
+  { override: 'glw-langmenu__panel', base: 'glass-menu', template: '1.8.0', glasskit: '1.46.0', note: 'glass-menu__item an den Links darin' },
 ];
 
 const EXT = new Set(['.astro', '.html', '.md', '.mdx', '.jsx', '.tsx', '.svelte', '.vue']);
@@ -71,7 +74,7 @@ for (const pair of PAIRS) {
       used = true;
       checked++;
       if (!hasClass(value, pair.base)) {
-        classProblems.push(`    ${relative(root, file)}:${lineOf(src, m.index)}  „${pair.override}" ohne „${pair.base}" → ${pair.base} ergänzen`);
+        classProblems.push(`    ${relative(root, file)}:${lineOf(src, m.index)}  „${pair.override}" ohne „${pair.base}" → ${pair.base} ergänzen${pair.note ? `, dazu ${pair.note}` : ''}`);
       }
     }
   }
@@ -97,7 +100,7 @@ for (const [file, src] of text) {
   }
 }
 
-// 3. Icons in Primary-Buttons: jede Teilform muss geschlossen sein
+// 3. Icons in Primary-Buttons: nur geschlossene Formen → voll oder Umriss, das <svg> muss es sagen
 const iconProblems = [];
 let primaryIcons = 0;
 const PRIMARY = /<(button|a|span)\b[^>]*\bclass=(?:"[^"]*\bglass-btn--primary\b[^"]*"|'[^']*\bglass-btn--primary\b[^']*')[^>]*>/g;
@@ -108,16 +111,11 @@ for (const [file, src] of text) {
     const svg = inner.match(/<svg[\s\S]*?<\/svg>/);
     if (!svg) continue;
     primaryIcons++;
-    const open = [];
-    if (/<(line|polyline)\b/.test(svg[0])) open.push('<line>/<polyline>');
-    for (const d of svg[0].matchAll(/<path\b[^>]*\sd="([^"]+)"/g)) {
-      for (const sp of d[1].split(/(?=[Mm])/).map((x) => x.trim()).filter(Boolean)) {
-        if (!/[zZ]$/.test(sp)) open.push(`„${sp.length > 18 ? sp.slice(0, 18) + '…' : sp}"`);
-      }
-    }
-    if (open.length) {
-      iconProblems.push(`    ${relative(root, file)}:${lineOf(src, m.index)}  offen: ${open.slice(0, 3).join(', ')}${open.length > 3 ? ' …' : ''} → gefülltes Icon (geschlossene Formen) oder keins`);
-    }
+    const tag = svg[0].match(/<svg\b[^>]*>/)[0];
+    if (/\sfill=/.test(tag) || /glass-icon--fill/.test(tag)) continue;
+    const paths = [...svg[0].matchAll(/<path\b[^>]*\sd="([^"]+)"/g)].flatMap((d) => d[1].split(/(?=[Mm])/).map((x) => x.trim()).filter(Boolean));
+    if (/<(line|polyline)\b/.test(svg[0]) || paths.some((sp) => !/[zZ]$/.test(sp))) continue; // offene Linie: eindeutig ein Linien-Icon
+    iconProblems.push(`    ${relative(root, file)}:${lineOf(src, m.index)}  nur geschlossene Formen → am <svg> class="glass-icon--fill" (volles Icon) oder fill="none" (Umriss)`);
   }
 }
 
@@ -134,7 +132,7 @@ if (classProblems.length || landmarkProblems.length || iconProblems.length) {
     console.error('\n  Jede Seite braucht genau ein <main> — das aus der BaseLayout, mit dem Skip-Link davor.');
   }
   if (iconProblems.length) {
-    console.error('\n✗ Icons in Primary-Buttons mit offenen Linien — GlassKit füllt sie, die Linien verschwinden:\n');
+    console.error('\n✗ Icons in Primary-Buttons, die voll oder Umriss sein können — GlassKit zeichnet sie seit 1.45 als Umriss:\n');
     console.error(iconProblems.join('\n'));
   }
   console.error('\n  Hintergrund: SKILL.md §3 (Landmarks), §4 (Regeln) und §7 (Updates).\n');
@@ -143,5 +141,5 @@ if (classProblems.length || landmarkProblems.length || iconProblems.length) {
 
 console.log(
   `✓ Markup: ${checked} Override-Vorkommen mit GlassKit-Basis, <main> nur aus dem Layout, ` +
-    `Skip-Link vorhanden, ${primaryIcons} ${primaryIcons === 1 ? 'Icon' : 'Icons'} in Primary-Buttons geschlossen (GlassKit ${version}).`
+    `Skip-Link vorhanden, ${primaryIcons} ${primaryIcons === 1 ? 'Icon' : 'Icons'} in Primary-Buttons eindeutig (GlassKit ${version}).`
 );

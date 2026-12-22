@@ -13,13 +13,13 @@ html { scroll-behavior: smooth; }
 body { margin: 0; }
 
 /* Cross-Document View Transitions (MPA): sanfter Übergang bei Seitenwechseln.
-   Progressive Enhancement – Browser ohne Support navigieren normal. */
+   Progressive Enhancement – Browser ohne Support navigieren normal. Der Header
+   bekommt bewusst keinen eigenen view-transition-name: Gleiche Pixel bleiben
+   beim Überblenden ohnehin gleich, der Name aber machte ihn zur Grenze für
+   backdrop-filter – das Glas seiner Kinder sähe die Seite nicht mehr. */
 @view-transition {
   navigation: auto;
 }
-
-/* Header bleibt beim Seitenwechsel stabil statt mitzufaden */
-.glw-header { view-transition-name: glw-header; }
 
 ::selection { background: color-mix(in srgb, var(--gl-color-primary) 35%, transparent); }
 
@@ -33,6 +33,13 @@ body { margin: 0; }
    --glw-gradient-text-from nach --glw-gradient-text-to, ohne eigene Werte
    Primary → Primary-dark. Eine Marke mit dunkler Primärfarbe hellt beides im
    Dark-Theme auf — Rezept in brand.css. */
+
+/* Gedämpfter Text: --gl-color-text-muted steht direkt auf der Seite. Glas ist
+   im Dark-Theme heller, ebenso die Seite dort, wo ihr Aurora-Schein am
+   stärksten ist: Text auf Karten und Flächen, Einleitungen und Artikel nehmen
+   --gl-color-text-muted-on-glass (GlassKit ≥ 1.45, im Light-Theme ohne Wert,
+   dann gilt der gedämpfte Text). Auf dem Glas des Headers setzt der Header
+   beide Tokens auf den Ton für schwebendes Glas. */
 
 /* Fokus: GlassKits Bausteine markieren sich seit 1.40 selbst, deckend in
    --gl-focus-ring: Buttons mit einer Outline, Felder und das Akkordeon mit
@@ -184,6 +191,31 @@ body { margin: 0; }
     --gl-month-dot-shade:      35%;
     --gl-split-scrim:          initial;
     --gl-pager-current-rim:    initial;
+    /* Text auf Glas und das gewählte Element (GlassKit ≥ 1.45): die kräftigeren
+       Dark-Werte zurücknehmen, im Hellen liest sich der gedämpfte Text schon. */
+    --gl-color-text-muted-on-glass: initial;
+    --gl-selected-bg:          initial;
+    --gl-selected-shadow:      initial;
+    /* Das Glas für alles, was schwebt (GlassKit ≥ 1.46): Es dimmt die Seite
+       darunter, im Hellen hellt es sie auf. Reihenfolge der Filter beibehalten. */
+    --gl-float-dim:            contrast(0.15) brightness(1.7) saturate(2.4);
+    --gl-float-dim-deep:       contrast(0.10) brightness(1.818) saturate(3.4);
+    --gl-float-sheen:          linear-gradient(150deg, color-mix(in srgb, var(--gl-surface-1) 70%, transparent), color-mix(in srgb, var(--gl-surface-1) 30%, transparent));
+    --gl-float-sheen-deep:     var(--gl-float-sheen);
+    --gl-float-rim:            inset 1px 1px 1px -0.5px #ffffff, inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.80), inset 0 10px 22px -14px rgba(255, 255, 255, 0.90);
+    --gl-float-rim-flat:       var(--gl-float-rim);
+    --gl-float-border:         color-mix(in srgb, var(--gl-border-medium) 83%, transparent);
+    --gl-float-scrim:          rgba(255, 255, 255, 0.55);
+    --gl-color-text-muted-on-float: color-mix(in srgb, var(--gl-color-text-muted) 62%, var(--gl-color-text));
+    --gl-icon-on-float:        var(--gl-icon-default);
+    --gl-color-error-on-float: color-mix(in srgb, var(--gl-color-error-on-surface) 94%, #000000);
+    --gl-color-success-on-float: var(--gl-color-success-on-surface);
+    --gl-float-well:           rgba(255, 255, 255, 0.50);
+    --gl-float-hover:          color-mix(in srgb, var(--gl-color-text) 9%, transparent);
+    --gl-float-hover-rim:      none;
+    --gl-tab-bar-selected-bg:  var(--gl-selected-bg, linear-gradient(to bottom, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.88) 66%));
+    --gl-tab-bar-spotlight-strength: 24%;
+    --gl-gloss-droplet:        radial-gradient(60% 55% at 32% 12%, rgba(255,255,255,0.42) 0%, transparent 70%), radial-gradient(75% 60% at 50% 112%, rgba(255,255,255,0.18) 0%, transparent 70%);
   }
   /* Oberflächen-Presets (GlassKit ≥ 1.24, data-surface am <html>): Ohne
      data-theme griffe sonst der Glas-Spiegel oben. Werte = GlassKits
@@ -216,6 +248,26 @@ body { margin: 0; }
     --gl-inset-medium:         inset 0 0 0 transparent;
     --gl-inset-strong:         inset 0 0 0 transparent;
     --gl-inset-milk:           inset 0 0 0 transparent;
+    /* Ohne Durchsicht gibt es nichts zu dimmen: Was schwebt, liegt hier auf
+       einem deckenden Grund (GlassKit ≥ 1.46). */
+    --gl-dialog-glow-top:      initial;
+    --gl-gloss-droplet:        none;
+    --gl-float-dim:            initial;
+    --gl-float-dim-deep:       initial;
+    --gl-float-sheen:          initial;
+    --gl-float-sheen-deep:     initial;
+    --gl-float-rim:            initial;
+    --gl-float-rim-flat:       initial;
+    --gl-float-border:         initial;
+    --gl-float-base:           initial;
+    --gl-color-text-muted-on-float: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
+    --gl-icon-on-float:        var(--gl-icon-default);
+    --gl-color-error-on-float: var(--gl-color-error-on-surface);
+    --gl-color-success-on-float: var(--gl-color-success-on-surface);
+    --gl-float-well:           initial;
+    --gl-float-hover:          initial;
+    --gl-float-hover-rim:      initial;
+    --gl-tab-bar-selected-bg:  initial;
   }
 
   :root[data-surface="tint"]:not([data-theme]) {
@@ -269,7 +321,7 @@ body { margin: 0; }
 .glw-lead {
   font-size: clamp(1rem, 1.4vw, 1.125rem);
   line-height: 1.65;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   margin: 0;
   max-width: 62ch;
 }
@@ -283,7 +335,7 @@ body { margin: 0; }
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 50;
-  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background 0.3s ease;
   border-bottom: 1px solid transparent;
 }
 
@@ -292,23 +344,55 @@ body { margin: 0; }
    Seite 1. Muss NACH der .glw-header-Regel stehen (gleiche Spezifität). */
 @media print { .glw-header { position: absolute; } }
 
-.glw-header.is-scrolled,
-.glw-nav-open .glw-header {
-  background: var(--gl-surface-1);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
-  border-bottom-color: var(--gl-border-subtle);
+/* Das Glas der Leiste, sobald Inhalt unter ihr durchläuft. Es ist dasselbe wie
+   unter GlassKits Leisten am Fensterrand (≥ 1.46): Es deckt die Seite nicht ab,
+   es dimmt sie (--gl-float-dim-deep), und so liest sich die Navigation über
+   allem, was vorbeikommt. Es liegt auf ::before und nicht auf dem Header: Ein
+   Filter dort schnitte das Glas der Kinder (Sprachmenü) von der Seite ab und
+   sperrte position: fixed (Mobile-Menü) auf Header-Größe ein.
+   --glw-float-bed ist, was unter dem Schimmer liegt, wie GlassKits
+   --gl-float-bed: nichts – es sei denn, das Projekt setzt --gl-float-ground
+   oder ein Preset bzw. „Transparenz reduzieren“ verlangt eine deckende Fläche. */
+.glw-header::before {
+  --glw-float-bed: var(--gl-float-ground, var(--gl-float-base,
+    color-mix(in srgb, var(--gl-color-bg-dark) var(--gl-ground-opacity, 92%), transparent)));
+  content: '';
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: -1;
+  background:
+    var(--gl-float-sheen-deep, linear-gradient(to bottom, var(--gl-surface-3) 0%, var(--gl-surface-1) 100%)),
+    var(--glw-float-bed);
+  backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-float-dim-deep, brightness(1));
+  border-bottom: 1px solid var(--gl-border-subtle);
   box-shadow: var(--gl-shadow-btn);
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
-/* Bei offenem Mobile-Menü KEIN backdrop-filter auf dem Header:
-   ein Filter macht den Header zum Containing Block für position:fixed –
-   das Menü-Panel würde sonst auf Header-Größe eingesperrt. Stattdessen
-   solide Fläche passend zum Panel-Verlauf. */
-.glw-nav-open .glw-header {
-  background: var(--gl-color-bg-light);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+/* Ohne JavaScript setzt niemand is-scrolled: Dort steht die Leiste immer,
+   sonst läge die Navigation beim Scrollen nackt auf dem Inhalt. */
+.glw-header.is-scrolled::before,
+html:not(.js) .glw-header::before { opacity: 1; }
+
+/* Gedämpfter Text und Icons nehmen auf diesem Glas GlassKits Töne dafür. */
+.glw-header.is-scrolled,
+html:not(.js) .glw-header {
+  --gl-color-text-muted: var(--gl-color-text-muted-on-float);
+  --gl-color-text-muted-on-glass: var(--gl-color-text-muted-on-float);
+  --gl-color-control-text: var(--gl-color-text-muted-on-float);
+  --gl-icon-default: var(--gl-icon-on-float);
+  --gl-icon-strong: var(--gl-color-text);
+}
+
+/* Offenes Mobile-Menü: Kopf und Panel sind eine deckende Fläche, kein Glas. */
+.glw-nav-open .glw-header { background: var(--gl-color-bg-light); }
+.glw-nav-open .glw-header::before { opacity: 0; }
+
+/* Forced Colors: Schimmer und Filter fallen weg, die Leiste braucht Grund. */
+@media (forced-colors: active) {
+  .glw-header::before { --glw-float-bed: Canvas; }
 }
 
 .glw-header__inner {
@@ -452,7 +536,7 @@ body { margin: 0; }
   font-size: 13px;
   font-weight: var(--gl-font-weight-medium);
   letter-spacing: 0.04em;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   text-decoration: none;
   transition: var(--gl-transition-fast);
 }
@@ -484,39 +568,26 @@ body { margin: 0; }
 
 .glw-langmenu__flag svg { width: 100%; height: 100%; }
 
+/* Baut auf .glass-menu auf (das Markup trägt beide Klassen, die Links dazu
+   .glass-menu__item): Glas, Ecken, Töne, Hover und Fokus kommen von dort. */
 .glw-langmenu__panel {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
   z-index: 50;
   min-width: 200px;
-  padding: var(--gl-space-xs);
   display: flex;
   flex-direction: column;
-  background: var(--gl-surface-3);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
-  border: 1px solid var(--gl-border-medium);
-  border-radius: var(--gl-radius-card);
-  box-shadow: var(--gl-shadow-card), var(--gl-inset-strong);
 }
 
 .glw-langmenu[open] .glw-langmenu__panel { animation: glw-fade 0.2s ease both; }
 
 .glw-langmenu__panel a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--gl-radius-btn);
+  box-sizing: border-box;
   font-size: 15px;
   font-weight: var(--gl-font-weight-medium);
-  color: var(--gl-color-text);
   text-decoration: none;
-  transition: var(--gl-transition-fast);
 }
-
-.glw-langmenu__panel a:hover { background: var(--gl-surface-2); }
 
 .glw-langmenu__panel a[aria-current="page"] {
   background: var(--gl-surface-milk-strong);
@@ -545,7 +616,7 @@ body { margin: 0; }
   appearance: none;
   border: 0;
   background: transparent;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   font-family: inherit;
   font-size: 15px;
   font-weight: var(--gl-font-weight-medium);
@@ -897,7 +968,7 @@ body { margin: 0; }
 .glw-feature p {
   font-size: 15px;
   line-height: 1.6;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   margin: 0;
 }
 
@@ -991,7 +1062,7 @@ body { margin: 0; }
 .glw-bento__card p {
   font-size: 15px;
   line-height: 1.6;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   margin: 0;
 }
 
@@ -1077,12 +1148,12 @@ body { margin: 0; }
 .glw-avatar--teal { background: linear-gradient(135deg, #3ba9a0 0%, #1a5f66 100%); color: #fff; }
 
 .glw-post__name { font-size: 14px; font-weight: var(--gl-font-weight-semibold); color: var(--gl-color-text-heading); }
-.glw-post__meta { font-size: 12px; color: var(--gl-color-text-muted); }
+.glw-post__meta { font-size: 12px; color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted)); }
 
 .glw-post__text {
   font-size: 14px;
   line-height: 1.55;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   margin: 0 0 14px;
 }
 
@@ -1253,7 +1324,7 @@ body { margin: 0; }
 
 .glw-node small {
   font-size: 12px;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
 }
 
 .glw-node--core {
@@ -1313,7 +1384,7 @@ body { margin: 0; }
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
 }
 
 @media (max-width: 860px) {
@@ -1366,7 +1437,7 @@ body { margin: 0; }
 
 .glw-plan__tagline {
   font-size: 13.5px;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   margin: 0 0 18px;
 }
 
@@ -1385,7 +1456,7 @@ body { margin: 0; }
   color: var(--gl-color-text-heading);
 }
 
-.glw-plan__per { font-size: 13.5px; color: var(--gl-color-text-muted); }
+.glw-plan__per { font-size: 13.5px; color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted)); }
 
 .glw-plan ul {
   list-style: none;
@@ -1402,7 +1473,7 @@ body { margin: 0; }
   gap: 10px;
   font-size: 14.5px;
   line-height: 1.45;
-  color: var(--gl-card-text-color);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-card-text-color));
 }
 
 .glw-plan li svg {
@@ -1486,7 +1557,7 @@ body { margin: 0; }
 .glw-banner__note {
   margin: 18px 0 0;
   font-size: 13.5px;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
 }
 
 /* ---- 12. Footer ------------------------------------------------ */
@@ -1627,7 +1698,7 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
 .glw-step p {
   font-size: 15px;
   line-height: 1.6;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   margin: 0;
 }
 
@@ -1693,14 +1764,14 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   margin: 4px 0 14px;
 }
 
 .glw-case p {
   font-size: 14.5px;
   line-height: 1.6;
-  color: var(--gl-card-text-color);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-card-text-color));
   margin: 0 0 16px;
   flex: 1;
 }
@@ -1721,11 +1792,21 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
   gap: var(--gl-space-lg);
 }
 
+/* Lesekarten auf den kurzen Unterseiten (Blogübersicht, Rechtstexte): Dort liegt
+   der hellste Teil der Aurora direkt hinter der Karte, und auf dem Weiß des
+   Glases allein blieben Text und Akzent unter 4,5:1. Unter dem Glas liegt
+   deshalb GlassKits Abdunklung für Flächen mit Arbeitstext (nur im Dark-Theme;
+   auf den deckenden Oberflächen der Presets verschwindet sie darunter). */
+.glw-post-card,
+.glass-card.glw-prose {
+  background: linear-gradient(var(--gl-surface-2) 0 0), var(--gl-split-scrim, transparent);
+}
+
 .glw-post-card__meta {
   font-size: 13px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
 }
 
 .glw-post-card h2 {
@@ -1748,7 +1829,7 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
 .glw-post-card p {
   font-size: 15px;
   line-height: 1.6;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
   margin: 0 0 16px;
 }
 
@@ -1798,7 +1879,7 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
 
 .glw-prose--article p {
   font-size: 15.5px;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
 }
 
 .glw-prose--article ul,
@@ -1807,7 +1888,7 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
   display: grid;
   gap: 8px;
   font-size: 15.5px;
-  color: var(--gl-color-text-muted);
+  color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
 }
 
 .glw-prose--article li::marker { color: var(--gl-color-primary-text, var(--gl-color-primary)); }
@@ -1902,7 +1983,7 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
    oben bündig (.glass-prose > :first-child gewinnt). */
 .glw-prose :is(h2, h3) { margin: 1.4em 0 0.75em; }
 
-.glw-prose p { color: var(--gl-color-text-muted); }
+.glw-prose p { color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted)); }
 
 .glw-page__back {
   margin-top: 32px;

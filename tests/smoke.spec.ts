@@ -228,6 +228,70 @@ test('Glas: Karten behalten backdrop-filter im gebauten CSS', async ({ page }) =
   await expect(page.locator('.glass-card').first()).toHaveCSS('backdrop-filter', /blur\(/);
 });
 
+test('Header: Das Glas dimmt die Seite, seine Kinder sehen sie, Text nimmt den Ton dafür', async ({ page }) => {
+  // GlassKit ≥ 1.46: Was schwebt, deckt nicht ab, es dimmt, was darunter durchläuft. Das Glas liegt
+  // auf ::before: Ein Filter am Header selbst — oder ein view-transition-name — schnitte das Glas des
+  // Sprachmenüs darin von der Seite ab. Es stünde dann ohne Unschärfe auf dem Inhalt
+  await page.goto('');
+  test.skip(await page.locator('html').getAttribute('data-surface') !== null, 'Presets haben kein Glas');
+  await page.addStyleTag({ content: ':root { --gl-color-text-muted-on-float: rgb(1, 2, 3); }' });
+  const header = page.locator('.glw-header');
+  const glass = (prop: string) => header.evaluate((el, p) => getComputedStyle(el, '::before').getPropertyValue(p), prop);
+  const lang = page.locator('.glw-lang a:not([aria-current])').first();
+  expect(await glass('opacity')).toBe('0');
+  await expect(lang).not.toHaveCSS('color', 'rgb(1, 2, 3)');
+
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await expect(header).toHaveClass(/is-scrolled/);
+  await expect.poll(() => glass('opacity')).toBe('1');
+  expect(await glass('backdrop-filter')).toMatch(/^blur\(.+\) contrast\(.+\) brightness\(.+\) saturate\(.+\)$/);
+  for (const prop of ['backdrop-filter', 'filter', 'view-transition-name']) await expect(header, prop).toHaveCSS(prop, 'none');
+  await expect(lang).toHaveCSS('color', 'rgb(1, 2, 3)');
+});
+
+test('Transparenz reduzieren: Header deckend, nichts verschwimmt', async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await page.goto('');
+  await page.evaluate(() => window.scrollTo(0, 600));
+  const seen = await page.evaluate(() => {
+    const blurs = (v: string) => v !== 'none' && !/^blur\(0px\)( brightness\(1\))?$/.test(v);
+    return {
+      grund: getComputedStyle(document.querySelector('.glw-header')!, '::before').backgroundColor,
+      verschwommen: [...document.querySelectorAll('body *')].filter((e) => blurs(getComputedStyle(e).backdropFilter)).length,
+    };
+  });
+  expect(seen.verschwommen).toBe(0);
+  expect(seen.grund, 'ohne Alphakanal').not.toMatch(/\/|rgba\(/);
+});
+
+test('Gedämpfter Text auf Glas folgt --gl-color-text-muted-on-glass, auf der Seite nicht', async ({ page }) => {
+  // Glas ist im Dark-Theme heller als die Seite (GlassKit 1.45)
+  const tone = ':root { --gl-color-text-muted-on-glass: rgb(1, 2, 3); }';
+  await page.goto('');
+  await page.addStyleTag({ content: tone });
+  for (const sel of ['.glw-feature p', '.glw-step p', '.glw-plan__tagline', '.glw-plan li', '.glw-case p', '.glw-lead', '.glw-seg__btn[aria-pressed="false"]']) {
+    await expect(page.locator(sel).first(), sel).toHaveCSS('color', 'rgb(1, 2, 3)');
+  }
+  await expect(page.locator('.glw-footer__claim').first()).not.toHaveCSS('color', 'rgb(1, 2, 3)');
+  for (const [path, sel] of [['blog/', '.glw-post-card p'], ['impressum/', '.glw-prose p']]) {
+    await page.goto(path);
+    await page.addStyleTag({ content: tone });
+    await expect(page.locator(sel).first(), path).toHaveCSS('color', 'rgb(1, 2, 3)');
+  }
+});
+
+test('Icons in Primary-Buttons sind Linien wie in den anderen Buttons', async ({ page }) => {
+  // Seit GlassKit 1.45; ein volles Icon trägt glass-icon--fill (npm run check:markup)
+  await page.goto('');
+  const icons = page.locator('.glw-hero .glass-btn--primary svg:not(.glass-icon--fill)');
+  expect(await icons.count()).toBeGreaterThan(1);
+  for (const icon of await icons.all()) {
+    await expect(icon).toHaveCSS('fill', 'none');
+    await expect(icon).toHaveCSS('stroke-width', '2px');
+  }
+});
+
 test('Kontaktformular: Hinweis bei fehlenden Pflichtfeldern, danach Demo-Versand', async ({ page }) => {
   await page.goto('');
   const status = page.locator('#contactStatus');
@@ -326,6 +390,9 @@ test.describe('Ohne JavaScript', () => {
     await expect(page.locator('h1.only-b2b')).toBeHidden();
     // Ohne html.js darf nichts per Reveal-Opacity versteckt sein
     await expect(page.locator('.reveal').first()).toHaveCSS('opacity', '1');
+    // is-scrolled setzt nur JS: Ohne steht die Glasleiste des Headers immer
+    await expect(page.locator('.glw-header')).toHaveCSS('content', '""', { pseudo: 'before' });
+    await expect(page.locator('.glw-header')).toHaveCSS('opacity', '1', { pseudo: 'before' });
     // FAQ-Antworten sind ohne JS vollständig ausgeklappt — alle der Standardansicht, nicht nur
     // die erste: die ist schon im Markup offen und bewies nichts (GlassKit 1.30 klappt per Grid
     // zu). B2B-Fragen sind ohne JS bewusst verborgen, B2C ist der Standard.
