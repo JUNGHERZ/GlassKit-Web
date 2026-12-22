@@ -22,6 +22,10 @@
       hohler Umriss erscheint, oder ein gewollter Umriss. Das sieht nur, wer
       hinschaut — deshalb sagt das <svg> es selbst: class="glass-icon--fill"
       für voll, fill="none" für Umriss (SKILL.md §4).
+   4. Klassen ohne Regel. Abgeleitete Projekte haben eigene Blöcke in
+      site.css. Wer die Datei beim Update überschreibt statt zusammenführt,
+      verliert deren Styling, und Build und Tests bleiben grün. Fehlt zu
+      mehreren glw-Klassen im Markup jede CSS-Regel, ist genau das passiert.
 
    Aufruf: npm run check:markup   (läuft auch als Teil von npm test)
    ============================================================ */
@@ -42,13 +46,20 @@ const PAIRS = [
   { override: 'glw-langmenu__panel', base: 'glass-menu', template: '1.8.0', glasskit: '1.46.0', note: 'glass-menu__item an den Links darin' },
 ];
 
+// Klassen des Templates, die nur Haken für Skript oder Struktur sind und keine eigene Regel haben
+const HOOKS = new Set(['glw-hero__copy', 'glw-mobilenav__toggle', 'glw-stat', 'glw-status', 'glw-window__main']);
+// Einzelne Haken hat auch ein Projekt; ab hier fehlt Styling
+const MAX_UNSTYLED = 5;
+
 const EXT = new Set(['.astro', '.html', '.md', '.mdx', '.jsx', '.tsx', '.svelte', '.vue']);
 const files = [];
+const styles = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = resolve(dir, name);
     if (statSync(p).isDirectory()) walk(p);
     else if (EXT.has(extname(name))) files.push(p);
+    else if (/\.(css|scss)$/.test(name)) styles.push(p);
   }
 })(SRC);
 const text = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]));
@@ -119,7 +130,22 @@ for (const [file, src] of text) {
   }
 }
 
-if (classProblems.length || landmarkProblems.length || iconProblems.length) {
+// 4. glw-Klassen im Markup, zu denen es nirgends eine Regel gibt
+const css = [...styles.map((f) => readFileSync(f, 'utf8')), ...[...text.values()].flatMap((src) => [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]))]
+  .join('\n')
+  .replace(/\/\*[\s\S]*?\*\//g, '');
+const styled = new Set([...css.matchAll(/\.(glw-[\w-]+)/g)].map((m) => m[1]));
+const unstyled = new Map();
+for (const [file, src] of text) {
+  for (const m of src.matchAll(ATTR)) {
+    for (const [cls] of (m[1] ?? m[2] ?? m[3]).matchAll(/(?<![\w$-])glw-[a-z0-9]+(?:(?:__|--|-)[a-z0-9]+)*(?![\w-]|\$)/g)) {
+      if (!styled.has(cls) && !HOOKS.has(cls) && !unstyled.has(cls)) unstyled.set(cls, `${relative(root, file)}:${lineOf(src, m.index)}`);
+    }
+  }
+}
+const lostStyles = unstyled.size > MAX_UNSTYLED;
+
+if (classProblems.length || landmarkProblems.length || iconProblems.length || lostStyles) {
   if (classProblems.length) {
     console.error('\n✗ Override-Klassen ohne ihre GlassKit-Basis:\n');
     console.error(classProblems.join('\n'));
@@ -134,6 +160,12 @@ if (classProblems.length || landmarkProblems.length || iconProblems.length) {
   if (iconProblems.length) {
     console.error('\n✗ Icons in Primary-Buttons, die voll oder Umriss sein können — GlassKit zeichnet sie seit 1.45 als Umriss:\n');
     console.error(iconProblems.join('\n'));
+  }
+  if (lostStyles) {
+    console.error(`\n✗ ${unstyled.size} glw-Klassen im Markup ohne eine einzige CSS-Regel — wurde site.css überschrieben?\n`);
+    console.error([...unstyled].slice(0, 12).map(([cls, at]) => `    .${cls}  (${at})`).join('\n') + (unstyled.size > 12 ? `\n    … und ${unstyled.size - 12} weitere` : ''));
+    console.error('\n  Die eigenen Blöcke des Projekts fehlen. site.css nie überschreiben, sondern zusammenführen:');
+    console.error('  SKILL.md §7, Schritt 4 (git merge-file mit dem Template-Stand vom letzten Sync).');
   }
   console.error('\n  Hintergrund: SKILL.md §3 (Landmarks), §4 (Regeln) und §7 (Updates).\n');
   process.exit(1);

@@ -76,9 +76,10 @@ scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm
                         no-JS twin (either quote style, :root/html forms; a light
                         rule it cannot place on the root fails); check-markup.mjs (`check:markup`) finds glw override
                         classes whose GlassKit base class is missing in the markup (§4),
-                        any `<main>` outside the layout (§3 Landmarks) and icons of
+                        any `<main>` outside the layout (§3 Landmarks), icons of
                         primary buttons that do not say whether they are solid or an
-                        outline (§4).
+                        outline (§4), and glw classes left without a CSS rule, the
+                        sign of an overwritten site.css (§7 step 4).
                         Project-neutral tooling — derived projects take them as-is (§7).
 ```
 
@@ -480,7 +481,8 @@ quietly — that is what the guards are for.
    anything: `git show template/main:SKILL.md` (the project's own SKILL.md copy
    may be outdated — this recipe itself might have changed).
 3. **Find the starting point and read what changed.** The last
-   `template-sync: <sha>` in `git log` marks the previous sync (none → the
+   `template-sync: <sha>` in `git log` marks the previous sync
+   (`git log --grep='template-sync:' -1 --format=%B`; none → the
    project predates the recipe; compare with the template history around its
    creation date). Work through `git show template/main:CHANGELOG.md` from that
    point on — release entries name the manual work under **For derived
@@ -489,18 +491,42 @@ quietly — that is what the guards are for.
    visible changes only. `git log --oneline <sha>..template/main` and
    `git diff <sha> template/main -- src/styles/site.css src/scripts/site.js`
    remain the detail view.
-4. **Take the mechanics files wholesale**, then REVIEW the staged diff and
-   revert any project-specific deviations you find (tests may reference removed
-   sections, BaseLayout may carry per-project meta):
-   `git checkout template/main -- src/styles/site.css src/scripts/site.js scripts/ SKILL.md`
-   (add `src/layouts/BaseLayout.astro`, `tests/smoke.spec.ts`,
-   `playwright.config.ts` only after diffing them — they drift more often; from
-   the BaseLayout diff take at least the skip link and `<main>` of 1.2.1).
-   If the project deliberately pins `data-theme` on `<html>`, delete the no-JS
-   light mirror block from the new site.css again (§3).
+4. **Merge the mechanics files, never overwrite them.** A derived project has
+   blocks of its own in `site.css` and has dropped template blocks it does not
+   use. Overwriting the file strips the project's sections of their styling,
+   and build and tests stay green. The commit from step 3 is the common base:
+
+   ```bash
+   B=<sha from step 3>; D=$(mktemp -d)
+   for f in src/styles/site.css src/scripts/site.js; do
+     git show "$B:$f" > "$D/base"; git show "template/main:$f" > "$D/new"
+     git merge-file --diff3 -L project -L base -L template "$f" "$D/base" "$D/new" \
+       || echo "$f: conflicts to resolve"
+   done
+   git checkout template/main -- scripts/check-light-mirror.mjs scripts/check-markup.mjs
+   ```
+
+   Resolve each conflict by what the project meant:
+   - The project's side is empty: the project removed that block (audience
+     switch, logos, plans; the no-JS light mirror on a site that pins
+     `data-theme` on `<html>`, §3). It stays removed. If the template's side
+     brings something new next to it, such as the print handler in site.js,
+     take only that.
+   - Both changed the same rule: the project's rule stays and takes over the
+     template's tokens, such as `--gl-color-text-muted-on-glass`.
+   - Both solve the same problem in different ways: the template's version.
+
+   `grep -rnE '^(<<<<<<<|>>>>>>>)' src` must come back empty. `SKILL.md` can be
+   checked out if `git diff "$B" HEAD -- SKILL.md` is empty, otherwise merge it
+   the same way. Diff `src/layouts/BaseLayout.astro`, `tests/smoke.spec.ts` and
+   `playwright.config.ts` by hand, they drift most (per-project meta, tests for
+   the project's own sections); from the BaseLayout diff take at least the skip
+   link and `<main>` of 1.2.1.
 5. **NEVER overwrite:** `src/data/site.ts`, `src/styles/brand.css`,
-   `src/components/**` (copy lives there), `public/**`, legal pages. Never
-   pull `site/` (GlassKit Web's product page) into a derived project.
+   `src/components/**` (copy lives there), `public/**`, legal pages. The one
+   component without copy is `LanguageSwitcher.astro`: take the template's if
+   the project has the file and never changed it. Never pull `site/` (GlassKit
+   Web's product page) into a derived project.
 6. **Bump GlassKit to the template's version** in the same pass:
    `git show template/main:package.json | grep glasskit`, then
    `npm install @jungherz-de/glasskit@<that version>`. Then `npm audit fix`,
@@ -519,8 +545,8 @@ quietly — that is what the guards are for.
    - `check:tokens` — paste the printed lines into the light mirror. After
      step 4 it usually passes; it fails where the project had edited its mirror.
    - `check:markup` — add the named GlassKit base class at each printed
-     `file:line`. These are the components and pages step 5 protects, so no
-     wholesale copy can fix them (first case: `glw-prose` needs `glass-prose`
+     `file:line`. These are the components and pages step 5 protects, so step
+     4 cannot fix them (first case: `glw-prose` needs `glass-prose`
      since template 1.1.0 — without it every legal page and blog post loses
      line height, spacing and link styling). For `glw-langmenu__panel`
      take the template's `src/components/LanguageSwitcher.astro`, the one
@@ -530,6 +556,8 @@ quietly — that is what the guards are for.
      of closed shapes: look at each, a solid one gets `glass-icon--fill`, an
      outline `fill="none"` (§4). Icons filled for GlassKit before 1.45, such as
      the template's own of 1.4.0 to 1.7.2, show as hollow outlines otherwise.
+     And it reports `glw-` classes in the markup without a single CSS rule:
+     then site.css was overwritten, go back to step 4.
 9. **Review what no guard sees:**
    - `z-index` in the project's own CSS (`grep -n "z-index" src/styles/*.css`):
      since GlassKit 1.15.1 all values on a page compete with each other and with
@@ -568,7 +596,8 @@ quietly — that is what the guards are for.
      components: the focus ring is cut off there (§4). Tab through them once.
    - Tests that click the visual part of a GlassKit control
      (`.glass-checkbox__box`, a toggle track, a radio circle): since GlassKit
-     1.20 the invisible input lies on top — tick by role instead (§3 testing note).
+     1.20 the invisible input lies on top — tick by role instead (§3 testing
+     note). A contact form test that runs into its timeout is this case.
    - Project rules that patched GlassKit behaviour — they may now counteract
      an upstream fix. Example: badge text colours forced for contrast before
      GlassKit 1.7.0; their light-mode half restores the very ink 1.7.0

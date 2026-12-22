@@ -10,6 +10,30 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.8.1] – 2026-12-22
+
+The update recipe for derived projects, tried on copies of the five live ones before they move to 1.8. The site itself is unchanged.
+
+### Fixed
+
+- **The recipe told derived projects to overwrite `site.css`.** SKILL.md §7 step 4 took the file wholesale, and the docs page said the same. All five live projects keep blocks of their own in it, so the copy would have left 9 to 55 classes per project without any styling, while the build and most tests stay green. The step merges the file now, with the template commit of the last sync as the base (`git merge-file`), and says how to settle the conflicts: blocks a project removed stay removed, its own rules stay and take over the new tokens.
+
+### Added
+
+- **`npm run check:markup` notices an overwritten `site.css`.** It reports when more than five `glw-` classes in the markup have no CSS rule at all. In the trial it caught all five projects after a plain copy and none before it or after a merge.
+- **The recipe names `LanguageSwitcher.astro` as the one component a project may take as it is,** and the sign of a test that still clicks `.glass-checkbox__box`: the contact form test runs into its timeout. Four of the five projects have that test.
+
+### For derived projects
+
+- Merge `src/styles/site.css` and `src/scripts/site.js` as in SKILL.md §7 step 4. Older entries below say "Take `site.css`"; read that as this merge.
+- Everything else as listed under 1.8.0. In the trial all five start pages kept their height to the pixel, and the projects' own tests passed once the checkbox was ticked by role.
+
+### Template state at 1.8.1
+
+As at 1.8.0, with the merge recipe and the fourth rule of the markup guard.
+
+---
+
 ## [1.8.0] – 2026-12-22
 
 GlassKit 1.45 and 1.46 reorder the glass: what floats dims the page instead of covering it, and text on glass has tones of its own. GlassKit's parts follow by themselves; the template's own layer did not, so this release moves it onto the same order.
