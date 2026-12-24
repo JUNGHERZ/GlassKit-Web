@@ -10,6 +10,32 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.9.1] – 2026-12-24
+
+The titles of the footer's columns skipped a heading level on every page, reported in [#23](https://github.com/JUNGHERZ/GlassKit-Web/issues/23). Nothing changes to the eye.
+
+### Fixed
+
+- **No page skips a heading level before the footer.** The column titles were `<h4>`, while the content before them ends on level 2, and on level 1 on the 404 page. Many people who use a screen reader move from heading to heading, and to them a gap sounds like missing content. The titles are `<h2>` now, in both languages, and their look moved from `.glw-footer h4` to the class `.glw-footer__title`.
+
+### Added
+
+- **`npm run check:markup` has a sixth rule.** With file and line it names headings in the footer that skip a level.
+- **A smoke test reads the heading order** of every kind of page, for both audiences, and fails on the old footer.
+
+Measured in Chromium's accessibility tree over 26 views, every page with and without JavaScript and the start pages for both audiences: all 26 skipped a level, none does now. The footer is the same to the pixel in 75 views, five pages at 1280, 834 and 390 px in both themes, in print, under forced colors and without JavaScript.
+
+### For derived projects
+
+- **Change the titles in the project's own `SiteFooter.astro`,** in every language, to `<h2 class="glw-footer__title">`, in the same pass as `site.css`. The merge does not reach that file, and since `site.css` styles the class now, an old `<h4>` loses its look. `npm run check:markup` names each one; tried on the sources of five projects, it found all 27.
+- From `tests/smoke.spec.ts` take the heading test. It covers the project's own pages as soon as they are in the `pages` list.
+
+### Template state at 1.9.1
+
+Astro 5 · GlassKit ^1.49.0 · no heading level skipped, footer titles are `<h2 class="glw-footer__title">` · markup guard with six rules · everything else as at 1.9.0.
+
+---
+
 ## [1.9.0] – 2026-12-24
 
 GlassKit 1.49 builds the glass that rests in the page anew for the dark theme: a card carries readable text and still stands out from what it lies on. GlassKit's parts follow by themselves, the template's own panes did not. This release builds them the same way, and takes back what 1.8.0 had done to help text on glass. It waited for GlassKit 1.48.1, because on 1.48.0 text read well and the cards faded into the page ([GlassKit#57](https://github.com/JUNGHERZ/GlassKit/issues/57)).

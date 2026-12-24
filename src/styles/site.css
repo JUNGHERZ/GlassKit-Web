@@ -1645,7 +1645,8 @@ html:not(.js) .glw-header {
   max-width: 30ch;
 }
 
-.glw-footer h4 {
+/* Spaltentitel: <h2>, weil der Footer auf jede Seite folgt und keine Ebene überspringen darf */
+.glw-footer__title {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;

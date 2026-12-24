@@ -139,6 +139,21 @@ test('Landmarks: jede Seite hat genau ein <main>, Header und Footer liegen auße
   }
 });
 
+test('Überschriften: jede Seite beginnt auf Ebene 1 und überspringt keine', async ({ page }) => {
+  // Screenreader springen von Überschrift zu Überschrift. Fehlt eine Ebene, klingt das nach
+  // fehlendem Inhalt; die Spaltentitel im Footer waren <h4> nach <h2> (Issue #23)
+  for (const path of [...pages.map((p) => p.path), 'diese-seite-gibt-es-nicht/', 'en/diese-seite-gibt-es-nicht/']) {
+    await page.goto(path);
+    for (const audience of ['b2c', 'b2b']) {
+      await page.locator('html').evaluate((el, value) => el.setAttribute('data-audience', value), audience);
+      // getByRole findet nur, was vorgelesen wird: weder die andere Zielgruppe noch aria-hidden
+      const levels = await page.getByRole('heading').evaluateAll((els) => els.map((el) => Number(el.getAttribute('aria-level') ?? el.tagName.slice(1))));
+      expect(levels.length, `${path || '/'} ${audience}`).toBeGreaterThan(1);
+      expect(levels.filter((level, i) => level > (levels[i - 1] ?? 0) + 1), `${path || '/'} ${audience}: ${levels.join(' ')}`).toEqual([]);
+    }
+  }
+});
+
 test('Header-CTA: ein Link je Zielgruppe, unter 900 px im Menü statt im Header', async ({ page }) => {
   await page.goto('');
   const cta = page.locator('.glw-header__cta.only-b2c');

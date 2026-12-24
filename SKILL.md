@@ -78,8 +78,10 @@ scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm
                         classes whose GlassKit base class is missing in the markup (§4),
                         any `<main>` outside the layout (§3 Landmarks), icons of
                         primary buttons that do not say whether they are solid or an
-                        outline (§4), and glw classes left without a CSS rule, the
-                        sign of an overwritten site.css (§7 step 4).
+                        outline (§4), glw classes left without a CSS rule, the sign
+                        of an overwritten site.css (§7 step 4), panes of glass not
+                        built like GlassKit's cards, and headings in the footer that
+                        skip a level (both §4).
                         Project-neutral tooling — derived projects take them as-is (§7).
 ```
 
@@ -105,7 +107,7 @@ scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm
 | `LanguageSwitcher` | Language switcher in the header actions | Renders nothing with 1 language, a "DE \| EN" segmented pill with exactly 2, a details-based flag dropdown with 3+. Entries are LINKS to the equivalent page in the target language — never a JS toggle |
 | `Contact` | Contact form (`id="kontakt"` — nav/footer link here) | Endpoint configured in `site.ts` (`contactForm`); empty endpoint = demo mode. Honeypot field `botcheck`, required consent checkbox linking to `/datenschutz/`, B2B-only company field. With JS: fetch + inline `glass-status`; without JS: native POST to the endpoint. A click handler on the submit button shows `data-msg-invalid` when `checkValidity()` fails — a persistent, translatable message alongside the transient native bubble (with GlassKit ≤ 1.6.3 this was mandatory: the 0×0 hidden checkbox input gave the bubble no anchor, silently blocking the submit; fixed upstream in 1.6.4). While sending, site.js disables the submit button; GlassKit ≥ 1.21.2 dims it — no own disabled look |
 | `CtaBanner` | Closing call-to-action panel | Warm border (`--gl-border-warm`) |
-| `SiteFooter` | Link columns, newsletter dummy, legal links | Rendered by BaseLayout |
+| `SiteFooter` | Link columns, newsletter dummy, legal links | Rendered by BaseLayout. Column titles are `<h2 class="glw-footer__title">` (§4) |
 | `glw-page` + `glw-prose` | Plain text subpage (Impressum/Datenschutz pattern) | See `src/pages/impressum.astro`. The container carries `glass-prose glw-prose`: GlassKit's `.glass-prose` (≥ 1.14.0) styles the running text, `.glw-prose` only overrides column width, heading size and muted paragraphs |
 
 Section skeleton (every section follows this):
@@ -423,6 +425,7 @@ block in `src/pages/llms.txt.ts` (getCollection import + posts section + the
 - Stacking: since GlassKit 1.15.1 `.glass-bg` is one isolated stacking context and its children (header, sections, footer) no longer form their own — every `z-index` on the page competes with every other. The header sits at 50 (mobile panel and language menu live inside it). Keep section content below 50, avoid negative `z-index` (it now resolves against `.glass-bg` and its aurora decoration), and give anything that must cover the header (cookie banner, overlay) a deliberate ≥ 100.
 - New sections: `glw-` prefix, global CSS in site.css, follow the section skeleton.
 - Every page goes through BaseLayout, which brings the skip link and the one `<main>`. Pages start their markup at `<section>`; never wrap content in a second `<main>`, never move header or footer into it.
+- Headings are the page's outline, for screen readers the way through it: one visible `<h1>`, `<h2>` for the headline of a section, `<h3>` for the cards in it, and no level skipped on the way down. Choose the level by the outline, never by the size it brings. The footer follows every page, whatever that ends on, so its column titles are `<h2 class="glw-footer__title">`. The smoke suite reads the order of every page, `npm run check:markup` that of the footer.
 - Pass per-page `title`, `description` (and optional `ogImage`) via BaseLayout props — canonical, OG/Twitter meta and sitemap come for free.
 - Keep decorative UI (`Hero` device panel, `Showcase` window) `aria-hidden` and non-interactive (spans styled as buttons, not real `<button>`).
 
@@ -580,11 +583,15 @@ quietly — that is what the guards are for.
      outline `fill="none"` (§4). Icons filled for GlassKit before 1.45, such as
      the template's own of 1.4.0 to 1.7.2, show as hollow outlines otherwise.
      And it reports `glw-` classes in the markup without a single CSS rule:
-     then site.css was overwritten, go back to step 4. Last, it names panes of
+     then site.css was overwritten, go back to step 4. It names panes of
      white glass that do not dim the page or have no light at their edge,
      shadows of the project's own that wipe the edge off a GlassKit card, both
      mostly in the project's own blocks, and a forced colors rule lost in the
-     merge: add what it prints (§4). In the light theme nothing changes.
+     merge: add what it prints (§4). In the light theme nothing changes. Last,
+     it names the column titles in the project's `SiteFooter.astro`, in every
+     language: until template 1.9.0 they were `<h4>` and skipped a level. Make
+     them `<h2 class="glw-footer__title">` in the same pass, site.css styles the
+     class now and no longer the `<h4>`. The look stays the same.
 9. **Review what no guard sees:**
    - `z-index` in the project's own CSS (`grep -n "z-index" src/styles/*.css`):
      since GlassKit 1.15.1 all values on a page compete with each other and with

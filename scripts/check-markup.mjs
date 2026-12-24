@@ -34,6 +34,11 @@
       Kante. Im Light-Theme haben beide Tokens keinen Wert, die Ergänzung
       ändert dort nichts. Im Kontrastmodus muss der Filter weg, die Regel dafür
       steht in site.css und geht beim Zusammenführen leicht verloren.
+   6. Überschriften im Footer. Er folgt auf jede Seite, also beginnt er auf
+      Ebene 2 und überspringt keine; sonst fehlt Screenreadern ein Stück der
+      Gliederung. Bis Template 1.9.0 waren die Spaltentitel <h4>. site.css
+      stylt seitdem die Klasse .glw-footer__title, ein altes <h4> verliert
+      beim Update also auch sein Aussehen.
 
    Aufruf: npm run check:markup   (läuft auch als Teil von npm test)
    ============================================================ */
@@ -194,7 +199,20 @@ if (panes && !sheets.some(([, , source]) => unsetInForcedColors.test(source.repl
   glassProblems.push('    src/styles/site.css  @media (forced-colors: active)  → Regel fehlt, der Filter färbt den Grund des Systems grau');
 }
 
-if (classProblems.length || landmarkProblems.length || iconProblems.length || lostStyles || glassProblems.length) {
+// 6. Überschriften im Footer: ab Ebene 2, keine übersprungen
+const headingProblems = [];
+for (const [file, src] of text) {
+  for (const footer of src.matchAll(/<footer\b[^>]*\bglw-footer(?![\w-])[\s\S]*?<\/footer>/g)) {
+    let last = 1;
+    for (const m of footer[0].matchAll(/<h([1-6])\b/g)) {
+      const level = Number(m[1]);
+      if (level <= last + 1) last = level;
+      else headingProblems.push(`    ${relative(root, file)}:${lineOf(src, footer.index + m.index)}  <h${level}> → <h2 class="glw-footer__title">`);
+    }
+  }
+}
+
+if (classProblems.length || landmarkProblems.length || iconProblems.length || lostStyles || glassProblems.length || headingProblems.length) {
   if (classProblems.length) {
     console.error('\n✗ Override-Klassen ohne ihre GlassKit-Basis:\n');
     console.error(classProblems.join('\n'));
@@ -224,12 +242,18 @@ if (classProblems.length || landmarkProblems.length || iconProblems.length || lo
     console.error('  Kontrastmodus: den Block „Forced Colors“ am Anfang von site.css aus dem Template übernehmen.');
     console.error('  Was auf eigenem Glas liegt, ist eine Mulde (--gl-nested-*), was schwebt, nimmt --gl-float-dim-deep (SKILL.md §4).');
   }
+  if (headingProblems.length) {
+    console.error('\n✗ Überschriften im Footer überspringen eine Ebene:\n');
+    console.error(headingProblems.join('\n'));
+    console.error('\n  Der Footer folgt auf jede Seite, seine Spaltentitel stehen auf Ebene 2. Das Aussehen trägt die');
+    console.error('  Klasse, site.css stylt kein <h4> mehr (seit Template 1.9.1).');
+  }
   console.error('\n  Hintergrund: SKILL.md §3 (Landmarks), §4 (Regeln) und §7 (Updates).\n');
   process.exit(1);
 }
 
 console.log(
   `✓ Markup: ${checked} Override-Vorkommen mit GlassKit-Basis, <main> nur aus dem Layout, ` +
-    `Skip-Link vorhanden, ${primaryIcons} ${primaryIcons === 1 ? 'Icon' : 'Icons'} in Primary-Buttons eindeutig, ` +
+    `Skip-Link vorhanden, Überschriften im Footer lückenlos, ${primaryIcons} ${primaryIcons === 1 ? 'Icon' : 'Icons'} in Primary-Buttons eindeutig, ` +
     `${panes} eigene Glasflächen gebaut wie GlassKits (GlassKit ${version}).`
 );
