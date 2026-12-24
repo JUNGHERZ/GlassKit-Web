@@ -42,22 +42,23 @@
 
 
 /* ============================================================
-   BEISPIEL: Dunkle Primärfarbe — Akzent-Text im Dark-Theme aufhellen
+   BEISPIEL: Dunkle Primärfarbe — Akzent im Dark-Theme aufhellen
 
    Eine Primärfarbe, die für weiße Button-Schrift abgedunkelt ist
-   (z. B. #c25028), ist als Text auf dem dunklen Grund zu dunkel.
-   Die Buttons behalten sie; Akzent-Text (Eyebrows, Links, Schritt-
-   Nummern — --gl-color-primary-text, GlassKit ≥ 1.26)
-   und die Verlaufsschriften (Glint, Kennzahlen) werden im Dark-
-   Theme aufgehellt. Gemessen mit #c25028 auf dem Standard-Dark-
-   Grund: Akzent-Text 4,98–12,6:1 statt 1,35–3,41:1, Glint
-   5,3 → 7,2:1 statt 2,2 → 1,5:1.
+   (z. B. #c25028), ist als Linie und Schrift auf dem dunklen Grund
+   zu dunkel. Die Buttons behalten sie; --gl-color-primary-text
+   (Linien-Icons, Zierzeichen, GlassKit ≥ 1.26) und die Verlaufs-
+   schriften (Glint, Kennzahlen) werden im Dark-Theme aufgehellt.
 
-   Auf Karten zieht der Akzent von selbst mit: --gl-color-primary-
-   on-glass (GlassKit ≥ 1.35) ist im Dark-Theme dieser Akzent-Text
-   mit 40 % Weiß, im Light-Theme der Akzent-Text selbst — gemessen
-   auf den Demo-Karten 4,92–9,16:1. Wer das Token selbst setzt,
-   setzt es wie die anderen in allen drei Blöcken.
+   Akzent als Schrift (Eyebrows, Links, Schritt-Nummern) zieht von
+   selbst mit: --gl-color-primary-on-glass ist im Dark-Theme dieser
+   Ton mit 55 % Weiß (GlassKit ≥ 1.48), im Light-Theme der Ton
+   selbst. Wer das Token selbst setzt, setzt es wie die anderen in
+   allen drei Blöcken.
+
+   Gemessen mit #c25028 auf den Gründen der Demo: Schrift 5,70–14,4:1
+   statt 3,33–8,40:1, Zierzeichen 8,6:1 statt 2,3:1, Glint
+   5,3 → 7,2:1 statt 2,2 → 1,5:1.
 
    Alle drei Blöcke sind nötig: :root trifft auch eine helle Seite,
    deshalb folgt die Light-Regel danach — und ohne JavaScript fehlt
@@ -127,6 +128,29 @@
 /*
 [data-theme="light"] {
   --gl-color-primary:        #0062cc;
+}
+*/
+
+
+/* ============================================================
+   OPTIONAL: Kräftiger Grund oder Foto im Dark-Theme
+
+   Im Dark-Theme zügelt ein Filter die Seite unter Karten und Flächen
+   (GlassKit ≥ 1.48.1), bemessen an GlassKits Hintergrund. Ist der
+   eigene Grund irgendwo deutlich heller, nehmen sie das Glas dessen,
+   was schwebt. Damit liest sich Text auf ihnen selbst über reinem
+   Weiß ab 5,1:1. Nie stattdessen einen dunklen Grund unterlegen.
+
+   Ein dunklerer Grund braucht nichts: Karten werden dort heller als
+   früher, so heben sie sich ab. GlassKits Zeile, die das zurücknimmt,
+   nimmt auch den Mulden ihre Tiefe. Felder in einer Karte sind dann
+   auf Schwarz kaum noch zu sehen.
+   ============================================================ */
+
+/*
+[data-theme="dark"] {
+  --gl-pane-dim:             var(--gl-float-dim-deep);
+  --gl-pane-dim-deep:        var(--gl-float-dim-deep);
 }
 */
 

@@ -157,13 +157,11 @@ test('Header-CTA: ein Link je Zielgruppe, unter 900 px im Menü statt im Header'
   }
 });
 
-test('Akzent-Text folgt --gl-color-primary-text, Verlaufsschrift ihren Stellschrauben', async ({ page }) => {
-  // Eine Marke mit dunkler Primärfarbe hellt Akzent-Text im Dark-Theme auf (Issue #19, brand.css)
+test('Linien-Icons und Zierzeichen folgen --gl-color-primary-text, Verlaufsschrift ihren Stellschrauben', async ({ page }) => {
+  // Eine Marke mit dunkler Primärfarbe hellt den Akzent im Dark-Theme auf (Issue #19, brand.css)
   await page.goto('');
   await page.addStyleTag({ content: ':root { --gl-color-primary-text: rgb(1, 2, 3); --glw-gradient-text-from: rgb(4, 5, 6); --glw-gradient-text-to: rgb(7, 8, 9); }' });
-  for (const sel of ['.glw-eyebrow', '.glw-quote__mark', '.glw-footer__bottom a']) {
-    await expect(page.locator(sel).first(), sel).toHaveCSS('color', 'rgb(1, 2, 3)');
-  }
+  await expect(page.locator('.glw-quote__mark').first()).toHaveCSS('color', 'rgb(1, 2, 3)');
   await expect(page.locator('.glw-microtrust svg').first()).toHaveCSS('stroke', 'rgb(1, 2, 3)');
   for (const sel of ['.glw-display .glw-glint', '.glw-stat__num', '.glw-case__metric']) {
     await expect(page.locator(sel).first(), sel).toHaveCSS('background-image', /rgb\(4, 5, 6\).*rgb\(7, 8, 9\)/);
@@ -172,16 +170,16 @@ test('Akzent-Text folgt --gl-color-primary-text, Verlaufsschrift ihren Stellschr
   await expect(page.locator('.glass-btn--primary').first()).not.toHaveCSS('background-image', /rgb\(1, 2, 3\)/);
 });
 
-test('Akzent auf Karten folgt --gl-color-primary-on-glass', async ({ page }) => {
-  // Eine Karte ist heller als die Seite (GlassKit 1.35): Text, Links und Chips dort
+test('Akzent als Schrift folgt --gl-color-primary-on-glass, auf Karten wie auf der Seite', async ({ page }) => {
+  // Auf Karten seit GlassKit 1.35, seit 1.48 auch auf der Seite: Wo die Aurora am hellsten ist, las
+  // sich das Orange selbst nur mit 3,1:1. Zeichen, die nicht gelesen werden, behalten die Markenfarbe
   const glass = ':root { --gl-color-primary-on-glass: rgb(1, 2, 3); }';
   await page.goto('');
   await page.addStyleTag({ content: glass });
-  for (const sel of ['.glw-step__num', '.glw-contact .glass-checkbox__label a']) {
+  for (const sel of ['.glw-eyebrow', '.glw-footer__bottom a', '.glw-step__num', '.glw-contact .glass-checkbox__label a']) {
     await expect(page.locator(sel).first(), sel).toHaveCSS('color', 'rgb(1, 2, 3)');
   }
-  // Auf der Seite selbst bleibt es beim Akzent-Text
-  await expect(page.locator('.glw-eyebrow').first()).not.toHaveCSS('color', 'rgb(1, 2, 3)');
+  await expect(page.locator('.glw-quote__mark').first()).not.toHaveCSS('color', 'rgb(1, 2, 3)');
 
   await page.goto('blog/');
   await page.addStyleTag({ content: glass });
@@ -226,6 +224,48 @@ test('Glas: Karten behalten backdrop-filter im gebauten CSS', async ({ page }) =
   await page.goto('');
   test.skip(await page.locator('html').getAttribute('data-surface') !== null, 'Presets dürfen ohne Blur sein');
   await expect(page.locator('.glass-card').first()).toHaveCSS('backdrop-filter', /blur\(/);
+});
+
+test('Glas in der Seite: eigene Flächen sind gebaut wie GlassKits Karten', async ({ page }) => {
+  // GlassKit ≥ 1.48.1: Im Dark-Theme zügelt ein Filter die Seite unter dem Glas, damit sich der Text liest, und
+  // Licht an der Kante zeigt die Fläche dort, wo die Seite am hellsten ist. Verglichen wird mit den Tokens, im
+  // Light-Theme haben sie keinen Wert. Ausgenommen sind Flächen mit eigenem Theme, sie liegen auf einem Bild
+  for (const colorScheme of ['dark', 'light'] as const) {
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('');
+    test.skip(await page.locator('html').getAttribute('data-surface') !== null, 'Presets haben kein Glas');
+    const { panes, dims, edge } = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement('i'));
+      const read = (prop: string, value: string) => { probe.style.cssText = `${prop}:${value}`; return getComputedStyle(probe).getPropertyValue(prop); };
+      const dims = ['pane-dim', 'pane-dim-deep', 'nested-dim'].map((t) => read('backdrop-filter', `var(--gl-${t}, brightness(1))`));
+      const edge = read('box-shadow', 'var(--gl-pane-edge, 0 0 transparent)');
+      const blurred = (el: Element) => getComputedStyle(el).backdropFilter.includes('blur(');
+      const panes = [...document.querySelectorAll('.glass-card, [class*="glw-"]:not([class*="glass-"], [data-theme])')].filter(blurred).map((el) => {
+        let on = el.parentElement;
+        while (on && !blurred(on)) on = on.parentElement;
+        return { cls: el.getAttribute('class')!, filter: getComputedStyle(el).backdropFilter.replace(/^blur\([^)]*\) /, ''), shadow: getComputedStyle(el).boxShadow, onPage: !on };
+      });
+      return { panes, dims, edge };
+    });
+    expect(panes.length).toBeGreaterThan(0);
+    for (const { cls, filter, shadow, onPage } of panes) {
+      expect.soft(dims, `${colorScheme}: ${cls}`).toContain(filter);
+      if (onPage) expect.soft(shadow, `${colorScheme}: ${cls}`).toContain(edge);
+    }
+    if (colorScheme === 'light') expect(dims[0]).toBe('brightness(1)');
+    else expect(dims[0]).not.toBe('brightness(1)');
+  }
+});
+
+test('Forced Colors: eigene Flächen lassen dem System seinen Grund', async ({ page }) => {
+  // Im Kontrastmodus machte der Filter aus dem Weiß des Systems ein Grau (GlassKit 1.48.1)
+  await page.emulateMedia({ colorScheme: 'dark', forcedColors: 'active', reducedMotion: 'reduce' });
+  await page.goto('');
+  const filters = await page.evaluate(() =>
+    [...document.querySelectorAll('main [class*="glw-"]:not([class*="glass-"], [data-theme])')]
+      .map((el) => getComputedStyle(el).backdropFilter)
+      .filter((filter) => filter.includes('blur(')));
+  for (const filter of filters) expect.soft(filter).toMatch(/^blur\([^)]*\) brightness\(1\)$/);
 });
 
 test('Header: Das Glas dimmt die Seite, seine Kinder sehen sie, Text nimmt den Ton dafür', async ({ page }) => {
@@ -316,6 +356,37 @@ test('Kontaktformular: Hinweis bei fehlenden Pflichtfeldern, danach Demo-Versand
   await page.locator('#kontakt [type="submit"]').click();
   await expect(status).toContainText('Demo-Modus');
   await expect(status).not.toHaveClass(/glw-status--error/);
+});
+
+test('Kontaktformular: Beim Senden dreht ein Ring, der Fokus bleibt, ein zweites Absenden zählt nicht', async ({ page }) => {
+  // Bis Template 1.8.1 sperrte das Skript den Button mit disabled, und der Browser nahm ihm den Fokus
+  await page.goto('');
+  let requests = 0;
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/formular-test', async (route) => {
+    requests++;
+    await held;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+  await page.locator('[data-contact-form]').evaluate((form) => form.setAttribute('action', '/formular-test'));
+  await page.locator('#cf-name').fill('Test Person');
+  await page.locator('#cf-email').fill('test@example.com');
+  await page.locator('#cf-message').fill('Testnachricht');
+  await page.locator('#kontakt').getByRole('checkbox').check();
+
+  const submit = page.locator('#kontakt [type="submit"]');
+  await submit.focus();
+  await page.keyboard.press('Enter');
+  await expect(submit).toHaveAttribute('aria-busy', 'true');
+  await expect(submit).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Enter');
+  release();
+  await expect(page.locator('#contactStatus')).toHaveClass(/glw-status--success/);
+  await expect(submit).not.toHaveAttribute('aria-busy');
+  await expect(submit).not.toHaveAttribute('aria-disabled');
+  await expect(submit).toBeFocused();
+  expect(requests).toBe(1);
 });
 
 test('EN: Pflichtfeld-Hinweis nutzt data-msg-invalid', async ({ page }) => {

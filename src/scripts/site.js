@@ -161,6 +161,15 @@
         cstatus.hidden = true;
       }
     });
+    /* Beim Senden zeigt der Button einen Ring statt disabled (GlassKit ≥ 1.47):
+       Einem gesperrten Button nimmt der Browser den Tastaturfokus für immer.
+       Ein zweites Absenden hält das Skript selbst auf. */
+    var busy = function (on) {
+      ['aria-busy', 'aria-disabled'].forEach(function (attr) {
+        if (on) submitBtn.setAttribute(attr, 'true');
+        else submitBtn.removeAttribute(attr);
+      });
+    };
     cform.addEventListener('submit', function (e) {
       e.preventDefault();
       if (cform.elements.botcheck && cform.elements.botcheck.value) return; /* Honeypot */
@@ -170,7 +179,8 @@
         cform.reset();
         return;
       }
-      submitBtn.disabled = true;
+      if (submitBtn.getAttribute('aria-busy') === 'true') return;
+      busy(true);
       showStatus('', cmsg('sending', 'Nachricht wird gesendet …'));
       fetch(endpoint, {
         method: 'POST',
@@ -183,7 +193,7 @@
       }).catch(function () {
         showStatus('error', cmsg('error', 'Senden fehlgeschlagen. Bitte später erneut versuchen.'));
       }).finally(function () {
-        submitBtn.disabled = false;
+        busy(false);
       });
     });
   }

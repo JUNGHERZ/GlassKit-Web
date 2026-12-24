@@ -26,6 +26,14 @@
       site.css. Wer die Datei beim Update überschreibt statt zusammenführt,
       verliert deren Styling, und Build und Tests bleiben grün. Fehlt zu
       mehreren glw-Klassen im Markup jede CSS-Regel, ist genau das passiert.
+   5. Eigenes Glas, das nicht wie GlassKits Karten gebaut ist. Seit GlassKit
+      1.48.1 gehören im Dark-Theme zum Weiß von --gl-surface-* ein Filter, der
+      die Seite darunter zügelt, sonst ist der Text darauf zu blass, und Licht
+      an der Kante, sonst verschwindet die Fläche dort, wo die Seite am
+      hellsten ist. Ein eigener box-shadow auf einer .glass-card löscht deren
+      Kante. Im Light-Theme haben beide Tokens keinen Wert, die Ergänzung
+      ändert dort nichts. Im Kontrastmodus muss der Filter weg, die Regel dafür
+      steht in site.css und geht beim Zusammenführen leicht verloren.
 
    Aufruf: npm run check:markup   (läuft auch als Teil von npm test)
    ============================================================ */
@@ -145,7 +153,48 @@ for (const [file, src] of text) {
 }
 const lostStyles = unstyled.size > MAX_UNSTYLED;
 
-if (classProblems.length || landmarkProblems.length || iconProblems.length || lostStyles) {
+// 5. Glas des Projekts: Blur und Weiß aus --gl-surface-* brauchen ein Dimm-Token und das Licht an der Kante.
+// Ein eigener Grund (.glw-media__bar) zählt nicht. Was schwebt (--gl-float-dim) oder als Mulde auf Glas liegt
+// (--gl-nested-dim), hat kein Kantenlicht
+const glassProblems = [];
+let panes = 0;
+const onCard = new Set(['glass-card']); // Klassen, die im Markup neben .glass-card stehen
+for (const src of text.values()) {
+  for (const m of src.matchAll(ATTR)) {
+    const value = m[1] ?? m[2] ?? m[3];
+    if (hasClass(value, 'glass-card') && !hasClass(value, 'glass-card--nested')) for (const [cls] of value.matchAll(/(?<![\w-])glw-[\w-]+/g)) onCard.add(cls);
+  }
+}
+const sheets = [
+  ...styles.map((f) => [f, 0, readFileSync(f, 'utf8')]),
+  ...[...text].flatMap(([f, src]) => [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => [f, lineOf(src, m.index + m[0].indexOf('>') + 1) - 1, m[1]])),
+];
+for (const [file, offset, source] of sheets) {
+  const src = source.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')); // Kommentare leeren, Zeilen behalten
+  for (const m of src.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+    const values = (prop) => [...m[2].matchAll(new RegExp(`(?<![\\w-])(?:-webkit-)?${prop}\\s*:\\s*([^;]+)`, 'g'))].map((d) => d[1]);
+    const filters = values('backdrop-filter').filter((v) => /\bblur\(/.test(v));
+    const shadow = values('box-shadow').at(-1);
+    const edge = /--gl-pane-edge\b/.test(shadow ?? '');
+    const missing = [];
+    if (filters.length && values('background(?:-color)?').some((v) => /var\(--gl-surface-/.test(v))) {
+      panes++;
+      if (!filters.every((v) => /--gl-[\w-]*dim\b/.test(v))) missing.push('dimmt die Seite nicht');
+      if (!edge && !filters.some((v) => /--gl-(?:float|nested)-dim\b/.test(v))) missing.push('ohne Licht an der Kante');
+    } else if (shadow && !edge && !/^\s*(?:none|inherit|initial|unset|revert)\b/.test(shadow)) {
+      const subjects = m[1].replace(/:not\([^)]*\)/g, '').split(',').flatMap((x) => [...x.trim().split(/[\s>+~]+/).pop().matchAll(/\.([\w-]+)/g)].map((c) => c[1]));
+      if (subjects.some((c) => onCard.has(c))) missing.push('eigener Schatten löscht das Licht an der Kante der Karte');
+    }
+    if (!missing.length) continue;
+    glassProblems.push(`    ${relative(root, file)}:${lineOf(src, m.index + m[1].search(/\S/)) + offset}  ${m[1].trim().replace(/\s+/g, ' ')}  → ${missing.join(', ')}`);
+  }
+}
+const unsetInForcedColors = /@media[^{]*forced-colors[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\{[^{}]*--gl-pane-dim\s*:\s*initial/;
+if (panes && !sheets.some(([, , source]) => unsetInForcedColors.test(source.replace(/\/\*[\s\S]*?\*\//g, '')))) {
+  glassProblems.push('    src/styles/site.css  @media (forced-colors: active)  → Regel fehlt, der Filter färbt den Grund des Systems grau');
+}
+
+if (classProblems.length || landmarkProblems.length || iconProblems.length || lostStyles || glassProblems.length) {
   if (classProblems.length) {
     console.error('\n✗ Override-Klassen ohne ihre GlassKit-Basis:\n');
     console.error(classProblems.join('\n'));
@@ -167,11 +216,20 @@ if (classProblems.length || landmarkProblems.length || iconProblems.length || lo
     console.error('\n  Die eigenen Blöcke des Projekts fehlen. site.css nie überschreiben, sondern zusammenführen:');
     console.error('  SKILL.md §7, Schritt 4 (git merge-file mit dem Template-Stand vom letzten Sync).');
   }
+  if (glassProblems.length) {
+    console.error('\n✗ Eigenes Glas, das nicht wie GlassKits Karten gebaut ist — im Dark-Theme ist der Text blass oder die Fläche verschwindet:\n');
+    console.error(glassProblems.join('\n'));
+    console.error('\n  Dimmen: in backdrop-filter und -webkit-backdrop-filter nach dem Blur var(--gl-pane-dim, brightness(1)), ab --gl-surface-3 --gl-pane-dim-deep.');
+    console.error('  Kante:  im box-shadow eine Lage mehr, var(--gl-pane-edge, 0 0 transparent).');
+    console.error('  Kontrastmodus: den Block „Forced Colors“ am Anfang von site.css aus dem Template übernehmen.');
+    console.error('  Was auf eigenem Glas liegt, ist eine Mulde (--gl-nested-*), was schwebt, nimmt --gl-float-dim-deep (SKILL.md §4).');
+  }
   console.error('\n  Hintergrund: SKILL.md §3 (Landmarks), §4 (Regeln) und §7 (Updates).\n');
   process.exit(1);
 }
 
 console.log(
   `✓ Markup: ${checked} Override-Vorkommen mit GlassKit-Basis, <main> nur aus dem Layout, ` +
-    `Skip-Link vorhanden, ${primaryIcons} ${primaryIcons === 1 ? 'Icon' : 'Icons'} in Primary-Buttons eindeutig (GlassKit ${version}).`
+    `Skip-Link vorhanden, ${primaryIcons} ${primaryIcons === 1 ? 'Icon' : 'Icons'} in Primary-Buttons eindeutig, ` +
+    `${panes} eigene Glasflächen gebaut wie GlassKits (GlassKit ${version}).`
 );

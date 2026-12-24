@@ -220,10 +220,10 @@ border, focus glow and button glow are mixed from them. A primary dark enough fo
 white button text is too dark as text on the dark theme — brand.css carries the
 recipe: accent text at 18 % primary on white, gradient text 45 % → 25 % (measured
 with `#c25028` on the default dark ground: 4.98–12.6:1 instead of 1.35–3.41:1).
-A card is brighter than the page, so accent on it uses `--gl-color-primary-on-glass`
-(GlassKit 1.35; §4): the accent text with 40 % white in the dark theme, the accent
-text in the light theme. The recipe needs no line for it; a project that sets the
-token itself sets it in all three blocks, because `:root` also matches a light
+Accent as text uses `--gl-color-primary-on-glass`, on a card since GlassKit 1.35 and
+on the page since 1.48 (§4): the accent text with 55 % white in the dark theme, the
+accent text in the light theme. The recipe needs no line for it; a project that sets
+the token itself sets it in all three blocks, because `:root` also matches a light
 page. The reverse case is GlassKit's own orange in the light theme, about 2.4:1 as
 text: GlassKit leaves that to the brand, and brand.css carries the opt-in (badge ink
 as accent text, gradient text from primary-dark, measured 4.72–6.12:1). White on
@@ -240,25 +240,42 @@ any that is missing or differs. It reads either quote style and the `:root`/`htm
 forms, accepts any no-JS root rule that excludes `data-theme`, and fails on a
 light rule it cannot place on the root (brand values belong on the root anyway).
 
-**Glass and legibility (GlassKit 1.45, 1.46):** three grounds, and a tone of
+**Glass and legibility (GlassKit 1.45 to 1.49):** three grounds, and a tone of
 GlassKit's for the muted text on each. (1) The page: `--gl-color-text-muted`.
-(2) Glass in the page (cards, panes) and the page where its aurora is brightest
-(section leads, articles): `--gl-color-text-muted-on-glass`, unset in the light
-theme, where muted text reads 5:1 anyway. (3) What floats while content passes
-under it, here the header: it takes the glass of GlassKit's bars, which dims the
-page instead of covering it (`--gl-float-dim-deep` after the blur), and gives its
-children `--gl-color-text-muted-on-float` under the usual token names. That glass
-lies on `.glw-header::before`, shown with `.is-scrolled` and always without JS.
-Keep `backdrop-filter`, `filter`, an opacity below 1 and `view-transition-name` off
-the header itself: each cuts the glass of its children (the flag menu) off from
-the page, and a filter traps the mobile panel's `position: fixed` as well. The
-reading cards of the short subpages (blog index, legal pages) sit right on the
-brightest part of the background and lie on `--gl-split-scrim`, black at 25 % in the
-dark theme. Measured on every visible text of the demo in the dark theme, the
-decorative mockups aside: all read 4.5:1 or more except the accent as text on the
-page (eyebrows) and white on the accent. Whoever asks the system for less transparency gets opaque surfaces by
-itself, without JS too, as long as a rule takes its colours from the tokens;
-`data-surface="glass"` on `<html>` opts out.
+(2) Glass that rests in the page (cards, panes), and text as long as a lead or an
+article: `--gl-color-text-muted-on-glass`, unset in the light theme, where muted
+text reads 5:1 anyway. In the dark theme such a pane has to carry readable text
+and still stand out from what it lies on. That takes three parts together
+(GlassKit 1.48.1): white, `--gl-surface-1` or `-2`; a filter after the blur that
+tames the page under it, `--gl-pane-dim`; and light along the edge,
+`--gl-pane-edge` in the `box-shadow`, which shows the pane where the page is
+brightest. GlassKit's cards, lists and fields bring all three. The site layer's
+own panes (`.glw-lang`, `.glw-seg`, `.glw-device`, `.glw-bento__card`,
+`.glw-window`, `.glw-node`, `.glw-stats`, `.glw-banner`) are built the same way,
+the one with more white, `.glw-node--core`, with `--gl-pane-dim-deep` and the
+light of a glowing card. What lies on a pane is a tray in it: darker than the
+glass below, with hardly any white of its own and no edge (`--gl-nested-*`), as
+`.glw-bento__media` and the card and the list in the hero's device panel. All
+these tokens are unset in the light theme, and under forced colors the filter goes.
+(3) What floats while content passes under it, here the header: it takes the glass
+of GlassKit's bars (`--gl-float-dim-deep` after the blur), and gives its children
+`--gl-color-text-muted-on-float` under the usual token names. That glass lies on
+`.glw-header::before`, shown with `.is-scrolled` and always without JS. Keep
+`backdrop-filter`, `filter`, an opacity below 1 and `view-transition-name` off the
+header itself: each cuts the glass of its children (the flag menu) off from the
+page, and a filter traps the mobile panel's `position: fixed` as well.
+Measured on every visible text of the demo in the dark theme, the decorative
+mockups included: all read 4.5:1 or more except white on the accent fills (primary
+buttons, avatars), GlassKit's look. Measure the second half too, text can read well
+on a card nobody sees: a strip just inside the edge of a pane against one just
+outside, a colour difference (CIEDE2000) of 5 or more on the page and 3 or more for
+a tray. At about 1 the pane is gone. All that holds for GlassKit's background and
+for grounds about as bright. A page that may be bright anywhere in the dark theme, a
+photo or a strong brand colour, gives its cards the glass of what floats: one rule,
+brand.css has the example. A page darker than GlassKit's needs nothing, its cards
+come out lighter and stand out more. Whoever asks the system for less transparency
+gets opaque surfaces by itself, without JS too, as long as a rule takes its colours
+from the tokens; `data-surface="glass"` on `<html>` opts out.
 
 **GlassKit presets:** `data-surface="solid"` (opaque surfaces, no blur, GlassKit
 1.24) and `data-surface="tint"` (see-through tints of the text colour for a page
@@ -393,14 +410,16 @@ block in `src/pages/llms.txt.ts` (getCollection import + posts section + the
 - Import order in BaseLayout: `@jungherz-de/glasskit/glasskit.css` **before** `../styles/site.css`.
 - Keep the bootstrap script as `<script is:inline>` in `<head>` (it must run before first paint).
 - Build every page/anchor link with `href()` from `src/data/site.ts`: `href('/#preise')`, `href('/impressum/')` — subpage links with trailing slash. Inside a language branch include the prefix: `href('/en/#pricing')`.
-- Use `--gl-*` tokens for every color/radius/shadow; brand re-colors go into `src/styles/brand.css` (token overrides, loads last), never as hex values in glw rules. A tint of the brand is `color-mix(in srgb, var(--gl-color-primary) 22%, transparent)` (the dark stop: `--gl-color-primary-dark`), never a fixed `rgba(245, 166, 35, …)` — that stays orange in every rebranded project and ignores the lighter light-theme primary. Text or icons on a filled primary surface use `var(--gl-color-on-primary, #fff)`, so a project's opt-in to dark AA ink (GlassKit 1.7.0) reaches them. Only imagery that stands in for a photo may keep fixed colours (the `.glw-media` base), and then with its own fixed ink; GlassKit parts on such a picture (the badge in `.glw-media__bar`) sit in a wrapper with `data-theme="dark"`, or they take the light theme's ink on the dark picture. Accent drawn straight onto page or glass — eyebrows, links, step numbers, line icons, list markers — uses `var(--gl-color-primary-text, var(--gl-color-primary))` (GlassKit 1.26); fills, tints and glows keep `--gl-color-primary`. Text, links and chips on a `.glass-card` use `var(--gl-color-primary-on-glass, var(--gl-color-primary-text, var(--gl-color-primary)))` (GlassKit 1.35) instead: a card is brighter than the page. Line icons on a card stay on the primary text. Gradient text (headline glint, stats, case metrics) runs from `--glw-gradient-text-from` to `--glw-gradient-text-to` (default primary → primary-dark) — the only site-layer hooks brand.css may set.
+- Use `--gl-*` tokens for every color/radius/shadow; brand re-colors go into `src/styles/brand.css` (token overrides, loads last), never as hex values in glw rules. A tint of the brand is `color-mix(in srgb, var(--gl-color-primary) 22%, transparent)` (the dark stop: `--gl-color-primary-dark`), never a fixed `rgba(245, 166, 35, …)` — that stays orange in every rebranded project and ignores the lighter light-theme primary. Text or icons on a filled primary surface use `var(--gl-color-on-primary, #fff)`, so a project's opt-in to dark AA ink (GlassKit 1.7.0) reaches them. Only imagery that stands in for a photo may keep fixed colours (the `.glw-media` base), and then with its own fixed ink; GlassKit parts on such a picture (the badge in `.glw-media__bar`) sit in a wrapper with `data-theme="dark"`, or they take the light theme's ink on the dark picture. Accent that is read — eyebrows, links, step numbers, list markers, chips, on the page as on a card — uses `var(--gl-color-primary-on-glass, var(--gl-color-primary-text, var(--gl-color-primary)))` (GlassKit 1.35, on the page since 1.48: the orange itself reads 3.1:1 where the background is brightest). Line icons and ornaments use `var(--gl-color-primary-text, var(--gl-color-primary))` (1.26); fills, tints and glows keep `--gl-color-primary`. Gradient text (headline glint, stats, case metrics) runs from `--glw-gradient-text-from` to `--glw-gradient-text-to` (default primary → primary-dark) — the only site-layer hooks brand.css may set.
 - Muted text takes the tone of its ground (§3 Glass and legibility): `var(--gl-color-text-muted)` on the page, `var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted))` on a card, a pane or any glass, and for text as long as a lead. Never a fixed white with an alpha of your own.
+- A surface of your own that rests in the page has `.glass-card` as its base class, or is built like one, three parts together (GlassKit 1.48.1): `background: var(--gl-surface-1)` or `-2`; `backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1))`, the same in `-webkit-backdrop-filter`; `box-shadow: var(--gl-shadow-card), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-subtle)`. From `--gl-surface-3` on it takes `--gl-pane-dim-deep`. Keep the fallbacks: the tokens are unset in the light theme, and one unset value drops the whole declaration. A `box-shadow` of your own on a `.glass-card`, for a hover or a highlighted card, replaces the card's edge, so the same layer goes in there. `npm run check:markup` names both. Never put a dark ground under a card or a pane so that its text reads: it turns the page's colours grey, and the glass is gone. Never set a `backdrop-filter` on a `.glass-card`, it replaces the filter; the strength of the blur is `--gl-blur`.
+- Every layer of glass stands out from the one below it. On a pane of your own that means a tray, not a second lighter pane: a `.glass-card` takes `.glass-card--nested`, a list or a plain tile the recipe of `.glw-device .glass-list` in site.css (`--gl-nested-shade` under a share of its white, `--gl-nested-white`, with `--gl-nested-dim` and `--gl-nested-shadow`). GlassKit's `--gl-in-glass-*` are not for pages to set; its controls take values of your own through the `--gl-ctx-*` hooks on the pane.
 - A surface of your own that floats while content passes under it (a sticky bar, a dropdown) builds on GlassKit's floating glass: `.glass-menu` or `.glass-popover` as base class, or the header's recipe in site.css. It dims, it does not cover: no nearly opaque background to make text read. No ancestor may carry a filter, an opacity below 1, a mask or a `view-transition-name`, or the glass has nothing to dim.
 - Icons in `.glass-btn--primary` are lines as in every other button since GlassKit 1.45 (it filled them before). A solid icon says so with `class="glass-icon--fill"` on the `<svg>`; an outline made only of closed shapes (a camera, a speech bubble) with `fill="none"`. `npm run check:markup` names those that say neither.
 - A glw rule that sets `display` on an element carrying `.glass-btn` needs both classes (`.glass-btn.glw-…`): once the element is a link, GlassKit's `a.glass-btn { display: inline-flex }` (0,1,1) beats a single class.
 - Focus marks: GlassKit's components draw their own since 1.40, in `--gl-focus-ring`. The outline on `:focus-visible` in site.css covers only elements without a `glass-` class, so never restate it on a GlassKit component: it would lie beside GlassKit's ring as a second line. A glw element needs no focus rule of its own. Inside a parent with `overflow: hidden` the outline is cut off while the computed style still reports it: pull it in with `outline-offset: -2px`, and check with the keyboard, by eye.
 - Running text (rendered Markdown, legal pages) sits in a `glass-prose glw-prose` container. Do not restate what `.glass-prose` already styles; add to `.glw-prose` only what the site wants differently.
-- When GlassKit ships a component the glw layer already has, build on it the same way: markup carries both classes (`glass-x glw-x`), site.css keeps only the deviations, and the pair goes into `PAIRS` in `scripts/check-markup.mjs` — derived projects take site.css wholesale but never their markup (§7), and the guard tells them where the base class is missing. Adopt only without regression; measure narrow viewports first (§2c names the cases that stay separate and why).
+- When GlassKit ships a component the glw layer already has, build on it the same way: markup carries both classes (`glass-x glw-x`), site.css keeps only the deviations, and the pair goes into `PAIRS` in `scripts/check-markup.mjs` — derived projects merge site.css but keep their own markup (§7), and the guard tells them where the base class is missing. Adopt only without regression; measure narrow viewports first (§2c names the cases that stay separate and why).
 - Stacking: since GlassKit 1.15.1 `.glass-bg` is one isolated stacking context and its children (header, sections, footer) no longer form their own — every `z-index` on the page competes with every other. The header sits at 50 (mobile panel and language menu live inside it). Keep section content below 50, avoid negative `z-index` (it now resolves against `.glass-bg` and its aurora decoration), and give anything that must cover the header (cookie banner, overlay) a deliberate ≥ 100.
 - New sections: `glw-` prefix, global CSS in site.css, follow the section skeleton.
 - Every page goes through BaseLayout, which brings the skip link and the one `<main>`. Pages start their markup at `<section>`; never wrap content in a second `<main>`, never move header or footer into it.
@@ -510,11 +529,15 @@ quietly — that is what the guards are for.
    - The project's side is empty: the project removed that block (audience
      switch, logos, plans; the no-JS light mirror on a site that pins
      `data-theme` on `<html>`, §3). It stays removed. If the template's side
-     brings something new next to it, such as the print handler in site.js,
-     take only that.
+     brings something new next to it, such as the print handler in site.js or
+     the forced colors rule at the top of site.css, take only that.
    - Both changed the same rule: the project's rule stays and takes over the
-     template's tokens, such as `--gl-color-text-muted-on-glass`.
-   - Both solve the same problem in different ways: the template's version.
+     template's tokens, such as `--gl-color-text-muted-on-glass`,
+     `var(--gl-pane-dim, brightness(1))` in its `backdrop-filter` and
+     `var(--gl-pane-edge, 0 0 transparent)` in its `box-shadow`.
+   - Both solve the same problem in different ways: the template's version. A
+     lighter brand tone of the project's own that only made eyebrows and links
+     readable is such a case, `--gl-color-primary-on-glass` does that now.
 
    `grep -rnE '^(<<<<<<<|>>>>>>>)' src` must come back empty. `SKILL.md` can be
    checked out if `git diff "$B" HEAD -- SKILL.md` is empty, otherwise merge it
@@ -557,7 +580,11 @@ quietly — that is what the guards are for.
      outline `fill="none"` (§4). Icons filled for GlassKit before 1.45, such as
      the template's own of 1.4.0 to 1.7.2, show as hollow outlines otherwise.
      And it reports `glw-` classes in the markup without a single CSS rule:
-     then site.css was overwritten, go back to step 4.
+     then site.css was overwritten, go back to step 4. Last, it names panes of
+     white glass that do not dim the page or have no light at their edge,
+     shadows of the project's own that wipe the edge off a GlassKit card, both
+     mostly in the project's own blocks, and a forced colors rule lost in the
+     merge: add what it prints (§4). In the light theme nothing changes.
 9. **Review what no guard sees:**
    - `z-index` in the project's own CSS (`grep -n "z-index" src/styles/*.css`):
      since GlassKit 1.15.1 all values on a page compete with each other and with
@@ -574,24 +601,41 @@ quietly — that is what the guards are for.
      (`grep -rn "text-muted\|card-text-color" src/components src/pages src/styles`,
      outside site.css), and any fixed white with an alpha: it takes the on-glass
      tone since GlassKit 1.45 (§4).
+   - Help the project gave its text on glass, no longer needed since GlassKit
+     1.48 and in the way of its filter: a scrim or dark ground under a card
+     (`grep -rn "split-scrim" src`, then the project's own rules for
+     `.glass-card`), a `backdrop-filter` on `.glass-card`, tones of its own for
+     muted, placeholder or error text. Remove them. `--gl-surface-1` to `-3`
+     have to be colours, no gradients: GlassKit mixes them.
    - Surfaces of the project's own that float over content, and rules for
      `.glw-header` outside site.css: the header's glass moved to `::before` in
      template 1.8.0, so a `background` or `backdrop-filter` set on
      `.glw-header.is-scrolled` lies under or over it now (§3 Glass and
      legibility).
    - `--gl-color-bg-dark` and `--gl-color-bg-mid` in brand.css if the project has
-     a background of its own (§3 GlassKit presets).
+     a background of its own (§3 GlassKit presets). Look at its cards where that
+     background is brightest, in the dark theme: if text reads poorly there, one
+     rule in brand.css gives them the glass of what floats (§3 Glass and
+     legibility).
    - Buttons without `--auto` that take their width from their text: since
      GlassKit 1.31 every `.glass-btn` has 24 px inline padding (`--gl-btn-padding-x`),
      so such buttons grow by 36 px — look at rows of actions; full-width and
      `--auto` buttons are unchanged.
    - A dark brand primary: take the accent-text recipe from the template's
      brand.css (§3 Brand colours).
-   - Accent text of the project's own on a `.glass-card` — a link, a chip, a
-     number (`grep -rn "gl-color-primary" src/components src/pages`, the
-     project's own rules outside site.css): it takes
-     `--gl-color-primary-on-glass` since GlassKit 1.35 (§4). Links in
-     `.glass-prose` follow by themselves.
+   - Accent text of the project's own — an eyebrow, a link, a chip, a number,
+     on a card or on the page (`grep -rn "color: var(--gl-color-primary" src`,
+     the project's own rules): it takes `--gl-color-primary-on-glass` (§4),
+     icons and ornaments stay. Links in `.glass-prose` follow by themselves.
+     Where the project's own page is brighter than GlassKit's, eyebrows may
+     still read poorly: the recipe for a dark brand primary lightens them.
+   - What lies on a pane of the project's own, such as the hero's device panel:
+     a `.glass-card` takes `.glass-card--nested` as well, a list becomes a tray
+     (§4). Next to each other a dark tray and a light plate look like a mistake.
+   - A button the project sets `disabled` while a request runs: the keyboard
+     loses its place there. `aria-busy="true"` with `aria-disabled="true"` turns
+     a ring instead (GlassKit 1.47); the contact form in site.js shows how, a
+     second submit has to be stopped by the script.
    - Focusable elements inside `overflow: hidden` in the project's own
      components: the focus ring is cut off there (§4). Tab through them once.
    - Tests that click the visual part of a GlassKit control
@@ -616,9 +660,12 @@ quietly — that is what the guards are for.
     component (+ every language branch the project has), replace the LUMEN
     demo copy with project copy, wire it into each branch's index.astro.
 11. **Verify:** `npm test`, then `npm run build && npm run preview` and look
-    at the spots updates touch: badges and chips, legal pages and blog posts,
-    content scrolling under the header, and the page with JavaScript disabled
-    under a light OS preference.
+    at the spots updates touch: cards and panes in the dark theme, form fields,
+    badges and chips, legal pages and blog posts, content scrolling under the
+    header, and the page with JavaScript disabled under a light OS preference.
+    Compare the cards with the live site side by side: each one has to stand out
+    from the page as clearly as before. The tests see how a card is built, not
+    how it looks on the project's own background.
 12. Commit with the synced template commit and the GlassKit step in the
     message (`template-sync: <short-sha> · GlassKit 1.6.4 → 1.19.1`) — the next
     sync's step 3 uses it as the starting point.

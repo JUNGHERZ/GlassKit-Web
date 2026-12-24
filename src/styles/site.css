@@ -24,22 +24,49 @@ body { margin: 0; }
 ::selection { background: color-mix(in srgb, var(--gl-color-primary) 35%, transparent); }
 
 /* Akzentfarben: --gl-color-primary ist die Fläche (Buttons, Tönungen, Glows).
-   Als Text oder Linien-Icon direkt auf Seite und Glas steht
-   --gl-color-primary-text (GlassKit ≥ 1.26, ohne eigenen Wert = Primary).
-   Eine Karte ist heller als die Seite: Text, Links und Chips auf .glass-card
-   nehmen --gl-color-primary-on-glass (GlassKit ≥ 1.35, im Dark-Theme mit 40 %
-   Weiß, im Light-Theme = Primary-Text).
+   Linien-Icons und Zierzeichen nehmen --gl-color-primary-text (GlassKit ≥ 1.26,
+   ohne eigenen Wert = Primary). Akzent als Schrift – Eyebrows, Links, Schritt-
+   Nummern, auf Karten wie auf der Seite – nimmt --gl-color-primary-on-glass: im
+   Dark-Theme mit 55 % Weiß (GlassKit ≥ 1.48, auch dort wo die Aurora am hellsten
+   ist über 4,5:1), im Light-Theme = Primary-Text.
    Die Verlaufsschriften (Glint, Kennzahlen, Case-Metriken) laufen von
    --glw-gradient-text-from nach --glw-gradient-text-to, ohne eigene Werte
    Primary → Primary-dark. Eine Marke mit dunkler Primärfarbe hellt beides im
    Dark-Theme auf — Rezept in brand.css. */
 
-/* Gedämpfter Text: --gl-color-text-muted steht direkt auf der Seite. Glas ist
-   im Dark-Theme heller, ebenso die Seite dort, wo ihr Aurora-Schein am
-   stärksten ist: Text auf Karten und Flächen, Einleitungen und Artikel nehmen
+/* Gedämpfter Text: --gl-color-text-muted steht direkt auf der Seite, auf Karten
+   und Flächen und bei längerem Text (Einleitungen, Artikel) der kräftigere Ton
    --gl-color-text-muted-on-glass (GlassKit ≥ 1.45, im Light-Theme ohne Wert,
    dann gilt der gedämpfte Text). Auf dem Glas des Headers setzt der Header
    beide Tokens auf den Ton für schwebendes Glas. */
+
+/* Glas in der Seite: Jede Fläche hebt sich von dem ab, worauf sie liegt, und
+   trägt trotzdem lesbaren Text. Im Dark-Theme braucht es dafür drei Dinge
+   zusammen (GlassKit ≥ 1.48.1), GlassKits Karten, Listen und Felder haben sie,
+   die eigenen Glasflächen hier genauso:
+   - Weiß: --gl-surface-1 oder -2.
+   - Ein Filter nach dem Blur, der die Seite darunter zügelt:
+     var(--gl-pane-dim, brightness(1)), ab --gl-surface-3 --gl-pane-dim-deep.
+   - Licht an der Kante: var(--gl-pane-edge, 0 0 transparent) im box-shadow.
+     Wo die Seite am hellsten ist, zeigt nur die Kante die Fläche. Ein eigener
+     box-shadow auf einer .glass-card löscht sie, dort gehört sie mit hinein.
+   Nie einen dunklen Grund unterlegen, der macht die Farben der Seite grau.
+   Eine Fläche auf Glas ist eine Mulde: dunkler als das Glas darunter
+   (--gl-nested-shade), mit wenig eigenem Weiß (--gl-nested-white) und ohne
+   Kantenlicht. Im Light-Theme sind alle diese Tokens ohne Wert. */
+
+/* Forced Colors (Kontrastmodus von Windows): Der Grund kommt vom System, der
+   Filter machte dessen Weiß grau. GlassKit nimmt ihn dort nur seinen eigenen
+   Klassen, für die Flächen hier fällt er am Theme weg, auch wenn brand.css ihn
+   setzt. */
+@media (forced-colors: active) {
+  :root,
+  [data-theme] {
+    --gl-pane-dim:             initial !important;
+    --gl-pane-dim-deep:        initial !important;
+    --gl-nested-shade:         initial !important;
+  }
+}
 
 /* Fokus: GlassKits Bausteine markieren sich seit 1.40 selbst, deckend in
    --gl-focus-ring: Buttons mit einer Outline, Felder und das Akkordeon mit
@@ -158,7 +185,7 @@ body { margin: 0; }
     --gl-bg-light-streak-1:    rgba(140, 230, 220, 0.10);
     --gl-bg-light-streak-2:    rgba(160, 220, 210, 0.08);
     --gl-bg-warm-glow:         rgba(240, 180, 100, 0.08);
-    --gl-placeholder:          rgba(26, 42, 54, 0.30);
+    --gl-placeholder:          var(--gl-color-text-muted);
     /* Nur der dunkle Dialog-Satz (GlassKit ≥ 1.35): initial nimmt die Dark-Werte
        zurück, sonst hielten Modal und Sheet hier den dunklen Glow und die Mulden.
        Primary auf Glas ist im Hellen wieder der Primary-Text. */
@@ -196,6 +223,22 @@ body { margin: 0; }
     --gl-color-text-muted-on-glass: initial;
     --gl-selected-bg:          initial;
     --gl-selected-shadow:      initial;
+    /* Das Glas in der Seite (GlassKit ≥ 1.48) hat seinen Filter und das Licht an
+       der Kante nur im Dark-Theme, Glas auf Glas ist nur dort eine Mulde. Im
+       Hellen trägt das Weiß selbst den Text. */
+    --gl-pane-dim:             initial;
+    --gl-pane-dim-deep:        initial;
+    --gl-pane-edge:            initial;
+    --gl-card-glow-edge:       initial;
+    --gl-nested-white:         initial;
+    --gl-nested-shade:         initial;
+    --gl-nested-dim:           initial;
+    --gl-nested-shadow:        initial;
+    --gl-nested-primary-text:  initial;
+    --gl-segmented-raised:     initial;
+    --gl-sheet-glow-top:       initial;
+    --gl-color-error-on-glass: initial;
+    --gl-accordion-body-color: var(--gl-color-text-muted);
     /* Das Glas für alles, was schwebt (GlassKit ≥ 1.46): Es dimmt die Seite
        darunter, im Hellen hellt es sie auf. Reihenfolge der Filter beibehalten. */
     --gl-float-dim:            contrast(0.15) brightness(1.7) saturate(2.4);
@@ -280,6 +323,7 @@ body { margin: 0; }
     --gl-card-glow-mid:        color-mix(in srgb, var(--gl-color-text) 12%, transparent);
     --gl-card-glow-low:        color-mix(in srgb, var(--gl-color-text) 9%, transparent);
     --gl-card-glow-bottom:     color-mix(in srgb, var(--gl-color-text) 6%, transparent);
+    --gl-segmented-raised:     initial;
   }
 }
 
@@ -304,7 +348,7 @@ body { margin: 0; }
   font-weight: var(--gl-font-weight-semibold);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--gl-color-primary-text, var(--gl-color-primary));
+  color: var(--gl-color-primary-on-glass, var(--gl-color-primary-text, var(--gl-color-primary)));
   margin: 0 0 14px;
 }
 
@@ -497,7 +541,7 @@ html:not(.js) .glw-header {
   border-bottom: 1px solid var(--gl-border-subtle);
 }
 
-.glw-mobilenav__panel nav a:active { color: var(--gl-color-primary-text, var(--gl-color-primary)); }
+.glw-mobilenav__panel nav a:active { color: var(--gl-color-primary-on-glass, var(--gl-color-primary-text, var(--gl-color-primary))); }
 
 .glw-mobilenav__panel .glass-btn { margin-top: 28px; }
 
@@ -523,11 +567,11 @@ html:not(.js) .glw-header {
   gap: 2px;
   padding: 3px;
   background: var(--gl-surface-2);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
+  backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-full);
-  box-shadow: var(--gl-inset-subtle), var(--gl-shadow-btn);
+  box-shadow: var(--gl-inset-subtle), var(--gl-shadow-btn), var(--gl-pane-edge, 0 0 transparent);
 }
 
 .glw-lang a {
@@ -605,11 +649,11 @@ html:not(.js) .glw-header {
   gap: 4px;
   padding: 4px;
   background: var(--gl-surface-2);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
+  backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-full);
-  box-shadow: var(--gl-inset-subtle), var(--gl-shadow-btn);
+  box-shadow: var(--gl-inset-subtle), var(--gl-shadow-btn), var(--gl-pane-edge, 0 0 transparent);
 }
 
 .glw-seg__btn {
@@ -755,11 +799,11 @@ html:not(.js) .glw-header {
   width: min(400px, 100%);
   padding: var(--gl-space-lg);
   background: var(--gl-surface-1);
-  backdrop-filter: blur(var(--gl-blur-heavy));
-  -webkit-backdrop-filter: blur(var(--gl-blur-heavy));
+  backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-pane-dim, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-pane-dim, brightness(1));
   border: 1px solid var(--gl-border-subtle);
   border-radius: calc(var(--gl-radius-card) + 8px);
-  box-shadow: var(--gl-shadow-modal), var(--gl-inset-medium);
+  box-shadow: var(--gl-shadow-modal), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-medium);
   display: grid;
   gap: var(--gl-space-sm);
   animation: glw-float 7s ease-in-out infinite alternate;
@@ -769,7 +813,17 @@ html:not(.js) .glw-header {
 
 .glw-device .glass-card--glow { text-align: center; }
 
-.glw-device .glass-list { margin: 0; padding-left: 0; list-style: none; }
+/* Auf dem Glas des Panels liegt die Liste als Mulde, wie die Karte darüber mit
+   .glass-card--nested. Für Listen hat GlassKit keine solche Klasse. */
+.glw-device .glass-list {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  background: linear-gradient(var(--gl-nested-shade, transparent) 0 0) color-mix(in srgb, var(--gl-surface-1) var(--gl-nested-white, 100%), transparent);
+  backdrop-filter: blur(var(--gl-blur-light)) var(--gl-nested-dim, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur-light)) var(--gl-nested-dim, brightness(1));
+  box-shadow: var(--gl-nested-shadow, 0 4px 12px rgba(0, 0, 0, 0.08)), var(--gl-inset-subtle);
+}
 
 .glw-chip {
   position: absolute;
@@ -933,7 +987,7 @@ html:not(.js) .glw-header {
 
 .glw-feature:hover {
   transform: translateY(-4px);
-  box-shadow: var(--gl-shadow-modal);
+  box-shadow: var(--gl-shadow-modal), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-strong);
 }
 
 .glw-feature__icon {
@@ -989,11 +1043,11 @@ html:not(.js) .glw-header {
   grid-column: span 6;
   padding: var(--gl-space-md);
   background: var(--gl-surface-1);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
+  backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
   border: 1px solid var(--gl-border-subtle);
   border-radius: calc(var(--gl-radius-card) + 4px);
-  box-shadow: var(--gl-shadow-card), var(--gl-inset-subtle);
+  box-shadow: var(--gl-shadow-card), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-subtle);
 }
 
 .glw-bento__card--wide { grid-column: span 7; }
@@ -1004,7 +1058,8 @@ html:not(.js) .glw-header {
   height: 200px;
   margin-bottom: 18px;
   border-radius: var(--gl-radius-card);
-  background: var(--gl-surface-2);
+  /* Mulde im Glas der Karte */
+  background: linear-gradient(var(--gl-nested-shade, transparent) 0 0) color-mix(in srgb, var(--gl-surface-2) var(--gl-nested-white, 100%), transparent);
   border: 1px solid var(--gl-border-subtle);
   box-shadow: var(--gl-inset-subtle);
   overflow: hidden;
@@ -1091,11 +1146,11 @@ html:not(.js) .glw-header {
   margin: 0 auto;
   padding: var(--gl-space-xl);
   background: var(--gl-surface-1);
-  backdrop-filter: blur(var(--gl-blur-heavy));
-  -webkit-backdrop-filter: blur(var(--gl-blur-heavy));
+  backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-pane-dim, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-pane-dim, brightness(1));
   border: 1px solid var(--gl-border-subtle);
   border-radius: calc(var(--gl-radius-card) + 8px);
-  box-shadow: var(--gl-shadow-modal), var(--gl-inset-medium);
+  box-shadow: var(--gl-shadow-modal), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-medium);
 }
 
 .glw-window__rail {
@@ -1285,11 +1340,11 @@ html:not(.js) .glw-header {
   gap: 11px;
   padding: 12px 18px 12px 13px;
   background: var(--gl-surface-2);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
+  backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-card);
-  box-shadow: var(--gl-shadow-card), var(--gl-inset-subtle);
+  box-shadow: var(--gl-shadow-card), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-subtle);
   white-space: nowrap;
 }
 
@@ -1330,8 +1385,11 @@ html:not(.js) .glw-header {
 .glw-node--core {
   padding: 16px 24px 16px 16px;
   background: var(--gl-surface-3);
+  backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim-deep, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim-deep, brightness(1));
   border-color: var(--gl-border-warm);
-  box-shadow: var(--gl-shadow-glow), var(--gl-inset-medium), 0 0 42px var(--gl-bg-warm-glow);
+  /* Hervorgehoben durch Licht an der oberen Kante, wie GlassKits leuchtende Karte */
+  box-shadow: var(--gl-shadow-glow), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-medium), var(--gl-card-glow-edge, 0 0 transparent), 0 0 42px var(--gl-bg-warm-glow);
 }
 
 .glw-node--core .glw-node__icon {
@@ -1358,11 +1416,11 @@ html:not(.js) .glw-header {
   gap: var(--gl-space-lg);
   padding: clamp(28px, 4vw, 44px);
   background: var(--gl-surface-1);
-  backdrop-filter: blur(var(--gl-blur));
-  -webkit-backdrop-filter: blur(var(--gl-blur));
+  backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
   border: 1px solid var(--gl-border-subtle);
   border-radius: var(--gl-radius-card);
-  box-shadow: var(--gl-shadow-card), var(--gl-inset-subtle);
+  box-shadow: var(--gl-shadow-card), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-subtle);
   text-align: center;
 }
 
@@ -1414,7 +1472,7 @@ html:not(.js) .glw-header {
 
 .glw-plan--hot {
   border-color: var(--gl-border-warm);
-  box-shadow: var(--gl-shadow-btn-primary), var(--gl-inset-medium);
+  box-shadow: var(--gl-shadow-btn-primary), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-medium);
 }
 
 @media (min-width: 940px) {
@@ -1533,11 +1591,11 @@ html:not(.js) .glw-header {
   text-align: center;
   padding: clamp(44px, 7vw, 76px) clamp(24px, 5vw, 64px);
   background: var(--gl-surface-1);
-  backdrop-filter: blur(var(--gl-blur-heavy));
-  -webkit-backdrop-filter: blur(var(--gl-blur-heavy));
+  backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-pane-dim, brightness(1));
+  -webkit-backdrop-filter: blur(var(--gl-blur-heavy)) var(--gl-pane-dim, brightness(1));
   border: 1px solid var(--gl-border-warm);
   border-radius: calc(var(--gl-radius-card) + 8px);
-  box-shadow: var(--gl-shadow-modal), var(--gl-inset-medium);
+  box-shadow: var(--gl-shadow-modal), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-medium);
 }
 
 .glw-banner::before {
@@ -1612,7 +1670,7 @@ html:not(.js) .glw-header {
   transition: opacity 0.2s ease, color 0.2s ease;
 }
 
-.glw-footer__links a:hover { opacity: 1; color: var(--gl-color-primary-text, var(--gl-color-primary)); }
+.glw-footer__links a:hover { opacity: 1; color: var(--gl-color-primary-on-glass, var(--gl-color-primary-text, var(--gl-color-primary))); }
 
 .glw-footer__news p {
   font-size: 14px;
@@ -1639,7 +1697,7 @@ html:not(.js) .glw-header {
   color: var(--gl-color-text-muted);
 }
 
-.glw-footer__bottom a { color: var(--gl-color-primary-text, var(--gl-color-primary)); text-decoration: none; }
+.glw-footer__bottom a { color: var(--gl-color-primary-on-glass, var(--gl-color-primary-text, var(--gl-color-primary))); text-decoration: none; }
 .glw-footer__bottom a:hover { text-decoration: underline; }
 
 @media (max-width: 860px) {
@@ -1745,7 +1803,7 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
 
 .glw-case:hover {
   transform: translateY(-4px);
-  box-shadow: var(--gl-shadow-modal);
+  box-shadow: var(--gl-shadow-modal), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-strong);
 }
 
 .glw-case__metric {
@@ -1790,16 +1848,6 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
   margin: clamp(32px, 5vw, 48px) auto 0;
   display: grid;
   gap: var(--gl-space-lg);
-}
-
-/* Lesekarten auf den kurzen Unterseiten (Blogübersicht, Rechtstexte): Dort liegt
-   der hellste Teil der Aurora direkt hinter der Karte, und auf dem Weiß des
-   Glases allein blieben Text und Akzent unter 4,5:1. Unter dem Glas liegt
-   deshalb GlassKits Abdunklung für Flächen mit Arbeitstext (nur im Dark-Theme;
-   auf den deckenden Oberflächen der Presets verschwindet sie darunter). */
-.glw-post-card,
-.glass-card.glw-prose {
-  background: linear-gradient(var(--gl-surface-2) 0 0), var(--gl-split-scrim, transparent);
 }
 
 .glw-post-card__meta {
@@ -1891,7 +1939,7 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
   color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted));
 }
 
-.glw-prose--article li::marker { color: var(--gl-color-primary-text, var(--gl-color-primary)); }
+.glw-prose--article li::marker { color: var(--gl-color-primary-on-glass, var(--gl-color-primary-text, var(--gl-color-primary))); }
 
 .glw-prose--article a { text-decoration: none; }
 

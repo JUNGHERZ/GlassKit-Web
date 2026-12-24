@@ -10,6 +10,72 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.9.0] – 2026-12-24
+
+GlassKit 1.49 builds the glass that rests in the page anew for the dark theme: a card carries readable text and still stands out from what it lies on. GlassKit's parts follow by themselves, the template's own panes did not. This release builds them the same way, and takes back what 1.8.0 had done to help text on glass. It waited for GlassKit 1.48.1, because on 1.48.0 text read well and the cards faded into the page ([GlassKit#57](https://github.com/JUNGHERZ/GlassKit/issues/57)).
+
+### Changed
+
+- **GlassKit `^1.46.0` → `^1.49.0`.** In the dark theme cards, lists, accordions and fields tame the page under them and catch light along their edge. Glass on glass is a tray, a little darker than the pane below, and fields on a card lie in a well. Muted text on the page is white at 80 %, it was 65. In the light theme only placeholders change, they read as muted text now.
+- **The template's own panes are built like GlassKit's cards, from three parts:** white, `var(--gl-pane-dim, brightness(1))` after the blur, and `var(--gl-pane-edge, 0 0 transparent)` in the `box-shadow`. That covers the language switch, audience switch, device panel, bento cards, showcase window, flow nodes, stats and banner. The brighter core node takes `--gl-pane-dim-deep` and the light of a glowing card along its upper edge.
+- **What lies on such a pane is a tray:** the media tile of a bento card, and in the hero's device panel the card (`.glass-card--nested`) and the list.
+- **Accent as text takes `--gl-color-primary-on-glass` on the page as well,** not only on cards: eyebrows, footer links, list markers, the pressed link of the mobile menu. In the dark theme that is the brand with 55 % white. Line icons, the quote mark and all fills keep the brand's colour. The light theme is unchanged.
+- **The scrim under the reading cards is gone.** 1.8.0 had laid GlassKit's `--gl-split-scrim` under the blog index and the legal pages. It greyed the page's colours and left the cards hardly lighter than the page. GlassKit emptied the token.
+- **The no-JS light mirror** takes thirteen more lines, its `tint` rule one, all printed by the token guard.
+- **`brand.css`:** a new optional recipe covers a page that may be bright anywhere in the dark theme, a photo or a strong colour. Tried on a plain white page, every text on cards and panes reads 5.1:1 or more, white on the accent aside. A page darker than GlassKit's needs nothing. The recipe for a dark brand primary is measured anew and holds.
+
+How far a pane stands out from what it lies on, in the dark theme of the demo at 1280 px. It is the colour difference (CIEDE2000) between a strip just inside the edge and one just outside, about 1 is the least an eye sees:
+
+| | 1.8.1 | 1.9.0 |
+|---|---|---|
+| contact form | 7.7 | 11.2 |
+| feature card, pricing plan | 8.2, 7.7 | 8.8, 8.8 |
+| question in the FAQ | 5.5 | 8.0 |
+| blog card, legal page | 3.1, 2.9 | 7.6, 7.0 |
+| bento card | 6.7 | 7.0 |
+| flow node | 7.3 | 6.4 |
+| stats | 6.6 | 5.4 |
+| showcase window | 11.7 | 9.5 |
+| media tile on a bento card | 6.2, lighter | 4.4, darker |
+| list in the device panel | 9.8, lighter | 3.8, darker |
+| field in the contact form | 12.7, lighter | 3.0, darker |
+
+### Fixed
+
+- **Eyebrows in the dark theme,** listed as "Known" since 1.8.0: 3.13 → 4.62:1 where the background is brightest.
+- **Text in the decorative mockups.** The core node went from 2.56 to 5.18:1, badges in the bento from 2.89 to 5.00:1, the card in the device panel from 3.04 to 7.21:1. They are hidden from assistive technology, but everyone else sees them.
+- **Feature and case cards keep the light at their edge on hover.** Their hover shadow had replaced all of the card's own.
+- **The contact form's send button keeps the keyboard focus.** While a message is on its way a ring turns in it (`aria-busy`, GlassKit 1.47). It was `disabled` until now, and the browser takes the focus from such a button for good. The script stops a second submit.
+- **Two labels in the bento demo no longer lie under the core node** on narrow screens.
+
+### Added
+
+- **`npm run check:markup` has a fifth rule.** With file and line it names panes of white glass that lack the filter or the light at the edge, and shadows of a project's own that wipe the edge off a GlassKit card, in the stylesheets and in `<style>` blocks. It also notices when the forced colors rule got lost in a merge.
+- **A rule for forced colors in `site.css`.** There the filter would turn the system's white grey. GlassKit takes it off its own classes only, this does it for the template's.
+- **Smoke tests** for the panes in both themes, for forced colors and for the send button. The test of the accent tokens now tells text from ornaments.
+
+### Known
+
+- **White on filled accents** reads 2.66 to 3.19:1 on primary buttons and avatars, GlassKit's look, and 4.38:1 on the teal avatar. `--gl-btn-primary-bg` and `--gl-color-primary-fill` change the first. In the dark theme this is all that is left below 4.5:1 (large text 3:1): 34 of 645 visible texts, 104 before.
+- **The accent as text in the light theme** reads about 2.2:1 with GlassKit's orange; `brand.css` has the opt-in.
+- `npm audit` lists 9 findings, one more than before: `domutils`, a build dependency of Astro 5, published on 22 December. All of them are bound to Astro 7, as decided in [#22](https://github.com/JUNGHERZ/GlassKit-Web/issues/22).
+
+Measured in Chromium: 645 texts on six views per theme against their rendered ground, every pane at 1280, 834 and 390 px, the computed-style protocol over 26 views, the header at 123 scroll positions per theme (lowest 10.77:1 in the dark theme, 6.51:1 in the light one), reduced transparency, no JavaScript, forced colors, both presets and PDF prints. No size, position or scroll height changed, and in the light theme every pane stands out exactly as before.
+
+### For derived projects
+
+- Merge `src/styles/site.css` and `src/scripts/site.js` as in SKILL.md §7 step 4, take `scripts/` and `SKILL.md`, and bump GlassKit to `^1.49.0` in the same pass. Projects still on 1.2 go straight to this version, the entries of 1.8 below apply to them too.
+- **Run `npm run check:markup` after the merge** and add what it prints. In the trial on copies of five projects it named three panes the template has never seen or had lost in a conflict, and one missing forced colors rule.
+- **Accent text of the project's own** takes `--gl-color-primary-on-glass` (§7 step 9). "Read more" links in a brand's pink read 2.45:1 on a card, 5.00:1 with it. Where eyebrows still read poorly in the dark theme, the recipe for a dark brand primary in `brand.css` helps: 3.52 → 5.74:1 in one project, 2.70 → 6.42:1 in another.
+- **Remove what helped text on glass before:** `--gl-split-scrim`, dark grounds under cards, a `backdrop-filter` on `.glass-card`, tones of its own for muted text, placeholders and errors.
+- **Compare the cards with the live site side by side,** in the dark theme. In the trial all start pages kept their height to the pixel, and the cards stand out by 7 to 13 on average, 6 to 10 before.
+
+### Template state at 1.9.0
+
+Astro 5 · GlassKit ^1.49.0 · cards and own panes carry text and stand out in the dark theme, glass on glass is a tray · accent text in the tone for glass · contact form busy instead of disabled · markup guard with five rules · everything else as at 1.8.1.
+
+---
+
 ## [1.8.1] – 2026-12-22
 
 The update recipe for derived projects, tried on copies of the five live ones before they move to 1.8. The site itself is unchanged.
