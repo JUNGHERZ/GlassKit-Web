@@ -1,12 +1,12 @@
 <h1 align="center">🧊 GlassKit Web</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.9.1-orange?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.10.0-orange?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/Astro-5-ff5d01?style=flat-square&logo=astro&logoColor=white" alt="Astro 5">
   <img src="https://img.shields.io/badge/sections-20-green?style=flat-square" alt="20 Sections">
   <img src="https://img.shields.io/badge/i18n-DE%20%2F%20EN-7ec8e3?style=flat-square" alt="i18n DE/EN">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square" alt="License">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.9.1-f5a623?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.10.0-f5a623?style=flat-square" alt="Changelog"></a>
   <a href="https://github.com/JUNGHERZ/GlassKit-Web/generate"><img src="https://img.shields.io/badge/template-use_this-44cc11?style=flat-square&logo=github&logoColor=white" alt="Use this template"></a>
 </p>
 
@@ -123,10 +123,16 @@ tests/smoke.spec.ts           Playwright-Smoke-Tests (laufen im CI vor jedem Dep
     (einmalig: Settings → Pages → Source „GitHub Actions").
 
 **Updates später einspielen:** Abgeleitete Projekte sind eigenständige Repos —
-Template-Änderungen fließen nicht automatisch. Das Template als zweites Remote
-anlegen und Mechanik-Dateien gezielt übernehmen; neue Opt-in-Sektionen werden
-dabei pro Projekt bewusst gewählt statt still kopiert. Schritt-für-Schritt:
-SKILL.md, Recipe §7.
+Template-Änderungen fließen nicht automatisch. Das Template einmalig als zweites
+Remote anlegen (`git remote add template https://github.com/JUNGHERZ/GlassKit-Web.git`),
+dann dem KI-Assistenten diesen Prompt geben, bei jedem Update denselben:
+
+```text
+Zieh dieses Projekt auf den aktuellen Stand von GlassKit Web: `git fetch template`, dann Abschnitt 7 aus `git show template/main:SKILL.md` Schritt für Schritt abarbeiten. Nicht nach der SKILL.md hier im Projekt, die ist älter. Vor dem Push zeigst du mir Vorher und Nachher und wartest auf mein Okay.
+```
+
+Das Rezept (SKILL.md §7) führt die Mechanik-Dateien zusammen statt sie zu
+überschreiben, lässt eure Texte in Ruhe und listet neue Opt-in-Sektionen nur auf.
 
 ## 🪟 Hero-Varianten & Visualisierungen (Opt-in)
 

@@ -172,6 +172,21 @@ test('Header-CTA: ein Link je Zielgruppe, unter 900 px im Menü statt im Header'
   }
 });
 
+test('Schmale Telefone: Kopfzeile und Buttons bleiben im Bild', async ({ page }) => {
+  // .glass-bg schneidet ab, was übersteht: Kein Scrollbalken verrät es, und zuerst fehlte der Menü-Knopf
+  for (const width of [320, 360]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const path of ['', 'en/', 'impressum/']) {
+      await page.goto(path);
+      const outside = await page.evaluate(() => [...document.querySelectorAll('.glw-header__inner *, .glass-btn')]
+        .filter((el) => el.getClientRects().length && !el.closest('.glw-mobilenav__panel, .glw-skip, [aria-hidden="true"]'))
+        .filter((el) => { const r = el.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; })
+        .map((el) => el.getAttribute('class') ?? el.tagName));
+      expect(outside, `${path || '/'} bei ${width} px`).toEqual([]);
+    }
+  }
+});
+
 test('Linien-Icons und Zierzeichen folgen --gl-color-primary-text, Verlaufsschrift ihren Stellschrauben', async ({ page }) => {
   // Eine Marke mit dunkler Primärfarbe hellt den Akzent im Dark-Theme auf (Issue #19, brand.css)
   await page.goto('');
@@ -281,6 +296,57 @@ test('Forced Colors: eigene Flächen lassen dem System seinen Grund', async ({ p
       .map((el) => getComputedStyle(el).backdropFilter)
       .filter((filter) => filter.includes('blur(')));
   for (const filter of filters) expect.soft(filter).toMatch(/^blur\([^)]*\) brightness\(1\)$/);
+});
+
+test('Einblenden: Das Glas sieht die Seite vom ersten Bild an, danach bleibt nichts hängen', async ({ page }) => {
+  // Unter einem Element, das nicht voll deckt, sieht backdrop-filter die Seite nicht. Blendete ein Container mit
+  // Glas ein, sprängen seine Karten im letzten Moment im Ton (GlassKit ≥ 1.48 dimmt die Seite), und eine
+  // Animation mit fill: forwards trennte sie für immer ab. site.js blendet deshalb Fläche für Fläche ein
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) { const a = animate.apply(this, args); a.pause(); return a; };
+  });
+  await page.goto('');
+  const read = (scope: string) => page.evaluate((scope) => {
+    const style = (el: Element) => getComputedStyle(el);
+    const glass = (el: Element) => style(el).backdropFilter.includes('blur(');
+    const ground = (el: Element) => glass(el) || style(el).backgroundImage !== 'none' || style(el).backgroundColor !== 'rgba(0, 0, 0, 0)';
+    const panes = [...document.querySelectorAll<HTMLElement>(`${scope}, ${scope} *`)].filter((el) => el.offsetParent && glass(el));
+    // Nur was unmittelbar auf der Seite liegt: Glas auf einer Fläche sieht diese Fläche
+    const onPage = panes.map((el) => {
+      const above: Element[] = [];
+      for (let x = el.parentElement; x; x = x.parentElement) { if (x.matches('main')) return { el, above }; if (ground(x)) break; above.push(x); }
+      return null;
+    }).filter((x) => x !== null);
+    return {
+      panes: onPage.length,
+      starts: onPage.filter(({ el }) => style(el).opacity === '0').length,
+      cutOff: onPage.flatMap(({ above }) => above.filter((x) => Number(style(x).opacity) < 1).map((x) => x.className)),
+      left: panes.flatMap((el) => { const all = []; for (let x: Element | null = el; x; x = x.parentElement) all.push(...x.getAnimations()); return all; })
+        .filter((a) => 'opacity' in ((a.effect as KeyframeEffect).getKeyframes()[0] ?? {})).length,
+    };
+  }, scope);
+  const finish = () => page.evaluate(() => document.getAnimations().forEach((a) => { if (a.effect!.getComputedTiming().endTime !== Infinity) a.finish(); }));
+
+  for (const [scope, start] of [
+    // Alle Blöcke auf einmal ins Bild holen, der Beobachter zieht unten 8 % ab
+    ['.reveal', async () => {
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: page.viewportSize()!.width, height: Math.round(height * 1.25) });
+      await expect(page.locator('.reveal:not(.in):visible')).toHaveCount(0);
+    }],
+    ['.glw-hero .only-b2b', () => page.locator('[data-audience-btn="b2b"]:visible').first().click()],
+  ] as const) {
+    await start();
+    const first = await read(scope);
+    expect(first.panes, scope).toBeGreaterThan(1);
+    expect(first.starts, scope).toBe(first.panes);
+    expect(first.cutOff, scope).toEqual([]);
+    await finish();
+    const last = await read(scope);
+    expect(last, scope).toMatchObject({ panes: first.panes, starts: 0, cutOff: [], left: 0 });
+  }
 });
 
 test('Header: Das Glas dimmt die Seite, seine Kinder sehen sie, Text nimmt den Ton dafür', async ({ page }) => {
@@ -496,6 +562,20 @@ test.describe('Ohne JavaScript', () => {
     await expect(page.locator('.glw-prose p').first()).toHaveCSS('color', /^rgba\(26, 42, 54, /);
   });
 
+  test('Marke ohne JS: Was brand.css in :root setzt, gilt auch im Hellen', async ({ page }) => {
+    // brand.css lädt zuletzt. Bis Template 1.9.1 gewann der Light-Spiegel trotzdem, und die Seite nahm ohne
+    // JavaScript GlassKits Farben an. Geprüft mit einem Token, das Marken selten setzen
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.continue();
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace('</head>', '<style>:root{--gl-color-success:#010203}</style></head>') });
+    });
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('');
+    await expect(page.locator('html')).toHaveCSS('--gl-color-success', '#010203');
+    await expect(page.locator('html')).toHaveCSS('--gl-color-text', '#1a2a36'); // der Spiegel gilt weiter
+  });
+
   for (const [surface, expected] of [
     ['solid', /color-mix\(in srgb, #ffffff 50%, #f0f4f8\)/],
     ['tint', /color-mix\(in srgb, #1a2a36 4%, transparent\)/],
@@ -529,6 +609,34 @@ test('Druck: Light-Theme fürs Papier, Skip-Link ausgeblendet', async ({ page })
   await expect(page.locator('.glw-header')).toHaveCSS('position', 'absolute');
 });
 
+test('Druck: Auch ohne Scrollen und Klicken steht alles auf dem Blatt', async ({ page }) => {
+  // Bis Template 1.9.1 blieb jeder Block leer, zu dem noch niemand gescrollt hatte. Mit Bewegung, denn unter
+  // "reduce" ist nichts ausgeblendet. 718 px ist A4 mit 1 cm Rand
+  await page.setViewportSize({ width: 718, height: 1047 });
+  for (const path of ['', 'en/', 'impressum/']) {
+    await page.emulateMedia({ media: 'screen', reducedMotion: 'no-preference' });
+    await page.goto(path);
+    const audience = page.locator('[data-audience-btn="b2b"]:visible').first();
+    if (await audience.count()) await audience.click(); // Druck mitten im Einblenden
+    await page.emulateMedia({ media: 'print', reducedMotion: 'no-preference' });
+    await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+    const found = await page.evaluate(() => {
+      const shown = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)].filter((el) => el.offsetParent);
+      const names = (els: HTMLElement[]) => els.map((el) => el.className || el.tagName);
+      return {
+        unsichtbar: names(shown('.reveal, .reveal *, .only-b2b').filter((el) => getComputedStyle(el).opacity === '0' && !el.matches('input'))),
+        verschoben: names(shown('.reveal').filter((el) => getComputedStyle(el).transform !== 'none')),
+        zugeklappt: shown('.glass-accordion__content').filter((el) => el.offsetHeight < 40).length,
+        ohneFarbe: names(shown('.glw-glint, .glw-stat__num, .glw-case__metric').filter((el) => /, 0\)$/.test(getComputedStyle(el).color))),
+        abgeschnitten: names(shown('.glw-node').filter((el) => { const r = el.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; })),
+        // Der Header liegt im Druck oben auf Seite 1, die erste Sektion hält Abstand
+        verdeckt: names(shown('h1').filter((el) => el.getBoundingClientRect().top < shown('.glw-header')[0].getBoundingClientRect().bottom)),
+      };
+    });
+    expect(found, path || '/').toEqual({ unsichtbar: [], verschoben: [], zugeklappt: 0, ohneFarbe: [], abgeschnitten: [], verdeckt: [] });
+  }
+});
+
 test('RSS-Feed, Sitemap und llms.txt sind erreichbar', async ({ request }) => {
   const rss = await request.get('rss.xml');
   expect(rss.status()).toBe(200);
@@ -557,4 +665,15 @@ test('404 unter /en/ zeigt den englischen Zweig', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-path-lang', 'en');
   await expect(page.locator('.glw-i18n--en h1')).toBeVisible();
   await expect(page.locator('.glw-i18n--de h1')).toBeHidden();
+  // Die 404 enthält beide Sprachzweige, also zwei Header. Bis Template 1.9.1 bediente das Skript nur den ersten:
+  // Unter /en/ lag die Navigation beim Scrollen ohne Glas auf dem Inhalt, und ESC schloss das Menü nicht
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 });
+  await page.evaluate(() => scrollTo(0, 60));
+  await expect(page.locator('.glw-i18n--en .glw-header')).toHaveClass(/is-scrolled/);
+  if (test.info().project.name !== 'mobile') return;
+  const menu = page.locator('.glw-i18n--en .glw-mobilenav');
+  await menu.locator('summary').click();
+  await expect(menu).toHaveAttribute('open', '');
+  await page.keyboard.press('Escape');
+  await expect(menu).not.toHaveAttribute('open');
 });

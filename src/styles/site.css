@@ -114,9 +114,11 @@ body { margin: 0; }
    der Spiegel trägt dieselben color-mix()-Ausdrücke, damit ein Branding
    auch im No-JS-Light-Pfad bis in Glow und Fokusring reicht.
    Gilt auch für den Druck: Papier ist hell, ohne JS gäbe es sonst helle
-   Schrift auf Weiß (mit JS schaltet site.js zum Drucken auf Light). */
+   Schrift auf Weiß (mit JS schaltet site.js zum Drucken auf Light).
+   :where() nimmt dem Selektor das Gewicht von :not(): Was brand.css in :root
+   setzt, gewinnt so auch hier, wie mit JavaScript gegen GlassKits Light-Block. */
 @media (prefers-color-scheme: light), print {
-  :root:not([data-theme]) {
+  :root:where(:not([data-theme])) {
     color-scheme: light;
     --gl-color-primary:        #e8852d;
     --gl-color-primary-dark:   #c96a1e;
@@ -259,6 +261,18 @@ body { margin: 0; }
     --gl-tab-bar-selected-bg:  var(--gl-selected-bg, linear-gradient(to bottom, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.88) 66%));
     --gl-tab-bar-spotlight-strength: 24%;
     --gl-gloss-droplet:        radial-gradient(60% 55% at 32% 12%, rgba(255,255,255,0.42) 0%, transparent 70%), radial-gradient(75% 60% at 50% 112%, rgba(255,255,255,0.18) 0%, transparent 70%);
+    /* Nur im Dark-Theme (GlassKit ≥ 1.50): der blassere Platzhalter auf Glas, dort
+       läse sich ein leeres Feld sonst wie ein ausgefülltes, und das Licht in der
+       gewählten Tabellenzeile und im Tropfen des Segmented Control. Der Button,
+       der löscht, nimmt im Hellen die Error-Fläche. */
+    --gl-placeholder-on-glass: var(--gl-placeholder);
+    --gl-nested-placeholder:   initial;
+    --gl-selected-light:       initial;
+    --gl-gloss-segmented:      initial;
+    --gl-btn-danger-tint:      initial;
+    --gl-btn-danger-tint-hover: initial;
+    --gl-btn-danger-border:    initial;
+    --gl-btn-danger-color:     color-mix(in srgb, var(--gl-color-error-on-surface) 85%, var(--gl-color-text));
   }
   /* Oberflächen-Presets (GlassKit ≥ 1.24, data-surface am <html>): Ohne
      data-theme griffe sonst der Glas-Spiegel oben. Werte = GlassKits
@@ -295,6 +309,7 @@ body { margin: 0; }
        einem deckenden Grund (GlassKit ≥ 1.46). */
     --gl-dialog-glow-top:      initial;
     --gl-gloss-droplet:        none;
+    --gl-gloss-segmented:      initial;
     --gl-float-dim:            initial;
     --gl-float-dim-deep:       initial;
     --gl-float-sheen:          initial;
@@ -324,6 +339,8 @@ body { margin: 0; }
     --gl-card-glow-low:        color-mix(in srgb, var(--gl-color-text) 9%, transparent);
     --gl-card-glow-bottom:     color-mix(in srgb, var(--gl-color-text) 6%, transparent);
     --gl-segmented-raised:     initial;
+    --gl-placeholder-on-glass: var(--gl-placeholder);
+    --gl-nested-placeholder:   initial;
   }
 }
 
@@ -642,6 +659,21 @@ html:not(.js) .glw-header {
   .glw-lang a { padding: 6px 10px; }
 }
 
+/* Schmale Telefone: Marke, Sprache, Theme und Menü passen nicht mehr
+   nebeneinander. .glass-bg schneidet ab, was übersteht, und das war zuerst der
+   Menü-Knopf. Deshalb enger, und von der Sprache bleibt die andere stehen:
+   Welche gerade gilt, sieht man. Ganz schmal folgt das Theme allein dem System. */
+@media (max-width: 380px) {
+  .glw-header__inner,
+  .glw-header__actions { gap: var(--gl-space-xs); }
+  .glw-lang a { color: var(--gl-color-text); }
+  .glw-lang a[aria-current="page"] { display: none; }
+}
+
+@media (max-width: 345px) {
+  .glw-header .glass-theme-toggle { display: none; }
+}
+
 /* ---- 3. Zielgruppen-Umschalter (B2C / B2B) ------------------- */
 
 .glw-seg {
@@ -683,8 +715,9 @@ html:not(.js) .glw-header {
 :root:not([data-audience="b2b"]) .only-b2b { display: none !important; }
 [data-audience="b2b"] .only-b2c { display: none !important; }
 
-.glw-aud-fade { animation: glw-fade 0.45s ease both; }
+/* Beim Wechsel blendet site.js die Inhalte ein (fadeIn) */
 
+/* Für Flächen, die sich selbst einblenden: Mobile-Menü, Sprachmenü */
 @keyframes glw-fade {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
@@ -749,6 +782,14 @@ html:not(.js) .glw-header {
   flex-wrap: wrap;
   gap: var(--gl-space-sm);
   align-items: center;
+}
+
+/* Ein Button in Textbreite hält seine Beschriftung in einer Zeile (GlassKit
+   ≥ 1.44). Auf schmalen Telefonen darf er umbrechen, eine lange Beschriftung
+   oder Rufnummer liefe sonst aus dem Bild. */
+@media (max-width: 400px) {
+  .glw-cta-row .glass-btn,
+  .glw-page__back .glass-btn { white-space: normal; }
 }
 
 .glw-microtrust {
@@ -2008,6 +2049,55 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
 .glw-status--error { border-color: var(--gl-color-error); }
 .glw-status--error svg { stroke: var(--gl-color-error); }
 
+/* ---- 12h. Druck -------------------------------------------------
+   Auf Papier scrollt und klickt niemand. Der Block steht nach den Regeln, die
+   er ändert, sie haben dieselbe Spezifität. Für .reveal steht die Regel beim
+   Reveal (14), für den Header beim Header (2). Das Light-Theme setzt site.js
+   (beforeprint), ohne JS der Light-Spiegel oben. */
+@media print {
+  /* Die FAQ mit allen Antworten */
+  .glass-accordion__content { display: block; transition: none; }
+
+  /* Farbige Gründe lässt der Browser beim Drucken weg. Schrift, die aus ihrem
+     Hintergrund besteht, verschwände damit: Sie druckt als Farbe. Weiß auf
+     Farbe behält seinen Grund. */
+  .glw-display .glw-glint,
+  .glw-stat__num,
+  .glw-case__metric { background: none; color: var(--glw-gradient-text-to, var(--gl-color-primary-dark)); }
+
+  .glass-btn--primary,
+  .glw-avatar,
+  .glw-media,
+  .glw-node--core .glw-node__icon { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  /* Das Schaubild ist breiter als ein Blatt: verkleinern statt abschneiden */
+  .glw-flow-scroll { overflow: visible; }
+  .glw-flow { min-width: 0; zoom: 0.7; }
+
+  /* Keine Karte über den Seitenrand schneiden, Überschriften bei ihrem Inhalt
+     lassen. Die Kartenraster werden dafür zu Flex-Zeilen: Ein Grid, das nicht
+     mehr ganz aufs Blatt passt, schiebt Chrome als Ganzes auf die nächste
+     Seite, und die Überschrift bleibt allein zurück. Die Sektionen rücken
+     zusammen, nur die erste einer Seite behält ihren Abstand zum Header. */
+  .glw-section:not(:first-child) { padding: 28px 0; }
+  .glw-grid-3,
+  .glw-plans,
+  .glw-steps { display: flex; flex-wrap: wrap; }
+  :is(.glw-grid-3, .glw-plans, .glw-steps) > * { flex: 1 1 280px; max-width: calc(50% - var(--gl-space-lg) / 2); }
+  .glass-card:not(.glw-prose),
+  .glass-accordion__item,
+  .glw-hero__visual,
+  .glw-bento__card,
+  .glw-window,
+  .glw-flow-scroll,
+  .glw-stats,
+  .glw-quote,
+  .glw-team,
+  .glw-banner { break-inside: avoid; }
+  .glw-center,
+  h2, h3 { break-inside: avoid; break-after: avoid; }
+}
+
 /* ---- 13. Textseiten (Impressum, Datenschutz, …) ----------------- */
 
 .glw-page { padding-top: clamp(120px, 16vh, 156px); }
@@ -2048,10 +2138,19 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
   transform: translateY(18px);
 }
 
+/* Der Block verschiebt sich nur. Einblenden tut site.js, Fläche für Fläche:
+   Unter voller Deckkraft des Blocks sähe das Glas darin die Seite nicht. */
 .js .reveal.in {
   opacity: 1;
   transform: none;
-  transition: opacity 0.65s ease var(--d, 0s), transform 0.65s ease var(--d, 0s);
+  transition: transform 0.65s ease var(--d, 0s);
+}
+
+/* Auf Papier steht jeder Block, auch wenn noch niemand zu ihm gescrollt hat.
+   Ohne Übergang: Er begänne mit dem Druck, und aufs Blatt käme sein erstes Bild. */
+@media print {
+  .js .reveal,
+  .js .reveal.in { opacity: 1; transform: none; transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2066,6 +2165,5 @@ html:not(.js) .glass-accordion__content { max-height: none; grid-template-rows: 
   /* SMIL lässt sich per CSS nicht anhalten — die Datenpunkte verschwinden */
   .glw-flow__pulse { display: none; }
   .glw-feature, .glw-feature:hover { transform: none; transition: none; }
-  .glw-aud-fade { animation: none; }
   .glw-mobilenav[open] .glw-mobilenav__panel { animation: none; }
 }

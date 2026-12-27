@@ -347,6 +347,7 @@ code.inline {
   background: var(--idx-code-bg);
   border-radius: 6px;
   padding: 1px 6px;
+  overflow-wrap: anywhere;
 }
 
 /* ============================================================
@@ -459,7 +460,7 @@ code.inline {
    ============================================================ */
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 16px; }
-  .docs { grid-template-columns: 1fr; gap: 12px; }
+  .docs { grid-template-columns: minmax(0, 1fr); gap: 12px; } /* plain 1fr grows with the longest line of code */
   .docs-sidebar { position: static; display: flex; flex-wrap: wrap; gap: 4px 18px; padding-bottom: 12px; border-bottom: 1px solid var(--idx-divider); }
   .docs-sidebar__group { width: 100%; margin: 10px 0 2px; }
 }

@@ -5,6 +5,32 @@
   var root = document.documentElement;
   var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
+  /* ---- Einblenden (Scroll-Reveal, Zielgruppen-Wechsel) --------
+     Solange ein Element nicht voll deckt, sieht das Glas darin die Seite
+     nicht. Im Dark-Theme dimmt Glas die Seite (GlassKit ≥ 1.48): Blendete ein
+     Container mit Glas ein, spränge es im letzten Moment im Ton. Deshalb
+     blendet darin jede Fläche für sich ein, dazu alles, worin kein Glas liegt,
+     und der Container verschiebt sich nur. Danach bleibt nichts am Element
+     hängen: Ein fill: forwards trennte das Glas weiter von der Seite. */
+  var isGlass = function (el) {
+    var s = getComputedStyle(el);
+    return (s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none';
+  };
+  var fadeParts = function (el) {
+    var s = getComputedStyle(el);
+    var ownGround = isGlass(el) || s.backgroundImage !== 'none' || s.backgroundColor !== 'rgba(0, 0, 0, 0)';
+    if (ownGround || ![].some.call(el.querySelectorAll('*'), isGlass)) return [el];
+    return [].concat.apply([], [].map.call(el.children, fadeParts));
+  };
+  var fadeIn = function (el, duration) {
+    if (!el.animate) return;
+    var d = getComputedStyle(el).getPropertyValue('--d').trim(); /* Staffelung, z. B. .07s */
+    var delay = (parseFloat(d) || 0) * (/ms$/.test(d) ? 1 : 1000);
+    fadeParts(el).forEach(function (part) {
+      part.animate([{ opacity: 0 }, {}], { id: 'glw-fade', duration: duration, delay: delay, easing: 'ease', fill: 'backwards' });
+    });
+  };
+
   /* ---- Theme-Umschalter (alle Instanzen) ---------------------- */
   document.querySelectorAll('.glass-theme-toggle').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -16,11 +42,15 @@
   /* ---- Druck: immer im Light-Theme ----------------------------
      Papier ist hell: im Dark-Theme druckte die helle Schrift fast
      unsichtbar (Rezept aus GlassKit 1.21.1). Ohne JS übernimmt das der
-     Light-Spiegel in site.css, der auch für @media print gilt. */
+     Light-Spiegel in site.css, der auch für @media print gilt.
+     Was gerade noch einblendet, steht auf dem Blatt gleich ganz da. */
   var printTheme = null;
   addEventListener('beforeprint', function () {
     printTheme = root.getAttribute('data-theme');
     root.setAttribute('data-theme', 'light');
+    (document.getAnimations ? document.getAnimations() : []).forEach(function (a) {
+      if (a.id === 'glw-fade') a.finish();
+    });
   });
   addEventListener('afterprint', function () {
     if (printTheme) root.setAttribute('data-theme', printTheme);
@@ -38,31 +68,35 @@
         b.setAttribute('aria-pressed', String(b === btn));
       });
       if (!reducedMotion.matches) {
-        var visible = document.querySelectorAll('.only-' + audience);
-        visible.forEach(function (el) {
-          el.classList.remove('glw-aud-fade');
-          void el.offsetWidth; /* Reflow: Animation neu starten */
-          el.classList.add('glw-aud-fade');
+        document.querySelectorAll('.only-' + audience).forEach(function (el) {
+          if (el.animate) el.animate([{ transform: 'translateY(8px)' }, {}], { duration: 450, easing: 'ease' });
+          fadeIn(el, 450);
         });
       }
     });
   });
 
-  /* ---- Header: Glas-Fläche nach dem ersten Scroll ------------ */
-  var header = document.querySelector('.glw-header');
+  /* ---- Header: Glas-Fläche nach dem ersten Scroll --------------
+     forEach statt Einzel-Select: die 404 rendert beide Sprachzweige
+     (also zwei Header), von denen einer per CSS ausgeblendet ist. */
+  var headers = document.querySelectorAll('.glw-header');
   var onScroll = function () {
-    if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+    headers.forEach(function (header) {
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+    });
   };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
 
   /* ---- Mobile-Navigation (details/summary) --------------------
      Auf-/Zuklappen funktioniert nativ ohne JS; hier nur Komfort:
-     Scroll-Lock, Fokus-Trap im Header, ESC, Schließen nach Klick. */
-  var mnav = document.getElementById('mobileNav');
-  if (mnav && header) {
+     Scroll-Lock, Fokus-Trap im Header, ESC, Schließen nach Klick.
+     Ebenfalls forEach (zwei Instanzen auf der 404). */
+  document.querySelectorAll('.glw-mobilenav').forEach(function (mnav) {
+    var header = mnav.closest('.glw-header');
     var mnavSummary = mnav.querySelector('summary');
     var mnavPanel = mnav.querySelector('.glw-mobilenav__panel');
+    if (!header || !mnavPanel) return;
 
     mnav.addEventListener('toggle', function () {
       root.classList.toggle('glw-nav-open', mnav.open);
@@ -99,7 +133,7 @@
         }
       }
     });
-  }
+  });
 
   /* ---- Sprach-Dropdown (details/summary, nur bei 3+ Sprachen) --
      Auf-/Zuklappen funktioniert nativ ohne JS; hier nur Komfort:
@@ -205,6 +239,7 @@
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           entry.target.classList.add('in');
+          fadeIn(entry.target, 650);
           io.unobserve(entry.target);
         }
       });

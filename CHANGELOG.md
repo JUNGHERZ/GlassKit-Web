@@ -10,6 +10,48 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.10.0] – 2026-12-27
+
+GlassKit 1.50, and what came to light when the first project moved to 1.9: glass changed its tone at the end of a fade, and a printout was mostly blank. Updating a derived project takes a prompt of three sentences now, the same for every version.
+
+### Changed
+
+- **GlassKit `^1.49.0` → `^1.50.0`.** One thing looks different in the demo: in the dark theme an empty field on the contact card no longer seems filled in. Its placeholder is white at 70 %, it was 80. That reads 6.5:1 against the field (7.9 before) and is 1.75:1 from a typed value (1.43 before). The ring in the send button waits 150 ms, so its label no longer jumps when the answer comes at once. All else is the same to the pixel, in both themes.
+- **The no-JS light mirror** takes eight more lines, its preset rules three, all printed by the token guard.
+
+### Fixed
+
+- **Glass keeps its tone while a section fades in,** in the dark theme. Below full opacity an element cuts the glass inside it off from the page, and since 1.9.0 that glass dims the page. So flow nodes, the showcase window, bento cards, the FAQ and the contact form showed too light and turned darker at the last moment, by a colour difference (CIEDE2000) of up to 4.2. Now the container only moves, and `site.js` fades each pane on its own; at most 0.4 is left. There is no list to keep, it works for every element with `.reveal`.
+- **After a switch of the audience the glass in the hero sees the page again.** The animation held its last frame (`both`), which kept the badges and the second button cut off from the page until the next load, by a colour difference of up to 2.2.
+- **A printout holds the whole page.** Every block nobody had scrolled to stayed blank, on 9 of 12 sheets when the demo was printed right after loading. All blocks show now, every answer of the FAQ is open, and gradient text prints as a colour, for browsers drop backgrounds and the headline had lost its second line. The flow diagram fits the sheet, no card is cut, and headlines stay with their cards.
+- **On narrow phones the menu button stays on the screen.** At 320 px two thirds of it were cut off, next to a longer brand name a part was missing at 360 px already. GlassKit's page wrapper clips what sticks out, so nobody could scroll there either. Up to 380 px the language pill shows only the other language now, and up to 345 px the theme follows the system alone. From 390 px on nothing changes. Buttons with a long label may wrap up to 400 px.
+- **A brand set in `:root` holds without JavaScript.** `brand.css` promised that one block is enough, but the light mirror won against it, and a light page without JavaScript took GlassKit's orange. The mirror gives way now (`:where()`).
+- **The English 404 page treats its header like every other page.** That file holds both languages, so it has two headers, and the script only knew the first. Under `/en/` the navigation had no glass while the page scrolled below it, and Escape did not close the mobile menu.
+- **The docs page no longer scrolls sideways on a phone.** Its column grew with the longest line of code.
+- **SKILL.md contradicted itself:** its catalog still called the icons in primary buttons filled and the send button disabled, as before 1.8.0 and 1.9.0.
+
+### Added
+
+- **One prompt for every update of a derived project,** in both READMEs and on the docs page. It only points to SKILL.md §7. The recipe takes over what had to be said in the prompt so far: icons in primary buttons are lines, wording and sections stay, new sections are only listed, a test that checks the old look is adapted instead of the CSS, and before a push the user sees before and after. Tried with a fresh session that got nothing but the prompt: it brought a copy of a project with 28 pages from 1.2.1 to this version, no word changed. What it stumbled over is in the recipe now, or fixed above.
+- **`npm run check:tokens` reads `brand.css` for print as well.** It names a no-JS block that only covers the screen while the mirror covers paper too. It found three such files in five projects.
+- **Smoke tests** for the fade, the audience switch, the printout, narrow phones, a brand without JavaScript and the header of the English 404 page. Each of them fails on 1.9.1.
+
+Measured in Chromium: the computed styles of 8,973 elements in 26 views, where no size, position or colour changed and only buttons on a phone may wrap; 24 views compared by pixel, only placeholders differ; every pane in a fading block at 99.9 % of the animation against its end; the start page in both languages and for both audiences, a legal page and an article as PDF. The fade and the switch also ran in WebKit.
+
+### For derived projects
+
+- Merge `src/styles/site.css` and `src/scripts/site.js` as in SKILL.md §7 step 4, take `scripts/` and `SKILL.md`, and bump GlassKit to `^1.50.0` in the same pass. Tried on the files of the four projects still on 1.2: one conflict more than with 1.9.1 at most.
+- **`brand.css`:** if its no-JS block is written for `(prefers-color-scheme: light)` alone, add `, print`. The token guard names it.
+- **Remove what the template does now:** a list of containers whose parts fade in on their own, and print rules that show `.reveal` blocks, open the FAQ or turn gradient text into a colour.
+- **Sections of the project's own on paper** need a line in the print section of `site.css` (12h) if they have gradient text, a fixed width or a box that must not be cut.
+- From `tests/smoke.spec.ts` take the tests "Einblenden", "Druck: Auch ohne Scrollen" and "Schmale Telefone". The second one names the classes with gradient text, add the project's own.
+
+### Template state at 1.10.0
+
+Astro 5 · GlassKit ^1.50.0 · panes fade in one by one, on screen and after a switch of the audience · everything is on paper without scrolling · one prompt for updates · everything else as at 1.9.1.
+
+---
+
 ## [1.9.1] – 2026-12-24
 
 The titles of the footer's columns skipped a heading level on every page, reported in [#23](https://github.com/JUNGHERZ/GlassKit-Web/issues/23). Nothing changes to the eye.

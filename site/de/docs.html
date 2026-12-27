@@ -26,7 +26,7 @@
   <div class="header__brand">
     <div class="header__logo">🧊</div>
     <span class="header__title"><a href="./">GlassKit Web</a></span>
-    <span class="header__version">v1.9.1</span>
+    <span class="header__version">v1.10.0</span>
   </div>
   <div class="header__actions">
     <nav class="header__nav">
@@ -201,9 +201,21 @@ Markenfarben:  &lt;Hex-Werte — oder "mach einen Vorschlag"&gt;
 Sektionen:     &lt;z. B. Hero, Features, Preise, FAQ, Kontakt — oder "wähle passend"&gt;</pre>
     <p>
       Für die Umstellung einer bestehenden Website den Rezept-Verweis auf §6
-      tauschen und die URL der alten Site ergänzen. In einem bereits abgeleiteten
-      Projekt genügt: „Aktualisiere diese Site aus dem Template — folge SKILL.md
-      Recipe §7."
+      tauschen und die URL der alten Site ergänzen.
+    </p>
+    <h3 id="ai-update">Der Prompt für Updates</h3>
+    <p>
+      In eine Session des abgeleiteten Projekts kopieren, bei jedem Update denselben.
+      Was eine Version darüber hinaus braucht, steht in Recipe §7 und im Changelog:
+    </p>
+    <pre class="code">Zieh dieses Projekt auf den aktuellen Stand von GlassKit Web:
+"git fetch template", dann Abschnitt 7 aus
+"git show template/main:SKILL.md" Schritt für Schritt abarbeiten.
+Nicht nach der SKILL.md hier im Projekt, die ist älter.
+Vor dem Push zeigst du mir Vorher und Nachher und wartest auf mein Okay.</pre>
+    <p>
+      Einmalig pro Projekt nötig:
+      <code class="inline">git remote add template https://github.com/JUNGHERZ/GlassKit-Web.git</code>
     </p>
   </main>
 </div>

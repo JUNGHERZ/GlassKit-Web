@@ -5,7 +5,7 @@
    Ohne JavaScript kann kein data-theme gesetzt werden. Damit die Seite
    bei heller OS-Präferenz trotzdem hell aussieht, spiegelt site.css den
    [data-theme="light"]-Block von GlassKit in
-   @media (prefers-color-scheme: light) { :root:not([data-theme]) { … } }.
+   @media (prefers-color-scheme: light), print { :root:where(:not([data-theme])) { … } }.
 
    Dieser Spiegel driftet still: Tokens, die GlassKit in einem Minor-Release
    ergänzt, fehlen im Spiegel und fallen dann auf ihren DARK-Wert zurück —
@@ -19,7 +19,8 @@
    der Spiegel auch GlassKits Light-Blöcke der Presets — der Guard vergleicht
    sie vollständig. Dasselbe gilt für die Markendatei: Was brand.css nur für
    [data-theme="light"] setzt, muss auch in ihrem No-JS-Block stehen, sonst
-   gilt ohne JavaScript der Dark-Wert aus :root. Ein Projekt mit festem
+   gilt ohne JavaScript der Dark-Wert aus :root. Und wenn der Spiegel auch für
+   den Druck gilt, muss es dieser Block ebenso. Ein Projekt mit festem
    data-theme am <html> (z. B. nur Dark) braucht keinen Spiegel — dann meldet
    der Guard das und ist zufrieden.
    Aufruf: npm run check:tokens   (läuft auch als Teil von npm test)
@@ -91,18 +92,21 @@ const PRESETS = [
 ];
 const version = readFileSync(GLASSKIT, 'utf8').match(/v(\d+\.\d+\.\d+)/)?.[1] ?? '?';
 
-// Spiegel = die Regel mit genau dem Selektor :root:not([data-theme]) in irgendeinem
-// @media (prefers-color-scheme: light) — mit oder ohne „, print"; Projekte haben dort
-// teils weitere Regeln. Im selben Block liegen die Preset-Regeln.
+// Spiegel = die Regel mit genau dem Selektor :root:where(:not([data-theme])), bis Template
+// 1.9.1 ohne :where(), in irgendeinem @media (prefers-color-scheme: light) — mit oder ohne
+// „, print"; Projekte haben dort teils weitere Regeln. Im selben Block liegen die Preset-Regeln.
+const MIRROR = [':root:where(:not([data-theme]))', ':root:not([data-theme])'];
 const MEDIA = /^@media\s*\(\s*prefers-color-scheme\s*:\s*light\s*\)(\s*,\s*print)?$/;
 let mirror = null;
+let mirrorPrints = false; // gilt der Spiegel auch für den Druck?
 const presetRules = new Map();
 for (const [sel, body] of rulesOf(stripComments(readFileSync(SITE, 'utf8')))) {
   if (!MEDIA.test(norm(sel))) continue;
   const inner = rulesOf(body);
-  const rule = inner.find(([s]) => norm(s) === ':root:not([data-theme])');
+  const rule = inner.find(([s]) => MIRROR.includes(norm(s)));
   if (!rule) continue;
   mirror = tokensOf(rule[1]);
+  mirrorPrints = /, print$/.test(norm(sel).replace(/\s*,\s*/g, ', '));
   for (const [s, b] of inner) if (PRESETS.some((p) => p.selector === norm(s))) presetRules.set(norm(s), tokensOf(b));
   break;
 }
@@ -117,7 +121,7 @@ if (!mirror) {
     process.exit(0);
   }
   console.error('\n✗ Kein No-JS-Light-Spiegel in site.css gefunden.');
-  console.error('  Erwartet: @media (prefers-color-scheme: light) { :root:not([data-theme]) { --gl-…: …; } }');
+  console.error('  Erwartet: @media (prefers-color-scheme: light), print { :root:where(:not([data-theme])) { --gl-…: …; } }');
   console.error('  Ohne ihn zeigt die Seite ohne JS bei heller OS-Präferenz die Dark-Palette.');
   console.error('  Block aus der Template-site.css übernehmen — oder data-theme fest ans <html> setzen,');
   console.error('  wenn das Projekt bewusst nur ein Theme hat.\n  Referenz: SKILL.md §3 (Theme).\n');
@@ -177,7 +181,7 @@ for (const preset of PRESETS) {
   if (!mine) {
     presetProblems++;
     console.error(`\n✗ ${preset.label} fehlt im Spiegel — ohne JS griffe bei data-surface das Glas.`);
-    console.error('  Im selben @media-Block nach der :root:not([data-theme])-Regel einfügen:\n');
+    console.error(`  Im selben @media-Block nach der ${MIRROR[0]}-Regel einfügen:\n`);
     console.error(`  ${preset.selector.replace(', ', ',\n  ')} {`);
     for (const [name, value] of preset.glasskit) console.error(line(name, value));
     console.error('  }');
@@ -206,11 +210,14 @@ if (existsSync(BRAND)) {
   const lightBrand = new Map();
   const nojsBrand = new Map();
   const unreadable = [];
+  let screenOnly = false; // No-JS-Block der Marke ohne „, print"
   for (const [rawSel, body] of rulesOf(stripComments(readFileSync(BRAND, 'utf8')))) {
     const sel = norm(rawSel);
     if (MEDIA.test(sel)) {
       for (const [s, b] of rulesOf(body)) {
-        if (parts(norm(s)).some((x) => NOJS_ROOT.test(x))) for (const [k, v] of tokensOf(b)) nojsBrand.set(k, v);
+        if (!parts(norm(s)).some((x) => NOJS_ROOT.test(x))) continue;
+        for (const [k, v] of tokensOf(b)) nojsBrand.set(k, v);
+        if (tokensOf(b).size && !/print$/.test(sel)) screenOnly = true;
       }
     } else if (sel.includes('[data-theme="light"]') && tokensOf(body).size) {
       if (parts(sel).some((x) => LIGHT_ROOT.test(x))) for (const [k, v] of tokensOf(body)) lightBrand.set(k, v);
@@ -224,6 +231,12 @@ if (existsSync(BRAND)) {
     for (const sel of unreadable) console.error(`    ${sel}`);
     console.error('\n  Markenwerte gehören auf die Wurzel: [data-theme="light"] (auch :root[…] oder html[…]).');
     console.error('  Sonst ließe sich ihr No-JS-Zwilling nicht prüfen — und der Guard hätte still nichts geprüft.');
+  }
+  if (mirrorPrints && screenOnly) {
+    brandProblems++;
+    console.error('\n✗ Der No-JS-Block in brand.css gilt nicht für den Druck, der Spiegel in site.css schon:\n');
+    console.error('    @media (prefers-color-scheme: light) {   →   @media (prefers-color-scheme: light), print {');
+    console.error('\n  Ohne JavaScript druckte die Seite sonst in GlassKits Orange statt in der Markenfarbe.');
   }
   const bMissing = [...lightBrand].filter(([k]) => !nojsBrand.has(k));
   const bWrong = [...lightBrand].filter(([k, v]) => nojsBrand.has(k) && nojsBrand.get(k) !== v);

@@ -89,8 +89,8 @@ scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm
 
 | Component | Purpose | Notes |
 |---|---|---|
-| `SiteHeader` | Fixed glass nav: brand, anchors, theme toggle, CTA, mobile menu | Rendered by BaseLayout. Nav links exist TWICE: desktop `.glw-nav` and the `<details id="mobileNav">` overlay panel — always update both. Mobile menu opens/closes natively without JS (details/summary); site.js adds focus trap, ESC, scroll lock. The CTA is one link per audience (`.only-b2c` → pricing, `.only-b2b` → contact), in the header and again in the menu; below 900 px the header one hides via `.glass-btn.glw-header__cta` (§4: two classes) |
-| `Hero` | Audience switch + headline pair + CTAs + decorative device panel | The device panel is a mini component showcase (aria-hidden); swap its content to match the product. 3D tilt is OPT-IN: `glw-hero__visual--tilt` + `data-tilt` on the visual (default ON in the demo; remove both for a flat panel). Icons in the primary buttons are filled glyphs — keep them filled when swapping them (§4) |
+| `SiteHeader` | Fixed glass nav: brand, anchors, theme toggle, CTA, mobile menu | Rendered by BaseLayout. Nav links exist TWICE: desktop `.glw-nav` and the `<details id="mobileNav">` overlay panel — always update both. Mobile menu opens/closes natively without JS (details/summary); site.js adds focus trap, ESC, scroll lock. The CTA is one link per audience (`.only-b2c` → pricing, `.only-b2b` → contact), in the header and again in the menu; below 900 px the header one hides via `.glass-btn.glw-header__cta` (§4: two classes). Up to 380 px the language pill shows only the other language, up to 345 px the theme toggle gives way and the theme follows the system, so that the menu button stays on the screen |
+| `Hero` | Audience switch + headline pair + CTAs + decorative device panel | The device panel is a mini component showcase (aria-hidden); swap its content to match the product. 3D tilt is OPT-IN: `glw-hero__visual--tilt` + `data-tilt` on the visual (default ON in the demo; remove both for a flat panel). Icons in the primary buttons are lines, as in every other button (§4) |
 | `HeroEditorial` | ALTERNATIVE hero: typographic, single-column, no device panel | For service providers/agencies without a product UI (fastest LCP). Swap for `Hero` in index.astro; ships without the audience switch (add `.only-*` pairs if needed). Services badges + stat line are placeholders |
 | `LogoStrip` | Social proof wordmarks | Text-only, styled via `glw-wordmark--*` variants |
 | `Features` | 3-column glass card grid | Edit the `features[]` array (icon = inline outline SVG string, 24 viewBox) |
@@ -105,7 +105,7 @@ scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm
 | `Quote` | Serif testimonial, one per audience | Paired `.only-b2c` / `.only-b2b` blocks |
 | `Faq` | GlassKit accordion + FAQPage JSON-LD | Edit the `faqs[]` array; `audience: 'b2c'\|'b2b'` marks audience-specific questions. JSON-LD mirrors the default (no-JS) view: general + B2C only. Toggle handled by site.js; without JS all answers render expanded — site.css undoes GlassKit's collapse in both forms (grid rows since 1.30, `max-height` before), and the smoke test checks every answer of the default view, not only the first, which is open in the markup |
 | `LanguageSwitcher` | Language switcher in the header actions | Renders nothing with 1 language, a "DE \| EN" segmented pill with exactly 2, a details-based flag dropdown with 3+. Entries are LINKS to the equivalent page in the target language — never a JS toggle |
-| `Contact` | Contact form (`id="kontakt"` — nav/footer link here) | Endpoint configured in `site.ts` (`contactForm`); empty endpoint = demo mode. Honeypot field `botcheck`, required consent checkbox linking to `/datenschutz/`, B2B-only company field. With JS: fetch + inline `glass-status`; without JS: native POST to the endpoint. A click handler on the submit button shows `data-msg-invalid` when `checkValidity()` fails — a persistent, translatable message alongside the transient native bubble (with GlassKit ≤ 1.6.3 this was mandatory: the 0×0 hidden checkbox input gave the bubble no anchor, silently blocking the submit; fixed upstream in 1.6.4). While sending, site.js disables the submit button; GlassKit ≥ 1.21.2 dims it — no own disabled look |
+| `Contact` | Contact form (`id="kontakt"` — nav/footer link here) | Endpoint configured in `site.ts` (`contactForm`); empty endpoint = demo mode. Honeypot field `botcheck`, required consent checkbox linking to `/datenschutz/`, B2B-only company field. With JS: fetch + inline `glass-status`; without JS: native POST to the endpoint. A click handler on the submit button shows `data-msg-invalid` when `checkValidity()` fails — a persistent, translatable message alongside the transient native bubble (with GlassKit ≤ 1.6.3 this was mandatory: the 0×0 hidden checkbox input gave the bubble no anchor, silently blocking the submit; fixed upstream in 1.6.4). While a message is on its way a ring turns in the submit button (`aria-busy`, GlassKit 1.47; it waits 150 ms since 1.50) and site.js stops a second submit — never `disabled`, the browser takes the keyboard focus from such a button for good |
 | `CtaBanner` | Closing call-to-action panel | Warm border (`--gl-border-warm`) |
 | `SiteFooter` | Link columns, newsletter dummy, legal links | Rendered by BaseLayout. Column titles are `<h2 class="glw-footer__title">` (§4) |
 | `glw-page` + `glw-prose` | Plain text subpage (Impressum/Datenschutz pattern) | See `src/pages/impressum.astro`. The container carries `glass-prose glw-prose`: GlassKit's `.glass-prose` (≥ 1.14.0) styles the running text, `.glw-prose` only overrides column width, heading size and muted paragraphs |
@@ -187,7 +187,7 @@ separate on purpose:
 | `.glass-menu` (1.32) | The panel of a small dropdown: the template's flag menu for 3+ languages builds on it (`glass-menu glw-langmenu__panel`, its links `glass-menu__item`) | — |
 | `.glass-sheet` (1.15) | App-like bottom sheets | The mobile menu: `<details>`-based, must work without JS |
 | `.glass-input-wrap` + `__prefix` / `__suffix` (1.22) | A unit, icon or button inside a field: price calculator, newsletter field with a send icon | — |
-| `.glass-skeleton` (1.14), `.glass-calendar`, `.glass-date-strip`, `.glass-image-picker` (1.16), `.glass-tooltip`, `.glass-tree` (1.32), `.glass-input-group--label-end` and `__counter` (1.33, 1.37), `.glass-accordion__summary` and settings rows through `--label-start` + `--full` on toggle, checkbox and radio (1.39), `.glass-menu--columns`, `.glass-list__fold`, `.glass-textarea-wrap`, `.glass-table--sticky-first` and row selection (1.42), list cards and stacked rows, `.glass-dropzone` (1.43), `.glass-month`, `.glass-split`, `.glass-chip-field`, the small figures `.glass-distribution`, `.glass-meter`, `.glass-columns` and `.glass-figure-line` (1.44) | Rarely on a static marketing site — app territory (GlassKit Elements) | — |
+| `.glass-skeleton` (1.14), `.glass-calendar`, `.glass-date-strip`, `.glass-image-picker` (1.16), `.glass-tooltip`, `.glass-tree` (1.32), `.glass-input-group--label-end` and `__counter` (1.33, 1.37), `.glass-accordion__summary` and settings rows through `--label-start` + `--full` on toggle, checkbox and radio (1.39), `.glass-menu--columns`, `.glass-list__fold`, `.glass-textarea-wrap`, `.glass-table--sticky-first` and row selection (1.42), list cards and stacked rows, `.glass-dropzone` (1.43), `.glass-month`, `.glass-split`, `.glass-chip-field`, the small figures `.glass-distribution`, `.glass-meter`, `.glass-columns` and `.glass-figure-line` (1.44), `.glass-btn--danger` and `.glass-list--pill` (1.50) | Rarely on a static marketing site — app territory (GlassKit Elements) | — |
 
 If a "not for" case changes upstream (e.g. `.glass-segmented` learns links or
 wrapping labels), migrate per the rule in §4 and register the pair in
@@ -218,7 +218,8 @@ attribute and passes.
 
 **Brand colours:** brand.css overrides tokens only. Since GlassKit 1.11 two lines
 carry a brand (`--gl-color-primary`, `--gl-color-primary-dark`); mid tone, warm
-border, focus glow and button glow are mixed from them. A primary dark enough for
+border, focus glow and button glow are mixed from them. One `:root` block reaches
+both themes, without JS too: the light mirror gives way to it since 1.10.0. A primary dark enough for
 white button text is too dark as text on the dark theme — brand.css carries the
 recipe: accent text at 18 % primary on white, gradient text 45 % → 25 % (measured
 with `#c25028` on the default dark ground: 4.98–12.6:1 instead of 1.35–3.41:1).
@@ -242,7 +243,7 @@ any that is missing or differs. It reads either quote style and the `:root`/`htm
 forms, accepts any no-JS root rule that excludes `data-theme`, and fails on a
 light rule it cannot place on the root (brand values belong on the root anyway).
 
-**Glass and legibility (GlassKit 1.45 to 1.49):** three grounds, and a tone of
+**Glass and legibility (GlassKit 1.45 to 1.50):** three grounds, and a tone of
 GlassKit's for the muted text on each. (1) The page: `--gl-color-text-muted`.
 (2) Glass that rests in the page (cards, panes), and text as long as a lead or an
 article: `--gl-color-text-muted-on-glass`, unset in the light theme, where muted
@@ -257,7 +258,9 @@ own panes (`.glw-lang`, `.glw-seg`, `.glw-device`, `.glw-bento__card`,
 the one with more white, `.glw-node--core`, with `--gl-pane-dim-deep` and the
 light of a glowing card. What lies on a pane is a tray in it: darker than the
 glass below, with hardly any white of its own and no edge (`--gl-nested-*`), as
-`.glw-bento__media` and the card and the list in the hero's device panel. All
+`.glw-bento__media` and the card and the list in the hero's device panel. A form
+goes on a `.glass-card`: its fields lie in wells there, and since 1.50 an empty one
+has a paler placeholder, so that it does not look filled in. All
 these tokens are unset in the light theme, and under forced colors the filter goes.
 (3) What floats while content passes under it, here the header: it takes the glass
 of GlassKit's bars (`--gl-float-dim-deep` after the blur), and gives its children
@@ -270,8 +273,8 @@ Measured on every visible text of the demo in the dark theme, the decorative
 mockups included: all read 4.5:1 or more except white on the accent fills (primary
 buttons, avatars), GlassKit's look. Measure the second half too, text can read well
 on a card nobody sees: a strip just inside the edge of a pane against one just
-outside, a colour difference (CIEDE2000) of 5 or more on the page and 3 or more for
-a tray. At about 1 the pane is gone. All that holds for GlassKit's background and
+outside, a colour difference (CIEDE2000) of 5 or more on the page and about 3 for
+a tray, which is what GlassKit's own fields on a card reach. At about 1 the pane is gone. All that holds for GlassKit's background and
 for grounds about as bright. A page that may be bright anywhere in the dark theme, a
 photo or a strong brand colour, gives its cards the glass of what floats: one rule,
 brand.css has the example. A page darker than GlassKit's needs nothing, its cards
@@ -299,8 +302,14 @@ rarely right for a marketing page.
 mirror covers `print`). The skip link is hidden in print, and the fixed header
 prints once, at the top of page 1 — browsers repeat `position: fixed` on every
 page, so print sets `position: absolute`; that rule must stay after the
-`.glw-header` rule (same specificity). Check a legal page with Ctrl+P after design
-changes — dark-only projects print light as well, which is intended.
+`.glw-header` rule (same specificity). Nobody scrolls or clicks on paper: every
+`.reveal` block shows, and the print section of site.css (12h) opens every answer of
+the FAQ, prints gradient text as a colour (browsers drop backgrounds, and with them
+such text), scales the flow diagram to the sheet, and keeps cards whole and headlines
+with their cards. A section of your own needs a line there if it has gradient text,
+a fixed width, or a box that must not be cut. Check with Ctrl+P after design
+changes, right after loading, without scrolling first — dark-only projects print
+light as well, which is intended.
 
 **Landmarks & skip link:** BaseLayout wraps every page in the one
 `<main id="main" tabindex="-1">` and puts a skip link (`.glw-skip`, "Zum Inhalt
@@ -312,8 +321,14 @@ they are landmarks of their own. Pages and components never add a `<main>` —
 button on an opaque plate (≥ 5:1 in both themes); the primary's white on orange
 would miss AA. Its labels are the only copy in BaseLayout (`skipLabels`, §3b).
 
-**Reveal/motion:** `.reveal` elements fade in via IntersectionObserver (only when
-`html.js` present). Stagger with inline `style="--d:.07s"`. `prefers-reduced-motion`
+**Reveal/motion:** `.reveal` elements slide and fade in via IntersectionObserver
+(only when `html.js` present). Stagger with inline `style="--d:.07s"`. The block
+itself only moves; site.js fades what is in it, each pane on its own (`fadeIn`).
+Below full opacity an element cuts the glass inside it off from the page, and in the
+dark theme, where glass dims the page, the cards of a fading container jumped in tone
+at the last moment (1.9.0, a colour difference of up to 4). The audience switch
+fades the same way. So put `.reveal` on any container, with or without glass, and
+never animate the opacity of one that holds glass yourself. `prefers-reduced-motion`
 disables float/tilt/reveal — keep that media block intact.
 
 **Page transitions:** cross-document view transitions are enabled CSS-only via
@@ -430,6 +445,8 @@ block in `src/pages/llms.txt.ts` (getCollection import + posts section + the
 - Keep decorative UI (`Hero` device panel, `Showcase` window) `aria-hidden` and non-interactive (spans styled as buttons, not real `<button>`).
 
 ❌ Never
+- No opacity below 1, filter or mask on an element with glass inside, not for a moment either: the glass loses the page behind it. `.reveal` and the audience switch take care of it (§3 Reveal/motion). An animation of your own on such an element must not hold its last frame (`both`, `forwards`), that keeps the glass cut off for good.
+- No `overscroll-behavior: contain` on a box that scrolls in the flow of the page (a wide table, a code block): since Chrome 144 it swallows the wheel even with nothing to scroll (GlassKit 1.50). It belongs on what floats above the page.
 - No `<style>` blocks inside .astro components (Astro scoping breaks `.only-*`, `.js .reveal`, and JS-toggled classes).
 - Never edit GlassKit CSS or copy it into the repo; bump the npm version instead.
 - No bare `#anchor` hrefs in header/footer (they break on subpages).
@@ -497,6 +514,10 @@ classes and tokens older versions lack), and the guards in `scripts/` check
 exactly that pairing. Taking one layer without the other breaks the site
 quietly — that is what the guards are for.
 
+The prompt that starts an update only points here (README, "Pulling updates
+later"). Whatever an update needs to know belongs in this recipe or under **For
+derived projects** in the changelog, never in the prompt.
+
 1. One-time setup in the project repo:
    `git remote add template https://github.com/JUNGHERZ/GlassKit-Web.git`
 2. `git fetch template`, then read the CURRENT template reference before doing
@@ -508,9 +529,10 @@ quietly — that is what the guards are for.
    project predates the recipe; compare with the template history around its
    creation date). Work through `git show template/main:CHANGELOG.md` from that
    point on — release entries name the manual work under **For derived
-   projects**. Then skim GlassKit's own CHANGELOG between the project's version
-   (`node_modules/@jungherz-de/glasskit/package.json`) and the template's, for
-   visible changes only. `git log --oneline <sha>..template/main` and
+   projects**. GlassKit's own CHANGELOG comes with its package, so skim that one
+   after step 6: `node_modules/@jungherz-de/glasskit/CHANGELOG.md` from the
+   project's old version (`git show HEAD:package.json`) up, for visible changes
+   only. `git log --oneline <sha>..template/main` and
    `git diff <sha> template/main -- src/styles/site.css src/scripts/site.js`
    remain the detail view.
 4. **Merge the mechanics files, never overwrite them.** A derived project has
@@ -532,15 +554,18 @@ quietly — that is what the guards are for.
    - The project's side is empty: the project removed that block (audience
      switch, logos, plans; the no-JS light mirror on a site that pins
      `data-theme` on `<html>`, §3). It stays removed. If the template's side
-     brings something new next to it, such as the print handler in site.js or
-     the forced colors rule at the top of site.css, take only that.
+     brings something new next to it, such as the print handler in site.js, the
+     print section or the forced colors rule in site.css, take only that.
    - Both changed the same rule: the project's rule stays and takes over the
      template's tokens, such as `--gl-color-text-muted-on-glass`,
      `var(--gl-pane-dim, brightness(1))` in its `backdrop-filter` and
      `var(--gl-pane-edge, 0 0 transparent)` in its `box-shadow`.
    - Both solve the same problem in different ways: the template's version. A
      lighter brand tone of the project's own that only made eyebrows and links
-     readable is such a case, `--gl-color-primary-on-glass` does that now.
+     readable is such a case, `--gl-color-primary-on-glass` does that now. So is
+     a list of containers whose parts fade in on their own, site.js does that
+     for every `.reveal` since template 1.10.0.
+   - Each side added something of its own at the same place: keep both.
 
    `grep -rnE '^(<<<<<<<|>>>>>>>)' src` must come back empty. `SKILL.md` can be
    checked out if `git diff "$B" HEAD -- SKILL.md` is empty, otherwise merge it
@@ -549,7 +574,10 @@ quietly — that is what the guards are for.
    the project's own sections); from the BaseLayout diff take at least the skip
    link and `<main>` of 1.2.1.
 5. **NEVER overwrite:** `src/data/site.ts`, `src/styles/brand.css`,
-   `src/components/**` (copy lives there), `public/**`, legal pages. The one
+   `src/components/**` (copy lives there), `public/**`, legal pages. An update
+   brings mechanics and glass, not content: wording, images, links and the order
+   of the sections stay as they are, `site.ts` is not touched at all, brand.css
+   and the components change only where steps 8 and 9 name something. The one
    component without copy is `LanguageSwitcher.astro`: take the template's if
    the project has the file and never changed it. Never pull `site/` (GlassKit
    Web's product page) into a derived project.
@@ -570,6 +598,9 @@ quietly — that is what the guards are for.
 8. **`npm run check` and fix exactly what it prints:**
    - `check:tokens` — paste the printed lines into the light mirror. After
      step 4 it usually passes; it fails where the project had edited its mirror.
+     It also names a no-JS block in brand.css without `, print`: the mirror
+     covers print since 1.3.0, and without JS such a page prints in GlassKit's
+     orange.
    - `check:markup` — add the named GlassKit base class at each printed
      `file:line`. These are the components and pages step 5 protects, so step
      4 cannot fix them (first case: `glw-prose` needs `glass-prose`
@@ -579,9 +610,12 @@ quietly — that is what the guards are for.
      component without copy. It also names pages that bring
      their own `<main>` (remove the tag, keep the content), a layout still
      missing `<main>` or the skip link, and icons in primary buttons made only
-     of closed shapes: look at each, a solid one gets `glass-icon--fill`, an
-     outline `fill="none"` (§4). Icons filled for GlassKit before 1.45, such as
-     the template's own of 1.4.0 to 1.7.2, show as hollow outlines otherwise.
+     of closed shapes. Look at each: an outline gets `fill="none"`. A shape drawn
+     to be filled, as GlassKit did it before 1.45 and the template from 1.4.0 to
+     1.7.2 (a tick with a thickness of its own), shows as a hollow outline now:
+     it gets the line path of the same symbol, so that all buttons share one
+     style. `glass-icon--fill` is for what has to be solid, a logo or a play
+     triangle (§4).
      And it reports `glw-` classes in the markup without a single CSS rule:
      then site.css was overwritten, go back to step 4. It names panes of
      white glass that do not dim the page or have no light at their edge,
@@ -592,7 +626,11 @@ quietly — that is what the guards are for.
      language: until template 1.9.0 they were `<h4>` and skipped a level. Make
      them `<h2 class="glw-footer__title">` in the same pass, site.css styles the
      class now and no longer the `<h4>`. The look stays the same.
-9. **Review what no guard sees:**
+9. **Review what no guard sees.** The project's own rules are what its site.css
+   has on top of the template's, plus brand.css and `<style>` blocks:
+   `git diff template/main -- src/styles/site.css | grep '^+'` lists them. Look
+   for the following there and in the project's components, not in the
+   template's part:
    - `z-index` in the project's own CSS (`grep -n "z-index" src/styles/*.css`):
      since GlassKit 1.15.1 all values on a page compete with each other and with
      the header (50) — anything ≥ 50 outside the header, or negative, needs a
@@ -604,10 +642,12 @@ quietly — that is what the guards are for.
      tokens (`--gl-color-*-on-surface`). Since GlassKit 1.40 overrides of
      `--gl-border-focus` and `--gl-shadow-focus` must go: they keep the old
      tinted ring. A colour of its own goes into `--gl-focus-ring`, solid (§3).
-   - Muted text of the project's own on cards and panes
-     (`grep -rn "text-muted\|card-text-color" src/components src/pages src/styles`,
-     outside site.css), and any fixed white with an alpha: it takes the on-glass
-     tone since GlassKit 1.45 (§4).
+   - The same two tokens used for something else, such as the border of a hovered
+     card (`grep -rn "border-focus\|shadow-focus" src`): they are the solid ring
+     since 1.40, almost white in the dark theme. Take `--gl-border-warm`.
+   - Muted text of the project's own on cards and panes (`text-muted`,
+     `card-text-color`), and any fixed white with an alpha: it takes the on-glass
+     tone since GlassKit 1.45 (§4). Muted text on the page itself stays.
    - Help the project gave its text on glass, no longer needed since GlassKit
      1.48 and in the way of its filter: a scrim or dark ground under a card
      (`grep -rn "split-scrim" src`, then the project's own rules for
@@ -624,16 +664,25 @@ quietly — that is what the guards are for.
      background is brightest, in the dark theme: if text reads poorly there, one
      rule in brand.css gives them the glass of what floats (§3 Glass and
      legibility).
-   - Buttons without `--auto` that take their width from their text: since
-     GlassKit 1.31 every `.glass-btn` has 24 px inline padding (`--gl-btn-padding-x`),
-     so such buttons grow by 36 px — look at rows of actions; full-width and
-     `--auto` buttons are unchanged.
-   - A dark brand primary: take the accent-text recipe from the template's
-     brand.css (§3 Brand colours).
+   - Buttons that take their width from their text: since GlassKit 1.31 every
+     `.glass-btn` has 24 px inline padding (`--gl-btn-padding-x`), so one without
+     `--auto` grows by 36 px — look at rows of actions. Since 1.44 one with
+     `--auto` keeps its label on one line. Up to 400 px the template lets it wrap
+     in `.glw-cta-row` and `.glw-page__back`; a row of the project's own needs
+     the same rule.
+   - Narrow phones, 320 and 360 px: `.glass-bg` clips what sticks out, so nothing
+     scrolls and no overflow test notices, a menu button or a phone number is just
+     gone. The template's test "Schmale Telefone" finds it. A long brand name may
+     need a smaller font there.
+   - A dark brand primary: if accent text (eyebrows, links) reads below 4.5:1 in
+     the dark theme where the page is brightest, take the recipe from the
+     template's brand.css (§3 Brand colours). A primary dark enough for white
+     button text at 4.5:1 usually needs it.
    - Accent text of the project's own — an eyebrow, a link, a chip, a number,
      on a card or on the page (`grep -rn "color: var(--gl-color-primary" src`,
-     the project's own rules): it takes `--gl-color-primary-on-glass` (§4),
-     icons and ornaments stay. Links in `.glass-prose` follow by themselves.
+     the project's own rules): it takes `--gl-color-primary-on-glass` (§4). Line
+     icons and ornaments take `--gl-color-primary-text`, fills and tints stay.
+     Links in `.glass-prose` follow by themselves.
      Where the project's own page is brighter than GlassKit's, eyebrows may
      still read poorly: the recipe for a dark brand primary lightens them.
    - What lies on a pane of the project's own, such as the hero's device panel:
@@ -642,7 +691,20 @@ quietly — that is what the guards are for.
    - A button the project sets `disabled` while a request runs: the keyboard
      loses its place there. `aria-busy="true"` with `aria-disabled="true"` turns
      a ring instead (GlassKit 1.47); the contact form in site.js shows how, a
-     second submit has to be stopped by the script.
+     second submit has to be stopped by the script. No timer of your own: the
+     ring waits 150 ms by itself since 1.50.
+   - Fades of the project's own: an element with glass inside must not change its
+     opacity (§4, Never). `.reveal` on it is fine, site.js takes care of that.
+   - Sections of the project's own on paper: gradient text, a fixed width or a box
+     that must not be cut needs a line in the print section of site.css (§3
+     Print).
+   - `grep -rn "overscroll-behavior" src`: `contain` on a box in the flow of the
+     page goes (§4, Never).
+   - Headings on the project's own pages: the template's heading test names those
+     that skip a level (§4). Change the level, `<h3>` → `<h2>`, and keep the look:
+     where a rule styles the tag, it gets the new one as well.
+   - The project's README, where it explains updates: it points to this recipe,
+     older instructions there overwrite files.
    - Focusable elements inside `overflow: hidden` in the project's own
      components: the focus ring is cut off there (§4). Tab through them once.
    - Tests that click the visual part of a GlassKit control
@@ -659,20 +721,30 @@ quietly — that is what the guards are for.
      in the top layer (`[popover]`). A `position: sticky` inside `.glass-bg`
      sticks to the window now.
 10. **New opt-in sections/features** (new files under `src/components/` since
-    the last sync): do NOT copy silently. List them with a one-line purpose
-    each (from §2's catalog) and **ask the user per feature** whether to adopt
-    it — e.g. "The template now ships `Bento` (feature cards with embedded
-    mini visualizations), `Flow` (process diagram), `HeroEditorial`
-    (typographic hero) — which should this project get?" If adopted: copy the
-    component (+ every language branch the project has), replace the LUMEN
-    demo copy with project copy, wire it into each branch's index.astro.
-11. **Verify:** `npm test`, then `npm run build && npm run preview` and look
-    at the spots updates touch: cards and panes in the dark theme, form fields,
-    badges and chips, legal pages and blog posts, content scrolling under the
-    header, and the page with JavaScript disabled under a light OS preference.
-    Compare the cards with the live site side by side: each one has to stand out
-    from the page as clearly as before. The tests see how a card is built, not
-    how it looks on the project's own background.
+    the last sync, there may be none): do NOT add them. **List them for the
+    user** in step 12, each
+    with its purpose in one line (from §2's catalog) — e.g. "The template now
+    ships `Bento` (feature cards with embedded mini visualizations), `Flow`
+    (process diagram), `HeroEditorial` (typographic hero)". If the user picks
+    one: copy the component (+ every language branch the project has), replace
+    the LUMEN demo copy with project copy, wire it into each branch's
+    index.astro.
+11. **Verify:**
+    - `npm test`. A test that still checks what the update changed on purpose,
+      the old accent tone of an eyebrow or a `disabled` button, is adapted,
+      never the CSS. Take over the template's tests for what the project has.
+    - Before and after, side by side: build the state before the sync next to the
+      new one (`git worktree add <dir> <commit>`, `npm ci` and `npm run build`
+      there, at the end `git worktree remove <dir>`) and look at every kind of
+      page in both themes, on desktop and phone, and while scrolling: cards and
+      panes, form fields, badges and chips, legal pages and blog posts, content
+      under the header. In the dark theme each card has to stand out from the page
+      as clearly as before. The tests see how a card is built, not how it looks on
+      the project's own background.
+    - Every kind of page once with JavaScript disabled under a light OS preference,
+      and once printed right after loading, without scrolling first.
 12. Commit with the synced template commit and the GlassKit step in the
     message (`template-sync: <short-sha> · GlassKit 1.6.4 → 1.19.1`) — the next
-    sync's step 3 uses it as the starting point.
+    sync's step 3 uses it as the starting point. **Do not push yet, a push
+    deploys:** show the user what changes to the eye, before and after, with a
+    sentence each, and the list from step 10. Push after their OK.

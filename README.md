@@ -1,12 +1,12 @@
 <h1 align="center">🧊 GlassKit Web</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.9.1-orange?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.10.0-orange?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/Astro-5-ff5d01?style=flat-square&logo=astro&logoColor=white" alt="Astro 5">
   <img src="https://img.shields.io/badge/sections-20-green?style=flat-square" alt="20 Sections">
   <img src="https://img.shields.io/badge/i18n-DE%20%2F%20EN-7ec8e3?style=flat-square" alt="i18n DE/EN">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square" alt="License">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.9.1-f5a623?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.10.0-f5a623?style=flat-square" alt="Changelog"></a>
   <a href="https://github.com/JUNGHERZ/GlassKit-Web/generate"><img src="https://img.shields.io/badge/template-use_this-44cc11?style=flat-square&logo=github&logoColor=white" alt="Use this template"></a>
 </p>
 
@@ -126,9 +126,16 @@ tests/smoke.spec.ts           Playwright smoke tests (run in CI before every dep
     (one-time: Settings → Pages → Source "GitHub Actions").
 
 **Pulling updates later:** derived projects are standalone repos — template
-changes do not flow automatically. Add the template as a second remote and take
-the mechanics files selectively; new opt-in sections are chosen consciously per
-project instead of being copied silently. Step by step: SKILL.md, recipe §7.
+changes do not flow automatically. Add the template as a second remote once
+(`git remote add template https://github.com/JUNGHERZ/GlassKit-Web.git`), then
+give your AI assistant this prompt, the same for every update:
+
+```text
+Bring this project up to date with GlassKit Web: run `git fetch template`, then work through section 7 of `git show template/main:SKILL.md` step by step. Don't follow the SKILL.md in this project, it is older. Before you push, show me before and after and wait for my OK.
+```
+
+The recipe (SKILL.md §7) merges the mechanics files instead of overwriting them,
+leaves your copy alone, and lists new opt-in sections instead of adding them.
 
 ## 🪟 Hero variants & visualizations (opt-in)
 

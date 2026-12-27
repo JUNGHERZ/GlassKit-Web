@@ -26,7 +26,7 @@
   <div class="header__brand">
     <div class="header__logo">🧊</div>
     <span class="header__title"><a href="./">GlassKit Web</a></span>
-    <span class="header__version">v1.9.1</span>
+    <span class="header__version">v1.10.0</span>
   </div>
   <div class="header__actions">
     <nav class="header__nav">
@@ -200,8 +200,21 @@ Brand colors:   &lt;hex values — or "suggest something"&gt;
 Sections:       &lt;e.g. hero, features, pricing, FAQ, contact — or "you pick"&gt;</pre>
     <p>
       For converting an existing site, swap the recipe reference to §6 and add the
-      old site’s URL. In an already derived project, “update this site from the
-      template — follow SKILL.md recipe §7” is all it takes.
+      old site’s URL.
+    </p>
+    <h3 id="ai-update">The prompt for updates</h3>
+    <p>
+      Paste it into a session of the derived project, the same for every update.
+      Whatever a version needs beyond that is in recipe §7 and in the changelog:
+    </p>
+    <pre class="code">Bring this project up to date with GlassKit Web: run
+"git fetch template", then work through section 7 of
+"git show template/main:SKILL.md" step by step.
+Don't follow the SKILL.md in this project, it is older.
+Before you push, show me before and after and wait for my OK.</pre>
+    <p>
+      Needed once per project:
+      <code class="inline">git remote add template https://github.com/JUNGHERZ/GlassKit-Web.git</code>
     </p>
   </main>
 </div>
