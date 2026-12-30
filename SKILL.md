@@ -160,7 +160,7 @@ section lead; never introduce raster/stock imagery for these purposes.
 
 ### 2c. GlassKit building blocks vs. the glw layer
 
-GlassKit keeps growing (45 components since 1.44, plus the droplet module in 1.27). Before adding a `glw-` block,
+GlassKit keeps growing (46 components since 1.51, plus the droplet module in 1.27). Before adding a `glw-` block,
 check whether GlassKit already has it — and know where the website layer stays
 separate on purpose:
 
@@ -243,7 +243,7 @@ any that is missing or differs. It reads either quote style and the `:root`/`htm
 forms, accepts any no-JS root rule that excludes `data-theme`, and fails on a
 light rule it cannot place on the root (brand values belong on the root anyway).
 
-**Glass and legibility (GlassKit 1.45 to 1.50):** three grounds, and a tone of
+**Glass and legibility (GlassKit 1.45 to 1.52):** three grounds, and a tone of
 GlassKit's for the muted text on each. (1) The page: `--gl-color-text-muted`.
 (2) Glass that rests in the page (cards, panes), and text as long as a lead or an
 article: `--gl-color-text-muted-on-glass`, unset in the light theme, where muted

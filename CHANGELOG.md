@@ -10,6 +10,27 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.11.0] – 2026-12-30
+
+GlassKit 1.52. No page changes: 9,664 elements in 24 views have the same computed styles as before, and all 24 pictures are equal to the pixel.
+
+### Changed
+
+- **GlassKit `^1.50.0` → `^1.52.0`.** New there are a row that uncovers an action when it is swiped (`.glass-swipe`), a menu that grows from a point (`.glass-menu--context`), a toast at the lower edge (`.glass-toast--bottom`), and views that move (`.glass-view`, together with the `@view-transition` rule the template has had all along). The demo uses none of them yet.
+- **The no-JS light mirror** takes three more lines, the full colours of a swiped row, printed by the token guard.
+- **The figures of the family** on the landing page and in `llms.txt`: 46 components in GlassKit, 58 in GlassKit Elements.
+
+### For derived projects
+
+- Bump GlassKit to `^1.52.0` and merge the three new lines of the mirror in `src/styles/site.css`. Nothing else to do.
+- **`.glass-view` and `.glass-ground` are GlassKit's names now.** A project that uses one of them for something else renames it.
+
+### Template state at 1.11.0
+
+Astro 5 · GlassKit ^1.52.0 · everything else as at 1.10.0.
+
+---
+
 ## [1.10.0] – 2026-12-27
 
 GlassKit 1.50, and what came to light when the first project moved to 1.9: glass changed its tone at the end of a fade, and a printout was mostly blank. Updating a derived project takes a prompt of three sentences now, the same for every version.

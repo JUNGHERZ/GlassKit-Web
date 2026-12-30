@@ -273,6 +273,11 @@ body { margin: 0; }
     --gl-btn-danger-tint-hover: initial;
     --gl-btn-danger-border:    initial;
     --gl-btn-danger-color:     color-mix(in srgb, var(--gl-color-error-on-surface) 85%, var(--gl-color-text));
+    /* Die vollen Töne einer gewischten Zeile (GlassKit ≥ 1.51), hier dunkler
+       gemischt, weil Weiß darauf steht. Die Demo nutzt den Baustein nicht. */
+    --gl-swipe-success:        color-mix(in srgb, var(--gl-color-success) 78%, #000000);
+    --gl-swipe-error:          color-mix(in srgb, var(--gl-color-error) 96%, #000000);
+    --gl-swipe-info:           color-mix(in srgb, var(--gl-color-info) 90%, #000000);
   }
   /* Oberflächen-Presets (GlassKit ≥ 1.24, data-surface am <html>): Ohne
      data-theme griffe sonst der Glas-Spiegel oben. Werte = GlassKits
