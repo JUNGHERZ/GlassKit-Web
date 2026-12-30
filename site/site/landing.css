@@ -16,24 +16,20 @@
 /* ============================================================
    The show: a website builds itself, line by line
 
-   One number, --p, goes from 0 to 1 while the section passes, --t counts in
-   beats. What is written stands in CSS and follows that number; landing.js
-   does the same sum for the page in the window, the real demo in a frame: it
-   lets its sections fall into place and scrolls it. Backwards as well.
+   One number, --t, counts the beats while the section passes. What is written
+   stands in CSS and follows that number; landing.js sets it, and with it lets
+   the sections of the page in the window fall into place and scrolls it. How
+   much way each beat gets is written there as well: what one has to read gets
+   more. The page in the window is the real demo, in a frame. Backwards as well.
    ============================================================ */
-@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
-@keyframes play { from { --p: 0; } to { --p: 1; } }
-#show { --beats: 11.3; position: relative; height: 860vh; margin-top: -7vh; overflow-x: clip; view-timeline: --show block; }
-@supports (animation-timeline: scroll()) {
-  .show__stage { animation: play linear both; animation-timeline: --show; animation-range: contain 0% contain 100%; }
-}
+#show { position: relative; height: 1200vh; margin-top: -7vh; overflow-x: clip; }
 .show__stage {
-  --t: calc(var(--p) * var(--beats));
+  --t: 0;
   /* The code steps aside when the page stands: 0 to 1 */
   --x: clamp(0, (var(--t) - 5) / .5, 1); --open: calc(var(--x) * var(--x) * (3 - 2 * var(--x)));
   position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: clip;
 }
-.mark { position: absolute; left: 0; top: calc((100% - 100vh) * (var(--i) + .62) / var(--beats)); width: 1px; height: 1px; scroll-margin-top: 0; }
+.mark { position: absolute; left: 0; top: calc((100% - 100vh) * var(--at, 0)); width: 1px; height: 1px; scroll-margin-top: 0; }
 .mark:first-of-type { top: 0; }
 
 /* The wall at night has a bright spot: a pane over a photo takes the glass of
@@ -116,15 +112,22 @@
 body.is-showing .bar:not(:focus-within) { translate: 0 -96px; opacity: 0; pointer-events: none; }
 
 /* ============================================================
-   Three looks of one page
+   Three looks of one page. Each window stands still until one asks it to play.
    ============================================================ */
 .big { width: min(1480px, 100% - 32px); margin: clamp(80px, 12vh, 150px) auto 0; }
 .big > header { display: grid; gap: 10px; margin-bottom: 24px; }
 .looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.look { display: grid; grid-template-rows: auto 1fr; gap: 18px; min-width: 0; padding: 0 0 22px; border-radius: 28px; overflow: clip; }
-.look__view { position: relative; aspect-ratio: 16 / 11.5; overflow: clip; background: #e9e4da; }
+.look { display: grid; grid-template: auto 1fr / minmax(0, 1fr); gap: 18px; min-width: 0; padding: 0 0 22px; border-radius: 28px; overflow: clip; }
+.look__view { grid-area: 1 / 1; position: relative; aspect-ratio: 16 / 11.5; overflow: clip; background: #e9e4da; }
 [data-theme="dark"] .look__view { background: #2b2620; }
-.look__view iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 920px; border: 0; transform: scale(var(--s, .36)); transform-origin: 0 0; pointer-events: none; }
+.look__view iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 920px; border: 0; transform: scale(var(--s, .36)); transform-origin: 0 0; pointer-events: none; transition: opacity .3s; }
+.look__view.is-back iframe { opacity: 0; }
+/* The whole window is the button, what one sees of it is the pill in its corner. */
+.look__play { grid-area: 1 / 1; z-index: 1; display: grid; place-items: end; min-width: 0; padding: 14px; border: 0; background: none; color: var(--gl-color-text-heading); font: 600 15.5px/1 var(--gl-font-family); cursor: pointer; }
+.look__play span { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 18px 0 13px; border-radius: 99px; }
+.look__play svg { width: 18px; height: 18px; fill: currentColor; }
+.look__play .on, .look__play[aria-pressed="true"] .off { display: none; } .look__play[aria-pressed="true"] .on { display: block; }
+.look__play:focus-visible { outline: none; } .look__play:focus-visible span { outline: 2px solid var(--gl-focus-ring, var(--gl-border-focus)); outline-offset: 3px; }
 .look__words { display: grid; align-content: start; gap: 12px; padding-inline: 24px; }
 .look h3 { font-size: 26px; font-weight: 700; letter-spacing: -.025em; }
 .look p { font-size: 16.5px; line-height: 1.5; color: var(--gl-color-text); text-wrap: pretty; }
@@ -182,9 +185,9 @@ body.is-showing .bar:not(:focus-within) { translate: 0 -96px; opacity: 0; pointe
 .use { position: relative; width: min(1480px, 100% - 32px); margin: clamp(80px, 12vh, 150px) auto 0; border-radius: 36px; overflow: clip; isolation: isolate; background: url(photos/paper-day.webp) center 40% / cover no-repeat; box-shadow: 0 0 0 1px var(--line), 0 50px 110px -50px rgba(30, 20, 10, .55); }
 [data-theme="dark"] .use { background-image: url(photos/paper-night.webp); }
 .use h2 {
-  position: absolute; z-index: 2; inset: 18px auto 18px 18px; display: grid; place-items: center; padding: 0 clamp(26px, 4vw, 64px); border-radius: 24px;
-  font-size: clamp(24px, 2.8vw, 38px); border: 1px solid var(--gl-float-border); background: var(--gl-float-sheen);
-  -webkit-backdrop-filter: blur(6px) var(--gl-float-dim); backdrop-filter: blur(6px) var(--gl-float-dim); box-shadow: var(--gl-shadow-card), var(--gl-float-rim);
+  position: absolute; z-index: 2; left: 20px; top: 50%; display: grid; place-items: center; height: 60px; padding: 0 20px; border-radius: 19px; translate: 0 -50%;
+  font-size: 19px; font-weight: 650; border: 1px solid var(--gl-float-border); background: var(--gl-float-sheen);
+  -webkit-backdrop-filter: blur(9px) var(--gl-float-dim); backdrop-filter: blur(9px) var(--gl-float-dim); box-shadow: var(--gl-shadow-card), var(--gl-float-rim);
 }
 .use__track { display: flex; width: max-content; padding-block: 58px; animation: use 46s linear infinite; }
 .use:is(:hover, :focus-within) .use__track { animation-play-state: paused; }
@@ -218,7 +221,7 @@ body.is-showing .bar:not(:focus-within) { translate: 0 -96px; opacity: 0; pointe
   .bench__top { order: 0; } .stagebox { order: 1; } .parts { order: 2; border: 0; border-top: 1px solid var(--line); } .file { order: 3; }
 }
 @media (max-width: 760px) {
-  #show { height: 760vh; }
+  #show { height: 1100vh; }
   .beats h2 { font-size: 25px; }
   .beats p { font-size: 16px; line-height: 1.42; }
   .editor { padding: 9px 0 10px; } .editor p, .editor .soft { display: none; }
@@ -232,6 +235,6 @@ body.is-showing .bar:not(:focus-within) { translate: 0 -96px; opacity: 0; pointe
   .bench__top > div { width: 100%; justify-content: space-between; }
   .bench__top .drop { flex: 1; } .drop button { padding: 0 8px; }
   .stagebox { height: 560px; }
-  .use h2 { inset: 12px auto auto 12px; height: 52px; padding: 0 20px; border-radius: 18px; font-size: 21px; }
-  .use__track { padding-block: 92px 34px; animation-duration: 34s; }
+  .use h2 { left: 12px; height: 54px; padding: 0 16px; border-radius: 17px; font-size: 17px; }
+  .use__track { padding-block: 40px; animation-duration: 34s; }
 }

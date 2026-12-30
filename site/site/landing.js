@@ -53,7 +53,14 @@ class Frame {
 {
   const show = $('show'), stage = show.querySelector('.show__stage'), win = $('window'), view = win.querySelector('.window__view');
   const tell = show.querySelector('.tell'), editor = show.querySelector('.editor');
-  const BEATS = 11.3, VIOLET = ['#a78bfa', '#6a3dc8'];
+  const VIOLET = ['#a78bfa', '#6a3dc8'];
+  // How much way the finger has for each stretch: up to which beat, and how many
+  // heights of the window. The page in the frame must not run away from the finger,
+  // so the story with its five acts gets the most. tests/site.spec.ts keeps watch.
+  const PACE = [[1.04, .6], [1.5, .32], [1.95, .65], [2.14, .4], [2.6, .32], [2.98, 2.1], [3.12, .42], [3.56, .32], [3.99, .65], [4.12, .5], [4.55, .32], [5, .35], [5.5, .45], [6, .25], [9, 2.02], [10, .95], [11.3, .85]];
+  const WAY = PACE.reduce((sum, [, way]) => sum + way, 0);
+  const beatAt = p => { let from = 0, left = p * WAY; for (const [to, way] of PACE) { if (left <= way) return mix(from, to, left / way); left -= way; from = to; } return from; };
+  const placeOf = t => { let from = 0, sum = 0; for (const [to, way] of PACE) { if (t <= to) return (sum + way * (t - from) / (to - from)) / WAY; sum += way; from = to; } return 1; };
   const FALLS = [[1.04, 1.5], [2.14, 2.6], [3.12, 3.55], [4.12, 4.55]];         // when each section falls
   // A section on its way is a sheet of its own: with the wall it will lie on, and a shade under it.
   const DRESS = `
@@ -88,7 +95,12 @@ class Frame {
     measure();
   }
 
-  // Where the sections lie in the page of the frame, and with it the way it scrolls.
+  // Three times the page changes its place, and each time under cover: a pane of glass
+  // with the next picture has passed over it. To scroll there would be a wild ride.
+  const BACK = 5.42, UNDER = 7.55, HOME = 9.98;
+
+  // Where the sections lie in the page of the frame, and with it the way it scrolls:
+  // beat, place, and a 1 where it moves evenly, as the acts of a story should.
   function measure() {
     plan = null;
     const { doc } = base;
@@ -99,19 +111,19 @@ class Frame {
     const wall = doc.querySelector('.glw-wall img:not([hidden])');
     for (const el of sections) el.style.setProperty('--sheet', `url(${doc.querySelector(`.glw-wall .glw-ground__${dayOrNight() === 'dark' ? 'night' : 'day'}`)?.src ?? wall?.src ?? ''})`);
     const cards = Math.min(pick.top + pick.height - h, pick.top + (narrow.matches ? 330 : 178)), end = last.top + (last.height - h) / 2;
-    plan = { sections, cards, track: [[0, 0], [1.56, 0], [1.95, hero.len], [2.13, acts.top], [2.62, acts.top], [2.98, acts.top + acts.len * .78], [3.12, pick.top], [3.56, pick.top], [3.7, cards], [3.99, cards], [4.12, end], [5.02, end], [5.55, 0], [7.98, 0], [8.14, cards], [9.98, cards], [10.1, 0], [99, 0]] };
+    plan = { sections, cards, track: [[0, 0], [1.5, 0], [1.95, hero.len, 1], [2.13, acts.top], [2.6, acts.top], [2.98, acts.top + acts.len, 1], [3.12, pick.top], [3.56, pick.top], [3.72, cards], [3.99, cards], [4.12, end], [BACK, end], [BACK, 0], [UNDER, 0], [UNDER, cards], [HOME, cards], [HOME, 0], [99, 0]] };
     if (other?.doc?.querySelector('.glw-pick')) other.cards = other.doc.querySelector('.glw-pick').offsetTop + cards - pick.top;
   }
-  const along = (track, t) => { const i = track.findIndex(([at]) => at > t), [t0, y0] = track[i - 1], [t1, y1] = track[i]; return mix(y0, y1, soft(between(t, t0, t1))); };
+  const along = (track, t) => { const i = track.findIndex(([at]) => at > t), [t0, y0] = track[i - 1], [t1, y1, even] = track[i], k = between(t, t0, t1); return mix(y0, y1, even ? k : soft(k)); };
 
   function draw() {
     frame = 0;
-    if (calm.matches) { base.doc?.body && base.set({ theme: dayOrNight() }); document.body.classList.remove('is-showing'); return; }
+    if (calm.matches) { base.doc?.body && base.set({ theme: dayOrNight() }); document.body.classList.remove('is-showing'); stage.style.removeProperty('--t'); return; }
     const box = show.getBoundingClientRect();
     document.body.classList.toggle('is-showing', box.top < 90 && box.bottom > innerHeight * .75);
     if (!geo || box.bottom < -400 || box.top > innerHeight * 1.5) return;
-    const p = progress(), t = p * BEATS;
-    if (!CSS.supports('animation-timeline: scroll()')) stage.style.setProperty('--p', p);
+    const t = beatAt(progress());
+    stage.style.setProperty('--t', t.toFixed(4));
     // The window
     const open = soft(between(t, 5, 5.5)), shrink = soft(between(t, 10.06, 10.66)), { own, last, side, alone } = geo;
     const at = { x: mix(side.x, alone.x, open), y: mix(side.y, alone.y, open), size: mix(side.size, 1, open) };
@@ -141,10 +153,12 @@ class Frame {
     let page = null, left = 1, right = 0, clip = '', wave = '', edge = null;
     // It comes over the page, stays until one has read it, and goes on.
     const pass = from => { left = 1 - soft(between(t, from + .06, from + .4)); right = soft(between(t, from + .7, from + .97)); };
-    if (t >= 6 && t < 7) { page = other; pass(6); page.set({ audience: 'b2b', brand: null, theme: day }); page.to(0); }
+    const cover = (from, to) => { left = 1 - soft(between(t, from, to)); };
+    if (t >= 5.08 && t < BACK) { page = other; cover(5.08, BACK - .02); page.set({ audience: 'b2c', brand: null, theme: day }); page.to(0); }
+    else if (t >= 6 && t < 7) { page = other; pass(6); page.set({ audience: 'b2b', brand: null, theme: day }); page.to(0); }
     else if (t >= 7 && t < 8 && foreign) { page = foreign; pass(7); page.set({ theme: day }); page.to(0); }
     else if (t >= 8.16 && t < 8.9) { page = other; left = 1 - soft(between(t, 8.22, 8.78)); page.set({ audience: 'b2c', brand: VIOLET, theme: day }); page.to(other.cards); }
-    else if (t >= 9 && t < 9.8) {
+    else if (t >= 9 && t < 9.76) {
       page = other;
       page.set({ audience: 'b2c', brand: VIOLET, theme: night }); page.to(other.cards);
       const button = page.doc.querySelector('.glass-theme-toggle').getBoundingClientRect(), k = between(t, 9.14, 9.66);
@@ -152,6 +166,7 @@ class Frame {
       // A mask and not a clip: Chrome cuts the glass in a clipped circle by its square.
       wave = `radial-gradient(circle at ${((button.left + button.width / 2) * scale).toFixed(1)}px ${((button.top + button.height / 2) * scale).toFixed(1)}px, #000 ${far}px, transparent calc(${far}px + 1px))`;
     }
+    else if (t >= 9.76 && t < HOME) { page = other; cover(9.76, HOME - .02); page.set({ audience: 'b2c', brand: VIOLET, theme: night }); page.to(0); }
     for (const one of [other, foreign]) if (one) one.el.parentElement.style.visibility = one === page ? 'visible' : 'hidden';
     if (page && !wave) { clip = `inset(0 ${(right * 100).toFixed(2)}% 0 ${(left * 100).toFixed(2)}%)`; edge = left > .002 ? left : right > 0 && right < .998 ? 1 - right : null; }
     if (page) Object.assign(page.el.parentElement.style, { clipPath: clip, maskImage: wave, webkitMaskImage: wave });
@@ -171,6 +186,10 @@ class Frame {
     line = now;
   }
 
+  // Photos and their light at night, unpacked before they are needed: a picture that is
+  // unpacked while one scrolls stops the page for a moment.
+  const ready = one => { for (const img of one.doc.querySelectorAll('.glw-wall img, .glw-rise .glw-ground img, .glw-acts .glw-ground img, .glw-pick__room img, .glw-last .glw-ground img')) { img.loading = 'eager'; img.decode().catch(() => {}); } };
+
   const soon = () => { frame ||= requestAnimationFrame(draw); };
   addEventListener('scroll', soon, { passive: true });
   addEventListener('resize', () => { fit(); soon(); });
@@ -178,30 +197,99 @@ class Frame {
   for (const media of [narrow, upright, calm]) media.addEventListener('change', () => { fit(); soon(); });
   lens = Object.assign(document.createElement('i'), { className: 'lens' });
   view.append(lens);
+  // The dots at the lower edge jump to where the beat they stand for is in full swing.
+  for (const [i, mark] of show.querySelectorAll('.mark').entries()) mark.style.setProperty('--at', i ? placeOf(i + .62).toFixed(4) : 0);
+  show.placeOf = placeOf;
   fit(); draw();
   base.ready.then(async () => {
     fit(); draw();
     await base.doc.fonts?.ready; measure(); draw();
     if (calm.matches) return;
+    ready(base);
     // The other two pages wait behind it, with what the show needs of them.
     const more = src => { const el = document.createElement('iframe'), pane = document.createElement('div'); pane.className = 'pane'; el.tabIndex = -1; el.title = ''; pane.append(el); view.insertBefore(pane, lens); return new Frame(el, src, '.glw-header{transition:none!important}.glass-menu.glw-looks,main>:not(.glw-wall,.glw-rise,.glw-pick){display:none}'); };
     other = await more(base.doc.URL).ready;
     other.doc.querySelector('[data-year]').checked = true; other.doc.querySelector('#plan-plus').checked = true;
+    ready(other);
     measure(); draw();
     foreign = await more(`${DEMO}${isGerman ? 'en/' : ''}scene/`).ready;
+    ready(foreign);
     draw();
   });
 }
 
 /* ---------- Three looks ---------- */
-// What they are stands in the HTML. Here each gets the demo in that look, and
-// while the section passes, the three pages scroll along: one sees how each of
-// them moves.
+// What they are stands in the HTML. Here each gets the demo in that look, standing
+// still. One click, and the window plays what is special about its look: reading,
+// tapping, scrolling. Never two at once, and never on the wheel: three pages that
+// move along at a pace of their own look like a mistake, and they drop pictures.
 const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Foto')], ['scene', L('As a stage', 'Als Bühne')]];
 {
   const place = $('looks');
-  const views = [...place.querySelectorAll('.look__view')], frames = [];
+  const views = [...place.querySelectorAll('.look__view')], frames = [], plays = [];
+  const REST = [0, 0, 640];                                       // where each of them stands
+  let now = null;                                                 // the one that plays: { i, stop }
   const fit = () => views.forEach(view => view.style.setProperty('--s', Math.max(view.clientWidth / 1280, view.clientHeight / 920)));
+
+  /** Moves a page to y within ms, as long as nobody stops it. */
+  const go = (run, y, ms) => new Promise((done, stopped) => {
+    const { one } = run, from = one.el.contentWindow.scrollY, start = performance.now();
+    const step = t => { if (run.stopped) return stopped(); const k = bound((t - start) / ms); one.to(mix(from, y, soft(k))); k < 1 ? requestAnimationFrame(step) : done(); };
+    requestAnimationFrame(step);
+  });
+  const wait = (run, ms) => new Promise((done, stopped) => { setTimeout(() => (run.stopped ? stopped() : done()), ms); });
+  const topOf = (one, name) => { const el = one.doc.querySelector(name), room = (920 - el.offsetHeight) / 2; return el.offsetTop - Math.max(0, room); };
+  const STORY = [
+    async run => { await go(run, topOf(run.one, '#features') + 10, 3000); await wait(run, 900); },
+    async run => {
+      const { doc } = run.one, touch = doc.createElement('i'), labels = [...doc.querySelectorAll('.glw-acts label')];
+      touch.className = 'touch'; doc.body.append(touch);
+      try {
+        await go(run, topOf(run.one, '.glw-acts'), 1500);
+        for (const n of [1, 2, 4]) {
+          const box = labels[n].getBoundingClientRect();
+          Object.assign(touch.style, { left: `${box.left + 150}px`, top: `${box.top + 28}px`, opacity: 1 });
+          await wait(run, 620);
+          touch.animate([{ scale: 1 }, { scale: .72 }, { scale: 1 }], { duration: 320, easing: 'ease-out' });
+          labels[n].querySelector('input').checked = true;
+          await wait(run, 1250);
+        }
+      } finally { touch.remove(); }
+    },
+    async run => {
+      const hero = run.one.doc.querySelector('.glw-rise'), acts = run.one.doc.querySelector('.glw-acts');
+      await go(run, hero.offsetHeight - 920, 2300); await wait(run, 500);
+      await go(run, acts.offsetTop, 900); await go(run, acts.offsetTop + (acts.offsetHeight - 920) * .56, 4600);
+    },
+  ];
+  const say = (i, on) => { plays[i].setAttribute('aria-pressed', String(on)); plays[i].querySelector('b').textContent = on ? L('Stop', 'Anhalten') : frames[i]?.seen ? L('Once more', 'Noch mal') : L('Show it', 'Vorführen'); };
+  const stop = () => { if (now) { now.stopped = true; say(now.i, false); now = null; } };
+  async function play(i) {
+    if (now?.i === i) return stop();
+    stop();
+    const one = frames[i];
+    if (!one?.doc?.querySelector('main')) return;
+    const run = now = { i, one }; one.seen = true; say(i, true);
+    // From the start, and without a ride back
+    views[i].classList.add('is-back');
+    try {
+      await wait(run, 280); one.to(0); const first = one.doc.querySelectorAll('.glw-acts input')[1]; if (first) first.checked = true;
+      views[i].classList.remove('is-back'); await wait(run, 450);
+      await STORY[i](run);
+    } catch { /* stopped */ }
+    views[i].classList.remove('is-back');
+    if (now === run) stop();
+  }
+
+  views.forEach((view, i) => {
+    const button = plays[i] = Object.assign(document.createElement('button'), { type: 'button', className: 'look__play', hidden: true });
+    button.innerHTML = '<span class="float"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a.9.9 0 0 0 1.4.8l11-7.4a.9.9 0 0 0 0-1.6l-11-7.4A.9.9 0 0 0 7 4.6Z"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg><b></b></span>';
+    button.setAttribute('aria-describedby', view.parentElement.querySelector('h3').id ||= `look-${i}`);
+    button.addEventListener('click', () => play(i));
+    view.after(button);
+    say(i, false);
+  });
+
   // A phone holds only what is near: three whole pages are a lot for it.
   const near = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
@@ -209,25 +297,22 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
       if (isIntersecting && !frames[i]) {
         const el = Object.assign(document.createElement('iframe'), { title: '', tabIndex: -1 });
         target.append(el);
-        frames[i] = new Frame(el, new URL(target.dataset.page, location.href).href, '.glass-menu.glw-looks{display:none}');
-        frames[i].ready.then(one => { one.set({ theme: dayOrNight() }); roll(); });
-      } else if (!isIntersecting && frames[i] && narrow.matches) { target.replaceChildren(); frames[i] = null; }
+        const one = frames[i] = new Frame(el, new URL(target.dataset.page, location.href).href, '.glass-menu.glw-looks{display:none}.touch{position:fixed;z-index:99;width:64px;height:64px;margin:-32px;border-radius:50%;opacity:0;background:rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px rgba(20,16,10,.28),0 14px 34px rgba(0,0,0,.45);transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1),opacity .3s}');
+        one.ready.then(() => { one.set({ theme: dayOrNight() }); one.to(calm.matches ? 0 : REST[i]); plays[i].hidden = calm.matches; });
+      } else if (!isIntersecting && frames[i]) {
+        if (now?.i === i) stop();
+        if (narrow.matches) { target.replaceChildren(); frames[i] = null; plays[i].hidden = true; }
+      }
     }
   }, { rootMargin: '700px 0px' });
-  let frame = 0;
-  function roll() {
-    frame = 0;
-    views.forEach((view, i) => {
-      const one = frames[i], box = view.getBoundingClientRect();
-      if (!one?.doc?.querySelector('main') || box.bottom < 0 || box.top > innerHeight) return;
-      const k = between(innerHeight * .62 - box.top, 0, innerHeight * .62);
-      one.to(calm.matches ? 0 : k * (i === 2 ? 1000 : i === 1 ? 1500 : 900));
-    });
-  }
-  views.forEach(view => near.observe(view));
+  // Whoever has moved on does not need it to go on playing.
+  const seen = new IntersectionObserver(entries => { for (const { target, isIntersecting } of entries) if (!isIntersecting && now?.i === views.indexOf(target)) stop(); }, { threshold: .2 });
+  for (const view of views) { near.observe(view); seen.observe(view); }
   new ResizeObserver(fit).observe(place);
-  addEventListener('scroll', () => { frame ||= requestAnimationFrame(roll); }, { passive: true });
+  calm.addEventListener('change', () => { stop(); frames.forEach((one, i) => { if (one) { one.to(calm.matches ? 0 : REST[i]); plays[i].hidden = calm.matches; } }); });
   addEventListener('site-theme', () => { for (const one of frames) one?.set({ theme: dayOrNight() }); });
+
+  // A look chosen here is taken along to the workbench.
   place.addEventListener('click', ({ target }) => {
     const id = target.closest('[data-look]')?.dataset.look;
     if (!id) return;

@@ -67,6 +67,7 @@
     --in: clamp(0, (var(--p) - 0.64) / 0.18, 1);
     --k: calc(var(--in) * var(--in) * (3 - 2 * var(--in)));
     translate: 0 calc((1 - var(--k)) * -60svh); rotate: calc((1 - var(--k)) * -16deg);
+    opacity: clamp(0, (var(--p) - 0.6) / 0.04, 1); /* in einem flachen Fenster hinge es sonst von Anfang an im Bild */
   }
   .js .glw-rise .glw-file:first-child .glw-file__name { opacity: clamp(0, (var(--p) - 0.8) / 0.05, 1); }
   .js .glw-rise .glw-app__info {

@@ -10,6 +10,27 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.12.1] – 2026-12-30
+
+The product page, after the first look at it on a real screen. In the template itself one small thing changes.
+
+### Fixed
+
+- **The show no longer runs away from the finger.** The story with its five acts was over after 300 px of scrolling, and the page in the window moved up to 17 times as fast as the wheel; one push, and it was gone. It has 1,900 px now, and nothing in the window moves faster than about twice the finger. Where the page used to race back to its top, a pane of glass passes over it instead. The whole show is 11 windows long, it was 7.6.
+- **The three looks stand still.** They used to scroll along with the page at a pace of their own, which explained nothing and dropped pictures. Now each has a button, "Show it", and plays what is special about it: reading, tapping, scrolling. One at a time, and one can stop it.
+- **"In use" is a label again.** The pane the logos pass under had grown to the size of a button.
+- **`HeroScene` in a flat window,** such as a phone held sideways: the new sheet, which falls in at the end, was in the picture from the start.
+
+### For derived projects
+
+- With `HeroScene` in use, merge the one line in `src/styles/scene-hero.css`. Everyone else has nothing to do.
+
+### Template state at 1.12.1
+
+Everything as at 1.12.0 · 169 tests, one of them keeps watch over the pace of the show.
+
+---
+
 ## [1.12.0] – 2026-12-30
 
 Three looks for the same content. Until now every site from this template was built like an exhibit: cards on a quiet ground. That is still there, it is still the start of the demo, and it is still right for many sites. Next to it there are two more, one with a photo as the ground of the glass and one in which scrolling tells the story. Which one suits is a question about the site, so SKILL.md now begins with it. The product page is new as well, and shows how a site builds itself.

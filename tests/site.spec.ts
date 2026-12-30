@@ -24,9 +24,9 @@ const watch = (page: Page) => {
   page.on('request', (request) => { const { protocol, hostname } = new URL(request.url()); if (protocol.startsWith('http') && hostname !== 'localhost') bad.push(`fremd: ${request.url()}`); });
   return bad;
 };
-/** Stellt die Vorführung auf Schlag t; landing.css und landing.js zählen 11,3 davon. */
+/** Stellt die Vorführung auf Schlag t. Wie viel Weg jeder Schlag hat, weiß landing.js (PACE). */
 const beat = async (page: Page, t: number) => {
-  await page.evaluate((t) => { const show = document.getElementById('show')!; scrollTo({ top: show.offsetTop + (show.offsetHeight - innerHeight) * (t / 11.3), behavior: 'instant' }); }, t);
+  await page.evaluate((t) => { const show = document.getElementById('show') as HTMLElement & { placeOf(t: number): number }; scrollTo({ top: show.offsetTop + (show.offsetHeight - innerHeight) * show.placeOf(t), behavior: 'instant' }); }, t);
   await page.waitForTimeout(120);
 };
 const demo = (page: Page) => page.frameLocator('#page-a');
@@ -103,6 +103,7 @@ test('Kein Querscrollen, von 320 bis 1920 Pixel', async ({ page }) => {
 });
 
 test('Werkbank: Fassung, Auswahl und Reihenfolge stehen in der Vorschau und in der Datei', async ({ page }) => {
+  test.slow();
   await page.goto('de/');
   await page.locator('#bauen').scrollIntoViewIfNeeded();
   const preview = page.frameLocator('.preview iframe'), file = page.locator('.file .install');
@@ -137,6 +138,7 @@ test('Werkbank: Fassung, Auswahl und Reihenfolge stehen in der Vorschau und in d
 });
 
 test('Werkbank: Jede Datei, die sie nennt, gibt es', async ({ page }) => {
+  test.slow();
   const { existsSync } = await import('node:fs');
   await page.goto('de/');
   await page.locator('#bauen').scrollIntoViewIfNeeded();
@@ -163,6 +165,74 @@ test('KI-Auftrag: Die Angaben stehen im Text, der Knopf nimmt ihn mit und antwor
   expect(text).toContain('Bäckerei Morgen');
   expect(text).toContain('mit Foto');
   expect(text).toContain('https://github.com/JUNGHERZ/GlassKit-Web');
+});
+
+test('Vorführung: Die Seite im Fenster rennt dem Finger nicht davon', async ({ page }) => {
+  test.slow(); // ein Gang durch die ganze Vorführung, ohne Grafikkarte zeichnet das langsam
+  await page.goto('de/');
+  await expect(page.locator('#window .pane')).toHaveCount(2, { timeout: 15_000 });
+  await page.waitForTimeout(500);
+  const steps = await page.evaluate(async () => {
+    const show = document.getElementById('show')!, win = document.getElementById('window')!, frame = (document.getElementById('page-a') as HTMLIFrameElement).contentWindow!;
+    const next = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const acts = frame.document.querySelector('.glw-acts__view')!;
+    const out: { y: number; speed: number; covered: boolean; act: number }[] = [];
+    let last = 0;
+    for (let y = 0; y <= show.offsetHeight - innerHeight; y += 45) {
+      scrollTo({ top: show.offsetTop + y, behavior: 'instant' });
+      await next();
+      const style = getComputedStyle(win), scale = Number(style.getPropertyValue('--s')) * Number(style.getPropertyValue('--size'));
+      // Unter einer Scheibe darf die Seite springen: Dort liegt schon das nächste Bild.
+      const covered = [...win.querySelectorAll<HTMLElement>('.pane')].some((pane) => pane.style.visibility === 'visible');
+      out.push({ y, speed: Math.abs(frame.scrollY - last) * scale / 45, covered, act: Number(getComputedStyle(acts).getPropertyValue('--p')) });
+      last = frame.scrollY;
+    }
+    return out;
+  });
+  const wild = steps.filter(({ speed }, i) => speed > 2.6 && !steps[i - 1]?.covered);
+  expect(wild, 'schneller als das 2,6-Fache des Fingers, und man sieht es').toEqual([]);
+  // Fünf Akte, jeder mit genug Weg, um ihn zu lesen
+  const story = steps.filter(({ act }) => act > 0.01 && act < 0.99).length * 45;
+  expect(story / 5).toBeGreaterThan(300);
+});
+
+test('Drei Fassungen: Sie stehen still, bis man eine vorführen lässt, und nie laufen zwei', async ({ page }) => {
+  await page.goto('de/');
+  await page.locator('#looks').scrollIntoViewIfNeeded();
+  const buttons = page.locator('.look__play'), frames = page.locator('#looks iframe');
+  await expect(frames).toHaveCount(3);
+  await expect(buttons.nth(2)).toBeVisible();
+  const places = () => frames.evaluateAll((all) => all.map((frame) => (frame as HTMLIFrameElement).contentWindow!.scrollY));
+  const still = await places();
+  for (const dy of [120, 200, -160]) { await page.mouse.wheel(0, dy); await page.waitForTimeout(150); }
+  expect(await places(), 'das Rad bewegt sie nicht').toEqual(still);
+
+  await buttons.nth(0).click();
+  await expect(buttons.nth(0)).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => (await places())[0]).toBeGreaterThan(300);
+  await buttons.nth(1).click();
+  await expect(buttons.nth(0)).toHaveAttribute('aria-pressed', 'false');
+  await expect(buttons.nth(0)).toContainText('Noch mal');
+  await expect(buttons.nth(1)).toContainText('Anhalten');
+  const [stopped] = await places();
+  await expect.poll(async () => (await places())[1]).toBeGreaterThan(300);
+  expect((await places())[0], 'die erste ist stehen geblieben').toBe(stopped);
+  await buttons.nth(1).click();
+  await expect(buttons.nth(1)).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('Drei Fassungen: Mit Foto tippt sich vor, die Bühne spielt bis in die Geschichte', async ({ page }) => {
+  test.slow();
+  await page.goto('de/');
+  await page.locator('#looks').scrollIntoViewIfNeeded();
+  const buttons = page.locator('.look__play'), frame = (i: number) => page.locator('#looks iframe').nth(i).contentFrame();
+  await expect(buttons.nth(2)).toBeVisible();
+  await buttons.nth(1).click();
+  await expect(frame(1).locator('.glw-acts label input').nth(4)).toBeChecked({ timeout: 12_000 });
+  await expect(buttons.nth(1)).toContainText('Noch mal', { timeout: 5000 });
+  await expect(frame(1).locator('.touch')).toHaveCount(0);
+  await buttons.nth(2).click();
+  await expect.poll(() => frame(2).locator('.glw-acts__view').evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--p'))), { timeout: 14_000 }).toBeGreaterThan(0.5);
 });
 
 test('In den Fenstern der Landingpage steht der Umschalter der Demo nicht', async ({ page }) => {
