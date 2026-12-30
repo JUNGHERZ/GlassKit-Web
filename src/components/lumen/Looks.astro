@@ -1,0 +1,16 @@
+---
+/**
+ * Die drei Fassungen der Demo zum Vergleichen. Nur für LUMEN: In einem
+ * abgeleiteten Projekt fällt die Komponente mit den nicht gewählten Seiten weg.
+ */
+import '../../styles/looks.css';
+import { href, pathLang, defaultLang } from '../../data/site';
+
+const lang = pathLang(Astro.url.pathname), start = lang === defaultLang ? '/' : `/${lang}/`;
+const t = (de: string, en: string) => (lang === 'en' ? en : de);
+const looks = [['', t('Ruhig', 'Calm')], ['photo/', t('Mit Foto', 'With a photo')], ['scene/', t('Als Bühne', 'As a stage')]];
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+---
+<nav class="glass-menu glw-looks" aria-label={t('Fassungen dieser Demo', 'Looks of this demo')}>
+  {looks.map(([path, name]) => <a href={href(start + path)} aria-current={here === href(start + path) ? 'page' : undefined}>{name}</a>)}
+</nav>

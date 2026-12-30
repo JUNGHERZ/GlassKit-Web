@@ -1,178 +1,265 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Documentation – GlassKit Web</title>
-<meta name="description" content="GlassKit Web documentation: quick start, architecture rules, section catalog, branding, opt-ins and the recipes for deriving and updating projects.">
+<script>
+  // The stored choice, or the system's: set before the page is drawn
+  {
+    let mode = 'auto';
+    try { mode = localStorage.getItem('glk-theme') || 'auto'; } catch {}
+    const { dataset } = document.documentElement;
+    dataset.theme = ['light', 'dark'].includes(mode) ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    dataset.themeMode = mode;
+  }
+</script>
+<title>Docs, GlassKit Web</title>
+<meta name="description" content="Docs of GlassKit Web: which look suits, all sections, a story of your own, brand, recipes and the finished task for an AI.">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0c1a24">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 28 9.5 16 16 4 9.5Z' fill='%23d6f1fb'/%3E%3Cpath d='M4 9.5 16 16v13L4 22.5Z' fill='%239fd8ee'/%3E%3Cpath d='M28 9.5 16 16v13l12-6.5Z' fill='%233f96c4'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://glasskit-web.jungherz.com/docs.html">
 <link rel="alternate" hreflang="en" href="https://glasskit-web.jungherz.com/docs.html">
 <link rel="alternate" hreflang="de" href="https://glasskit-web.jungherz.com/de/docs.html">
 <link rel="alternate" hreflang="x-default" href="https://glasskit-web.jungherz.com/docs.html">
-<link rel="stylesheet" href="site.css">
-<script>
-  (function () {
-    var t = localStorage.getItem('glw-site-theme');
-    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-  })();
-</script>
+<meta property="og:title" content="Docs, GlassKit Web">
+<meta property="og:image" content="https://glasskit-web.jungherz.com/site/social-en.jpg">
+<link rel="stylesheet" href="site/glasskit.min.css">
+<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/docs.css">
+<script type="module" src="site/site.js"></script>
+<script type="module" src="site/docs.js"></script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to the content</a>
+<div class="ground glass-ground" aria-hidden="true"></div>
+<div class="docs-corner float">
+  <a href="de/docs.html" hreflang="de" lang="de" title="Deutsche Fassung">DE</a>
+  <button type="button" class="daynight" aria-label="Day or night"><svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg></button>
+  <button type="button" class="bar__more" popovertarget="docs-nav" aria-label="Contents"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15M4.5 16h15"/></svg></button>
+</div>
+<div class="docs-wrapper">
+<aside class="docs-sidebar" id="docs-nav" popover aria-label="Contents">
+  <div class="docs-sidebar__title"><a href="./"><svg class="cube" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cube-1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f3fb"/><stop offset="1" stop-color="#7cc6e6"/></linearGradient><linearGradient id="cube-2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd0ea"/><stop offset="1" stop-color="#3f96c4"/></linearGradient></defs><path d="M16 3 28 9.5 16 16 4 9.5Z" fill="#eefaff"/><path d="M4 9.5 16 16v13L4 22.5Z" fill="url(#cube-1)"/><path d="M28 9.5 16 16v13l12-6.5Z" fill="url(#cube-2)"/><path d="M7.5 13.5v5.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>GlassKit Web</a></div>
+  <div class="docs-sidebar__subtitle">Whole websites made of glass.</div>
+  <div class="docs-sidebar__version">v1.12.0</div>
+<button type="button" class="find" aria-label="Search the documentation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
 
-<header class="header">
-  <div class="header__brand">
-    <div class="header__logo">🧊</div>
-    <span class="header__title"><a href="./">GlassKit Web</a></span>
-    <span class="header__version">v1.11.0</span>
+  <div class="docs-sidebar__group">
+    <div class="docs-sidebar__group-title">Begin</div>
+    <a class="docs-sidebar__link" href="#quickstart">Get going</a>
+    <a class="docs-sidebar__link" href="#looks">Which look?</a>
+    <a class="docs-sidebar__link" href="#catalog">All sections</a>
+    <a class="docs-sidebar__link" href="#story">Write a story</a>
+    <a class="docs-sidebar__link" href="#branding">Your brand</a>
   </div>
-  <div class="header__actions">
-    <nav class="header__nav">
-      <a href="./">Home</a>
-      <a href="demo/en/">Live Demo</a>
-    </nav>
-    <a href="de/docs.html" class="lang-switch" title="Deutsche Version">🇩🇪 DE</a>
-    <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
-      <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-    </button>
+
+  <div class="docs-sidebar__group">
+    <div class="docs-sidebar__group-title">Understand</div>
+    <a class="docs-sidebar__link" href="#architecture">How it is built</a>
+    <a class="docs-sidebar__link" href="#optins">Extras</a>
+    <a class="docs-sidebar__link" href="#recipes">Recipes</a>
   </div>
-</header>
 
-<div class="docs">
-  <nav class="docs-sidebar">
-    <div class="docs-sidebar__group">Start</div>
-    <a href="#quickstart">Quick start</a>
-    <a href="#architecture">Architecture</a>
-    <div class="docs-sidebar__group">Build</div>
-    <a href="#catalog">Section catalog</a>
-    <a href="#branding">Branding</a>
-    <a href="#optins">Opt-ins</a>
-    <div class="docs-sidebar__group">Maintain</div>
-    <a href="#recipes">Recipes</a>
-    <a href="#ai">AI workflow</a>
-  </nav>
+  <div class="docs-sidebar__group">
+    <div class="docs-sidebar__group-title">AI</div>
+    <a class="docs-sidebar__link" href="#ai">With AI</a>
+  </div>
 
-  <main class="docs-content">
-    <h1>Documentation</h1>
-    <p class="lead">
-      This page is the curated overview. The single source of truth lives in the
-      repository: <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>
-      (machine-readable reference with all rules and recipes) and the
-      <a href="https://github.com/JUNGHERZ/GlassKit-Web#readme" target="_blank" rel="noopener">README</a>.
-      Whenever this page and the repo disagree, the repo wins.
-    </p>
+  <div class="docs-sidebar__footer"><a href="demo/en/">Demo</a><a href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener">GitHub</a><a href="https://glasskit.jungherz.com/">GlassKit</a><a href="https://glasskit-elements.jungherz.com/">GlassKit Elements</a></div>
+</aside>
+<main class="docs-main" id="content">
+  <header class="docs-hero">
+    <h1>Build a website</h1>
+    <p>First the look, then the sections, then the brand. All rules and recipes are in <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>. Where this page and the repo differ, the repo counts.</p>
+    <div class="docs-hero__meta"><span class="docs-hero__badge">Astro 5</span><span class="docs-hero__badge">Three looks</span><span class="docs-hero__badge">English and German</span><span class="docs-hero__badge">MIT licence</span></div>
+  </header>
 
-    <h2 id="quickstart">Quick start</h2>
-    <pre class="code"><span class="c"># Scaffold a new project from the template</span>
+  <section class="docs-section" id="quickstart">
+    <h2>Get going</h2>
+    <div class="docs-code-wrapper"><div class="docs-code"><span class="cmt"># Scaffold a new project from the template</span>
 npm create astro@latest my-site -- --template JUNGHERZ/GlassKit-Web
 cd my-site &amp;&amp; npm install
 
-npm run dev      <span class="c"># develop</span>
-npm run build    <span class="c"># build to dist/</span>
-npm test         <span class="c"># Playwright smoke suite (builds + previews itself)</span></pre>
+npm run dev      <span class="cmt"># develop</span>
+npm run build    <span class="cmt"># build to dist/</span>
+npm test         <span class="cmt"># Playwright smoke suite (builds + previews itself)</span></div></div>
     <p>
       Alternatively use <strong>“Use this template”</strong> on
       <a href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener">GitHub</a>.
-      First steps in a derived project: delete <code class="inline">site/</code>
-      (this product page), set <code class="inline">base</code> in
-      <code class="inline">astro.config.mjs</code> to your repo name — or remove it
-      for a custom domain and add <code class="inline">public/CNAME</code>. Deployment
+      First steps in a derived project: delete <code>site/</code>
+      (this product page), set <code>base</code> in
+      <code>astro.config.mjs</code> to your repo name — or remove it
+      for a custom domain and add <code>public/CNAME</code>. Deployment
       ships as a GitHub Actions workflow; set Pages Source to “GitHub Actions” once.
     </p>
+  </section>
 
-    <h2 id="architecture">Architecture</h2>
-    <p>Two layers, two references:</p>
-    <div class="table-scroll"><table class="doc-table">
-      <tr><th>Layer</th><th>Prefix</th><th>Where</th></tr>
-      <tr><td>Design tokens + UI components</td><td><code class="inline">glass-*</code>, <code class="inline">--gl-*</code></td><td>npm <code class="inline">@jungherz-de/glasskit</code> — never edited, only version-bumped</td></tr>
-      <tr><td>Site &amp; section layer</td><td><code class="inline">glw-*</code></td><td><code class="inline">src/styles/site.css</code> in this template</td></tr>
+  <section class="docs-section" id="looks">
+    <h2>Which look?</h2>
+    <p>The same content can be shown in three ways. None of them is the better one, they suit different websites. The demo shows it fastest: <a href="demo/en/">calm</a>, <a href="demo/en/photo/">with a photo</a>, <a href="demo/en/scene/">as a stage</a>.</p>
+    <h3 id="looks-choose">Three questions, the first yes decides</h3>
+    <ol>
+      <li><strong>Do people look for one piece of information, or do the same people come back often?</strong> Then <em>calm</em>. A story only stands in their way.</li>
+      <li><strong>Is there something one can show?</strong> An app, a device, a process that becomes clear while one watches. Then <em>as a stage</em>.</li>
+      <li><strong>Is there a place or a craft, with good photos of your own?</strong> By day and in the evening, from the same spot. Then <em>with a photo</em>.</li>
+      <li><strong>Three times no?</strong> Then <em>calm</em>. You can change later, section by section.</li>
+    </ol>
+    <h3 id="looks-sections">Which section in which look</h3>
+    <div class="docs-table-wrap"><table class="docs-table">
+      <tr><th>Section</th><th>Calm</th><th>With a photo</th><th>As a stage</th></tr>
+      <tr><td>Ground</td><td>from GlassKit</td><td><code>&lt;Wall /&gt;</code></td><td><code>&lt;Wall /&gt;</code></td></tr>
+      <tr><td>Hero</td><td><code>&lt;Hero /&gt;</code>, <code>&lt;HeroEditorial /&gt;</code></td><td><code>&lt;HeroPhoto /&gt;</code></td><td><code>&lt;HeroScene /&gt;</code></td></tr>
+      <tr><td>Features</td><td><code>&lt;Features /&gt;</code></td><td><code>&lt;FeatureScene play="click" /&gt;</code></td><td><code>&lt;FeatureScene /&gt;</code></td></tr>
+      <tr><td>Prices</td><td><code>&lt;Pricing /&gt;</code></td><td><code>&lt;PricingPick /&gt;</code></td><td><code>&lt;PricingPick /&gt;</code></td></tr>
+      <tr><td>Contact</td><td><code>&lt;Contact /&gt;</code></td><td><code>&lt;ContactPick /&gt;</code></td><td><code>&lt;ContactPick /&gt;</code></td></tr>
+      <tr><td>All others</td><td colspan="3">come in one version that suits all three</td></tr>
     </table></div>
-    <p>The files you touch when deriving a project:</p>
+    <h3 id="looks-mix">Mixing</h3>
     <ul>
-      <li><code class="inline">src/data/site.ts</code> — site name, titles, contact-form endpoint, languages, and the <code class="inline">href()</code> helper every link goes through.</li>
-      <li><code class="inline">src/components/*.astro</code> — one file per section; the copy lives next to its markup.</li>
-      <li><code class="inline">src/styles/brand.css</code> — the only place for client colors (token overrides, loads last).</li>
-      <li><code class="inline">src/pages/index.astro</code> — composes the one-pager from the section catalog.</li>
+      <li>Two stages per page at most, one is mostly enough. Everybody skips the third.</li>
+      <li>Subpages, blog and legal texts stay calm, whatever the start page does.</li>
+      <li>Every section can be exchanged on its own. When in doubt begin calm and exchange the hero first.</li>
+      <li>Without JavaScript, with reduced motion and on paper all three looks stand there complete.</li>
+      <li>Only what a section needs is loaded. Who stays calm gets not a line of the others.</li>
     </ul>
-    <div class="doc-note">
-      The four rules that keep everything working: no <code class="inline">&lt;style&gt;</code>
-      blocks in .astro components (Astro scoping breaks the global mechanics) ·
-      GlassKit imports before site.css · colors only via
-      <code class="inline">--gl-*</code> tokens · no external requests — the built
-      site is fully self-contained. The complete ✅/❌ list is in
-      <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#4-rules" target="_blank" rel="noopener">SKILL.md §4</a>.
-    </div>
+    <p>An AI assistant should not decide this alone: SKILL.md tells it to build the start page in two looks, to show both and to wait for the choice.</p>
+  </section>
 
-    <h2 id="catalog">Section catalog</h2>
+  <section class="docs-section" id="catalog">
+    <h2>All sections</h2>
     <p>
-      Compose <code class="inline">src/pages/index.astro</code> from these sections and
+      Compose <code>src/pages/index.astro</code> from these sections and
       delete what the project doesn’t need. Demo links jump straight into the live page.
     </p>
-    <div class="table-scroll"><table class="doc-table">
+    <div class="docs-table-wrap"><table class="docs-table">
       <tr><th>Section</th><th>Purpose</th><th>Demo</th></tr>
-      <tr><td>SiteHeader</td><td>Fixed glass nav: brand, anchors, theme toggle, mobile menu (works without JS)</td><td><a href="demo/en/#top">view ↗</a></td></tr>
-      <tr><td>Hero</td><td>Audience switch, headline pair, CTAs, decorative device panel (optional 3D tilt)</td><td><a href="demo/en/#top">view ↗</a></td></tr>
+      <tr><td>SiteHeader</td><td>Fixed glass nav: brand, anchors, theme toggle, mobile menu (works without JS)</td><td><a href="demo/en/#top">view</a></td></tr>
+      <tr><td>Hero</td><td>Audience switch, headline pair, CTAs, decorative device panel (optional 3D tilt)</td><td><a href="demo/en/#top">view</a></td></tr>
       <tr><td>HeroEditorial</td><td>Alternative hero: typographic, no device panel — for agencies/service providers</td><td>—</td></tr>
       <tr><td>LogoStrip</td><td>Social proof wordmarks, text-only</td><td>—</td></tr>
-      <tr><td>Features</td><td>3-column glass card grid from a <code class="inline">features[]</code> array</td><td><a href="demo/en/#features">view ↗</a></td></tr>
-      <tr><td>Bento</td><td>Feature cards with embedded mini visualizations (built, not screenshotted)</td><td><a href="demo/en/#toolkit">view ↗</a></td></tr>
-      <tr><td>Process</td><td>Numbered how-it-works steps</td><td><a href="demo/en/#process">view ↗</a></td></tr>
-      <tr><td>Flow</td><td>Process diagram: glass nodes + animated SVG connectors, no JS</td><td><a href="demo/en/#integrations">view ↗</a></td></tr>
-      <tr><td>Showcase</td><td>3D-tilted “spatial” glass window (visionOS look)</td><td><a href="demo/en/#showcase">view ↗</a></td></tr>
+      <tr><td>Features</td><td>3-column glass card grid from a <code>features[]</code> array</td><td><a href="demo/en/#features">view</a></td></tr>
+      <tr><td>Bento</td><td>Feature cards with embedded mini visualizations (built, not screenshotted)</td><td><a href="demo/en/#toolkit">view</a></td></tr>
+      <tr><td>Process</td><td>Numbered how-it-works steps</td><td><a href="demo/en/#process">view</a></td></tr>
+      <tr><td>Flow</td><td>Process diagram: glass nodes + animated SVG connectors, no JS</td><td><a href="demo/en/#integrations">view</a></td></tr>
+      <tr><td>Showcase</td><td>3D-tilted “spatial” glass window (visionOS look)</td><td><a href="demo/en/#showcase">view</a></td></tr>
       <tr><td>Stats</td><td>4 KPI figures, typographic</td><td>—</td></tr>
-      <tr><td>Cases</td><td>Success stories with gradient metrics</td><td><a href="demo/en/#cases">view ↗</a></td></tr>
-      <tr><td>Team</td><td>People grid with initials avatars</td><td><a href="demo/en/#team">view ↗</a></td></tr>
-      <tr><td>Pricing</td><td>Two plan grids, one per audience</td><td><a href="demo/en/#pricing">view ↗</a></td></tr>
+      <tr><td>Cases</td><td>Success stories with gradient metrics</td><td><a href="demo/en/#cases">view</a></td></tr>
+      <tr><td>Team</td><td>People grid with initials avatars</td><td><a href="demo/en/#team">view</a></td></tr>
+      <tr><td>Pricing</td><td>Two plan grids, one per audience</td><td><a href="demo/en/#pricing">view</a></td></tr>
       <tr><td>Quote</td><td>Serif testimonial, one per audience</td><td>—</td></tr>
-      <tr><td>Faq</td><td>Accordion + FAQPage JSON-LD; open answers without JS</td><td><a href="demo/en/#faq">view ↗</a></td></tr>
-      <tr><td>LanguageSwitcher</td><td>DE|EN pill (2 languages) or flag dropdown (3+); entries are links</td><td><a href="demo/en/#top">view ↗</a></td></tr>
-      <tr><td>Contact</td><td>Provider-agnostic contact form (n8n / Web3Forms / Formspree), honeypot, consent</td><td><a href="demo/en/#contact">view ↗</a></td></tr>
+      <tr><td>Faq</td><td>Accordion + FAQPage JSON-LD; open answers without JS</td><td><a href="demo/en/#faq">view</a></td></tr>
+      <tr><td>LanguageSwitcher</td><td>DE|EN pill (2 languages) or flag dropdown (3+); entries are links</td><td><a href="demo/en/#top">view</a></td></tr>
+      <tr><td>Contact</td><td>Provider-agnostic contact form (n8n / Web3Forms / Formspree), honeypot, consent</td><td><a href="demo/en/#contact">view</a></td></tr>
       <tr><td>CtaBanner</td><td>Closing call-to-action panel</td><td>—</td></tr>
       <tr><td>SiteFooter</td><td>Link columns, legal links</td><td>—</td></tr>
-      <tr><td>glw-page/prose</td><td>Plain text subpages (Impressum/Datenschutz pattern)</td><td><a href="demo/en/impressum/">view ↗</a></td></tr>
+      <tr><td>glw-page/prose</td><td>Plain text subpages (Impressum/Datenschutz pattern)</td><td><a href="demo/en/impressum/">view</a></td></tr>
+    <tr><td>HeroScene</td><td>The product rises from below and grows to the edge while one scrolls. Your own product goes into the slot <code>device</code></td><td><a href="demo/en/scene/">look</a></td></tr>
+      <tr><td>HeroPhoto</td><td>A photo across the window, a pane of glass on it. For businesses without an app</td><td><a href="demo/en/photo/">look</a></td></tr>
+      <tr><td>FeatureScene</td><td>Five points on the left, the active one shows itself on the right. With <code>play="click"</code> to tap</td><td><a href="demo/en/scene/#features">look</a></td></tr>
+      <tr><td>Story</td><td>The frame behind it, for a story of your own</td><td><a href="#story">look</a></td></tr>
+      <tr><td>PricingPick</td><td>Month or year as a drop, figures that roll, the plan one picks comes forward. Without a script</td><td><a href="demo/en/scene/#pricing">look</a></td></tr>
+      <tr><td>ContactPick</td><td>A short form with the plan in it already. The answer comes in the same place</td><td><a href="demo/en/scene/#contact">look</a></td></tr>
+      <tr><td>Wall</td><td>The quiet photo behind the whole page, for photo and stage</td><td><a href="demo/en/photo/">look</a></td></tr>
     </table></div>
     <p>
       Full notes per section (arrays, opt-in flags, accessibility rules):
       <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#2-section-catalog-compose-in-srcpagesindexastro" target="_blank" rel="noopener">SKILL.md §2</a>.
     </p>
+  </section>
 
-    <h2 id="branding">Branding</h2>
+  <section class="docs-section" id="story">
+    <h2>Write a story</h2>
+    <p>Behind <code>&lt;FeatureScene /&gt;</code> is <code>&lt;Story&gt;</code>: the points on the left, your picture on the right. One number drives it all. <code>--t</code> counts the acts, 0 to 1 the first, 1 to 2 the second, and your picture is worked out from it.</p>
+    <div class="docs-code-wrapper"><div class="docs-code"><span class="tag">&lt;Story</span>
+  <span class="attr">head=</span><span class="val">"From the oven to the bag"</span>
+  <span class="attr">acts=</span>{[
+    { id: <span class="val">'oven'</span>, title: <span class="val">'Half past four'</span>, text: <span class="val">'…'</span> },
+    { id: <span class="val">'shelf'</span>, title: <span class="val">'Half past six'</span>, text: <span class="val">'…'</span> },
+  ]}
+  <span class="attr">day=</span>{bakeryDay} <span class="attr">night=</span>{bakeryNight}
+<span class="tag">&gt;</span>
+  <span class="tag">&lt;img</span> <span class="attr">class=</span><span class="val">"bread"</span> <span class="attr">src=</span>{bread.src} <span class="attr">alt=</span><span class="val">""</span> <span class="tag">/&gt;</span>
+<span class="tag">&lt;/Story&gt;</span>
+
+<span class="cmt">/* In the second act the bread goes to the shelf: 0 to 1 between --t 1 and 1.4 */</span>
+<span class="cls">.bread</span> {
+  <span class="attr">--k</span>: clamp(0, (var(--t) - 1) / 0.4, 1);
+  <span class="attr">translate</span>: calc(var(--k) * 30cqw) 0;
+}</div></div>
+    <ul>
+      <li>Three to five acts, and one thing that goes through all of them. With LUMEN it is a sheet of paper.</li>
+      <li>Sizes in <code>cqw</code> and <code>cqh</code>, then the picture fits a phone as well.</li>
+      <li>Move the glass, do not fade in the box around it: with an opacity below 1 it no longer sees the photo.</li>
+      <li>With <code>play="click"</code> the same story becomes one to tap, without a line of script.</li>
+    </ul>
+  </section>
+
+  <section class="docs-section" id="branding">
+    <h2>Your brand</h2>
     <p>
-      Client colors never touch glasskit.css or the <code class="inline">glw-</code> rules.
-      <code class="inline">src/styles/brand.css</code> is the single place for brand
-      overrides — one <code class="inline">:root</code> block of token values that loads
+      Client colors never touch glasskit.css or the <code>glw-</code> rules.
+      <code>src/styles/brand.css</code> is the single place for brand
+      overrides — one <code>:root</code> block of token values that loads
       last and therefore wins against both themes:
     </p>
-    <pre class="code">:root {
-  --gl-primary: #7c5cff;
-  --gl-primary-2: #4d34d8;
-  <span class="c">/* … more --gl-* tokens; commented example themes ship in the file */</span>
-}</pre>
+    <div class="docs-code-wrapper"><div class="docs-code">:root {
+  --gl-color-primary: #7c5cff;
+  --gl-color-primary-dark: #4d34d8;
+  <span class="cmt">/* … more --gl-* tokens; commented example themes ship in the file */</span>
+}</div></div>
+  </section>
 
-    <h2 id="optins">Opt-ins</h2>
+  <section class="docs-section" id="architecture">
+    <h2>How it is built</h2>
+    <p>Two layers, two references:</p>
+    <div class="docs-table-wrap"><table class="docs-table">
+      <tr><th>Layer</th><th>Prefix</th><th>Where</th></tr>
+      <tr><td>Design tokens + UI components</td><td><code>glass-*</code>, <code>--gl-*</code></td><td>npm <code>@jungherz-de/glasskit</code> — never edited, only version-bumped</td></tr>
+      <tr><td>Site &amp; section layer</td><td><code>glw-*</code></td><td><code>src/styles/site.css</code> in this template</td></tr>
+    </table></div>
+    <p>The files you touch when deriving a project:</p>
+    <ul>
+      <li><code>src/data/site.ts</code> — site name, titles, contact-form endpoint, languages, and the <code>href()</code> helper every link goes through.</li>
+      <li><code>src/components/*.astro</code> — one file per section; the copy lives next to its markup.</li>
+      <li><code>src/styles/brand.css</code> — the only place for client colors (token overrides, loads last).</li>
+      <li><code>src/pages/index.astro</code> — composes the one-pager from the section catalog.</li>
+    </ul>
+    <p>
+      The four rules that keep everything working: no <code>&lt;style&gt;</code>
+      blocks in .astro components (Astro scoping breaks the global mechanics) ·
+      GlassKit imports before site.css · colors only via
+      <code>--gl-*</code> tokens · no external requests — the built
+      site is fully self-contained. The complete ✅/❌ list is in
+      <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#4-rules" target="_blank" rel="noopener">SKILL.md §4</a>.
+    </p>
+  </section>
+
+  <section class="docs-section" id="optins">
+    <h2>Extras</h2>
     <ul>
       <li><strong>Blog</strong> — Markdown posts via content collection, overview page, RSS feed. Only ship it for clients who will publish; exact removal steps in <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#3-core-mechanics" target="_blank" rel="noopener">SKILL.md §3</a>.</li>
-      <li><strong>Multilingual (DE/EN)</strong> — language branches: the default language lives at the root, each additional one under <code class="inline">/&lt;code&gt;/</code> with its own pages and components, same slugs everywhere. hreflang, sitemap alternates and the switcher derive automatically. Details in <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#3b-i18n-opt-in--language-branches" target="_blank" rel="noopener">SKILL.md §3b</a>.</li>
-      <li><strong>Contact form providers</strong> — the same form POST works against an n8n webhook, Web3Forms or Formspree; configured in <code class="inline">site.ts</code>, empty endpoint = demo mode. Provider matrix in <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#4b-contact-form-providers" target="_blank" rel="noopener">SKILL.md §4b</a>.</li>
+      <li><strong>Multilingual (DE/EN)</strong> — language branches: the default language lives at the root, each additional one under <code>/&lt;code&gt;/</code> with its own pages and components, same slugs everywhere. hreflang, sitemap alternates and the switcher derive automatically. Details in <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#3b-i18n-opt-in--language-branches" target="_blank" rel="noopener">SKILL.md §3b</a>.</li>
+      <li><strong>Contact form providers</strong> — the same form POST works against an n8n webhook, Web3Forms or Formspree; configured in <code>site.ts</code>, empty endpoint = demo mode. Provider matrix in <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#4b-contact-form-providers" target="_blank" rel="noopener">SKILL.md §4b</a>.</li>
     </ul>
+  </section>
 
-    <h2 id="recipes">Recipes</h2>
+  <section class="docs-section" id="recipes">
+    <h2>Recipes</h2>
     <p>Three step-by-step recipes cover the whole lifecycle — summarized here, executable in SKILL.md:</p>
     <ul>
       <li><strong>New website from the template</strong> — base/site.ts, choose the hero variant, replace copy, pick sections, legal pages, verify with the smoke suite. <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#5-recipe-new-website-from-this-template" target="_blank" rel="noopener">SKILL.md §5</a></li>
       <li><strong>Convert an existing website</strong> — map old content blocks to catalog sections, migrate copy without porting old CSS. <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#6-recipe-convert-an-existing-website-to-this-template" target="_blank" rel="noopener">SKILL.md §6</a></li>
-      <li><strong>Pull template updates into a derived project</strong> — template as second git remote, work through the CHANGELOG since the last sync, merge the mechanics files (never overwrite <code class="inline">site.css</code>, the project has blocks of its own in it) and bump GlassKit in the same pass — <code class="inline">npm run check</code> then names the remaining manual fixes; never overwrite project copy. <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#7-recipe-pull-template-updates-into-a-derived-project" target="_blank" rel="noopener">SKILL.md §7</a></li>
+      <li><strong>Pull template updates into a derived project</strong> — template as second git remote, work through the CHANGELOG since the last sync, merge the mechanics files (never overwrite <code>site.css</code>, the project has blocks of its own in it) and bump GlassKit in the same pass — <code>npm run check</code> then names the remaining manual fixes; never overwrite project copy. <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md#7-recipe-pull-template-updates-into-a-derived-project" target="_blank" rel="noopener">SKILL.md §7</a></li>
     </ul>
-    <div class="doc-note">
+    <p>
       GlassKit Web is versioned since v1.0.0 — the
       <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG</a>
       is the update guide for derived projects.
-    </div>
+    </p>
+  </section>
 
-    <h2 id="ai">AI workflow</h2>
+  <section class="docs-section" id="ai">
+    <h2>With AI</h2>
     <p>
       The template is built to be derived by AI assistants: hand the repo URL to
       Claude Code, Cursor &amp; Co. and point them at
@@ -187,17 +274,17 @@ npm test         <span class="c"># Playwright smoke suite (builds + previews its
       Works the same in Claude Code, Cursor, VS Code / Copilot or a plain chat —
       copy, fill in the placeholders, done:
     </p>
-    <pre class="code">Build a new website based on the GlassKit Web template:
+    <div class="docs-code-wrapper"><div class="docs-code">Build a new website based on GlassKit Web:
 https://github.com/JUNGHERZ/GlassKit-Web
 
-First read the SKILL.md in that repo, then follow its recipe §5
-("New Website From This Template").
+Read the SKILL.md in that repo first and follow
+section 5 (“New Website From This Template”).
 
-Project:        &lt;company / product / industry&gt;
-Audiences:      &lt;B2C, B2B, or both&gt;
-Languages:      &lt;German only / German + English&gt;
-Brand colors:   &lt;hex values — or "suggest something"&gt;
-Sections:       &lt;e.g. hero, features, pricing, FAQ, contact — or "you pick"&gt;</pre>
+Project:      Eichbaum Joinery, furniture to measure
+Audience:     private customers
+Look:         suggest two and show them to me
+Languages:    English
+Colours:      make a suggestion</div></div>
     <p>
       For converting an existing site, swap the recipe reference to §6 and add the
       old site’s URL.
@@ -207,39 +294,17 @@ Sections:       &lt;e.g. hero, features, pricing, FAQ, contact — or "you pick"
       Paste it into a session of the derived project, the same for every update.
       Whatever a version needs beyond that is in recipe §7 and in the changelog:
     </p>
-    <pre class="code">Bring this project up to date with GlassKit Web: run
+    <div class="docs-code-wrapper"><div class="docs-code">Bring this project up to date with GlassKit Web: run
 "git fetch template", then work through section 7 of
 "git show template/main:SKILL.md" step by step.
 Don't follow the SKILL.md in this project, it is older.
-Before you push, show me before and after and wait for my OK.</pre>
-    <p>
-      Needed once per project:
-      <code class="inline">git remote add template https://github.com/JUNGHERZ/GlassKit-Web.git</code>
-    </p>
-  </main>
+Before you push, show me before and after and wait for my OK.</div></div>
+    <p>Needed once per project:</p>
+    <div class="docs-code-wrapper"><div class="docs-code">git remote add template https://github.com/JUNGHERZ/GlassKit-Web.git</div></div>
+    <p></p>
+  </section>
+
+</main>
 </div>
-
-<footer class="footer">
-  <div class="footer__text">
-    Built by <a href="https://www.jungherz.com" target="_blank" rel="noopener">Jungherz</a> with 🧊 and lots of ❤️ for detail.
-  </div>
-  <div class="footer__links">
-    <a href="./">Home</a>
-    <a href="demo/en/">Live Demo</a>
-    <a href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://glasskit.jungherz.com" target="_blank" rel="noopener">GlassKit</a>
-    <a href="https://glasskit-elements.jungherz.com" target="_blank" rel="noopener">GlassKit Elements</a>
-  </div>
-</footer>
-
-<script>
-  function toggleTheme() {
-    var html = document.documentElement;
-    var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', next);
-    localStorage.setItem('glw-site-theme', next);
-  }
-</script>
-
 </body>
 </html>

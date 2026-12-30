@@ -1,0 +1,76 @@
+/* ============================================================
+   Eine Geschichte in Akten (Story.astro): links die Punkte, rechts das Bild
+
+   --t zählt die Akte: 0 bis 1 der erste, 1 bis 2 der zweite. Das Bild rechnet
+   sich daraus, jede Bewegung ist ein Stück davon.
+   ============================================================ */
+
+.glw-acts { --length: calc(var(--acts) * 92vh); }
+.glw-acts__view {
+  --p: calc(var(--still-t, 1) / (var(--acts) + 0.15));
+  --t: calc(var(--p) * (var(--acts) + 0.15));
+  box-sizing: border-box; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 0.62fr) minmax(0, 1fr);
+  gap: clamp(28px, 3.6vw, 60px); padding: 18px 18px 18px max(24px, (100% - 1240px) / 2);
+}
+
+/* ---- Was gesagt wird ---- */
+.glw-acts__tell { align-self: center; min-width: 0; padding-block: 48px; }
+.glw-acts__head { margin: 0 0 clamp(20px, 4svh, 40px); font-size: clamp(17px, 1.4vw, 20px); font-weight: 600; letter-spacing: -0.01em; color: var(--gl-color-text-muted); }
+.glw-acts ol { margin: 0; padding: 0; list-style: none; }
+.glw-acts li { padding-block: 8px; }
+.glw-acts li a { color: inherit; text-decoration: none; }
+.glw-acts h3 { margin: 0; font-size: clamp(27px, 2.9vw, 42px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.14; color: var(--gl-color-text-heading); }
+.glw-acts li p { max-width: 25em; margin: 0; padding-block: 8px 10px; font-size: clamp(17px, 1.35vw, 19px); line-height: 1.5; color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted)); text-wrap: pretty; }
+.glw-acts__mark { position: absolute; width: 1px; height: 1px; }
+
+/* ---- Das Bild ----
+   Maße darin in cqw und cqh: Es ist am Telefon ein anderer Ausschnitt. */
+.glw-acts__table { container-type: size; min-width: 0; min-height: 560px; border-radius: 34px; overflow: clip; box-shadow: 0 0 0 1px var(--gl-border-subtle); }
+
+/* ---- Zum Antippen: Die Wahl stellt --t, und weil --p eine Zahl ist, die der
+   Browser kennt, spult die Geschichte dorthin. ---- */
+.glw-acts--pick { padding-block: clamp(40px, 8vh, 90px); }
+.glw-acts--pick .glw-acts__view { overflow: clip; --p: calc(var(--act, var(--still-t)) / (var(--acts) + 0.15)); height: min(84svh, 800px); padding-block: 0; transition: --p 1.1s cubic-bezier(0.45, 0, 0.2, 1); }
+.glw-acts--pick .glw-acts__table { min-height: 0; }
+.glw-acts--pick li { --on: 0; padding: 0; border-bottom: 1px solid var(--gl-border-subtle); }
+.glw-acts--pick li:has(:checked) { --on: 1; }
+.glw-acts--pick label { display: block; padding-block: 15px; cursor: pointer; }
+.glw-acts--pick h3 { font-size: calc(clamp(20px, 1.75vw, 26px) + var(--on) * clamp(6px, 0.8vw, 12px)); font-weight: calc(560 + var(--on) * 140); color: color-mix(in srgb, var(--gl-color-text-heading) calc(68% + var(--on) * 32%), transparent); transition: font-size 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.3s; }
+.glw-acts--pick label:hover h3 { color: var(--gl-color-text-heading); }
+.glw-acts--pick label:has(:focus-visible) { border-radius: 12px; outline: 2px solid var(--gl-focus-ring); outline-offset: 4px; }
+.glw-acts--pick li > div { display: grid; max-height: calc(var(--on) * 9em); opacity: var(--on); overflow: clip; transition: max-height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.3s; }
+.glw-acts--pick li p { padding-block: 0 18px; }
+@media (prefers-reduced-motion: reduce) { .glw-acts--pick .glw-acts__view { transition: none; } }
+@media print { .glw-acts--pick li > div { max-height: none; opacity: 1; } }
+
+/* ---- Als Bühne: Es spricht immer nur einer. ---- */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .glw-scene .glw-acts__view { height: 100svh; }
+  .js .glw-scene .glw-acts__table { min-height: 0; }
+  .js .glw-acts__mark { top: calc((100% - 100lvh) * (var(--i) + 0.5) / (var(--acts) + 0.15)); }
+  .js .glw-scene.glw-acts li {
+    /* Einer nach dem anderen, und der Wechsel kommt sofort: Wer zwischen zweien
+       anhält, soll nicht zwei halbe Texte vor sich haben. */
+    --on: calc(clamp(0, (var(--t) - var(--i)) * 999 + var(--first, 0), 1) - clamp(0, (var(--t) - var(--i) - 1 - var(--last, 0)) * 999, 1));
+  }
+  .js .glw-scene.glw-acts li:first-child { --first: 1; }
+  .js .glw-scene.glw-acts li:last-child { --last: 9; }
+  .js .glw-scene.glw-acts h3 { font-size: calc(clamp(20px, 1.75vw, 26px) + var(--on) * clamp(10px, 1.4vw, 22px)); font-weight: calc(560 + var(--on) * 140); color: color-mix(in srgb, var(--gl-color-text-heading) calc(62% + var(--on) * 38%), transparent); transition: font-size 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), color 0.3s; }
+  .js .glw-scene.glw-acts li > div { display: grid; max-height: calc(var(--on) * 9em); opacity: var(--on); overflow: clip; transition: max-height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.3s; }
+}
+
+/* ---- Hochkant und am Telefon: oben der Tisch, darunter ein Satz ---- */
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .glw-acts__view { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); gap: 0; padding: 12px 12px 0; }
+  .glw-acts__table { order: -1; border-radius: 30px; }
+  .glw-acts__tell { align-self: start; padding: 22px 12px max(26px, env(safe-area-inset-bottom)); }
+}
+@media screen and (max-width: 900px) and (prefers-reduced-motion: no-preference), screen and (max-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
+  /* Kein Platz für die Überschrift, vorgelesen wird sie trotzdem. */
+  .js .glw-scene .glw-acts__head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .js .glw-scene.glw-acts ol { display: grid; min-height: 8.6em; }
+  .js .glw-scene.glw-acts li { grid-area: 1 / 1; padding: 0; visibility: calc(var(--on) * 1); opacity: var(--on); transition: opacity 0.26s; }
+  .js .glw-scene.glw-acts li:not(:hover) a { pointer-events: none; }
+  .js .glw-scene.glw-acts h3 { font-size: 29px; transition: none; }
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) { .glw-acts--pick .glw-acts__view { grid-template-rows: auto auto; height: auto; } .glw-acts--pick .glw-acts__table { position: sticky; top: 84px; height: min(46svh, 430px); } .glw-acts--pick .glw-acts__head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); } .glw-acts--pick .glw-acts__tell { padding-top: 8px; } }

@@ -1,0 +1,83 @@
+/* ============================================================
+   Hero als Bühne (HeroScene.astro): Das Produkt wächst bis an den Rand
+   ============================================================ */
+
+.glw-rise { --length: 115vh; }
+.glw-rise__copy { --hush-size: 70% 80%; --hush-at: 38% 30%; box-sizing: border-box; padding-top: clamp(92px, 12.5svh, 132px); }
+.glw-rise__copy h1 {
+  margin: clamp(18px, 3svh, 30px) 0 0;
+  /* Große enge Schrift braucht Luft im Kasten, sonst schneidet Safari das g ab. */
+  padding: 0.06em 0.06em 0.16em 0;
+  font-size: clamp(50px, min(8.4vw, 14svh), 128px);
+  font-weight: 740;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  color: var(--gl-color-text-heading);
+}
+.glw-rise__copy h1.only-b2b { font-size: clamp(42px, min(6.6vw, 12.4svh), 104px); }
+.glw-rise__copy > p { max-width: 33em; margin: clamp(6px, 1.4svh, 14px) 0 clamp(20px, 3.2svh, 30px); font-size: clamp(17px, 1.45vw, 20px); line-height: 1.5; color: var(--gl-color-text); text-wrap: pretty; }
+.glw-rise .glass-btn { min-height: 52px; text-decoration: none; }
+
+/* Bei Tag liegt über dem Foto ein Hauch mehr Sonne, dann trägt es dunkle Schrift. */
+.glw-rise > .glw-scene__view > .glw-ground .glw-ground__day,
+.glw-rise__device .glw-ground__day { filter: brightness(1.14) saturate(1.04); }
+
+/* Der Umschalter als Tropfen: Er gleitet mit der Zielgruppe der Seite. */
+.glw-seg--drop { position: relative; isolation: isolate; display: inline-grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 5px; border-color: var(--gl-border-medium); }
+.glw-seg--drop::before {
+  content: ''; position: absolute; z-index: -1; inset-block: 5px; left: 5px; right: 50%;
+  border-radius: inherit; background: var(--gl-surface-milk-strong); box-shadow: var(--gl-shadow-btn), var(--gl-inset-milk);
+  transition: left 0.34s cubic-bezier(0.3, 0.9, 0.3, 1), right 0.52s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+[data-audience="b2b"] .glw-seg--drop::before { left: 50%; right: 5px; transition: left 0.52s cubic-bezier(0.3, 1.25, 0.4, 1), right 0.34s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.glw-seg--drop .glw-seg__btn { min-height: 38px; font-weight: 600; color: var(--gl-color-text); }
+.glw-seg--drop .glw-seg__btn[aria-pressed="true"] { background: none; box-shadow: none; font-weight: 600; color: var(--gl-color-text-on-light); }
+
+/* Das Gerät, ruhige Fassung: unter dem Text, so breit wie der Inhalt. */
+.glw-rise__device {
+  position: relative; isolation: isolate; overflow: clip;
+  width: min(1240px, 100% - 40px); height: min(86svh, 860px); margin: 52px auto 72px;
+  border-radius: 34px;
+  box-shadow: 0 0 0 11px #101214, 0 0 0 13px #56595f, 0 50px 110px -30px rgba(9, 20, 14, 0.6);
+}
+[data-theme="light"] .glw-rise__device { box-shadow: 0 0 0 11px #101214, 0 0 0 13px #a9adb4, 0 60px 110px -34px rgba(30, 48, 38, 0.6); }
+.glw-rise__device > .glw-app { position: relative; }
+
+/* Und als Bühne: Es steigt auf, wird größer, und am Ende ist kein Rahmen mehr da. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .glw-rise__copy { height: 100svh; }
+  .js .glw-rise__device {
+    --g: clamp(0, var(--p) / 0.74, 1);
+    --e: calc(var(--g) * var(--g) * (3 - 2 * var(--g)));
+    --rest: calc(1 - var(--e));
+    --small: 0.76;
+    position: absolute; inset: 0; width: auto; height: auto; margin: 0;
+    transform-origin: 50% 0;
+    translate: 0 calc(var(--rest) * var(--from, max(73svh, 600px)));
+    scale: calc(1 - (1 - var(--small)) * var(--rest));
+    border-radius: calc(var(--rest) * 44px);
+    box-shadow: 0 0 0 calc(var(--rest) * 14px) #101214, 0 0 0 calc(var(--rest) * 16.5px) #7d8188, 0 -30px 90px -20px rgba(9, 20, 14, calc(0.5 * var(--rest)));
+  }
+  .js .glw-rise__device > .glw-app { height: 100svh; }
+  .js .glw-rise__copy { translate: 0 calc(var(--p) * -9svh); }
+  /* Die neue Rechnung fällt erst herein, wenn man angekommen ist. Dann kommt
+     von der Seite, was LUMEN darüber weiß. */
+  .js .glw-rise .glw-file:first-child { overflow: visible; z-index: 2; }
+  .js .glw-rise .glw-file:first-child .glw-paper {
+    --in: clamp(0, (var(--p) - 0.64) / 0.18, 1);
+    --k: calc(var(--in) * var(--in) * (3 - 2 * var(--in)));
+    translate: 0 calc((1 - var(--k)) * -60svh); rotate: calc((1 - var(--k)) * -16deg);
+  }
+  .js .glw-rise .glw-file:first-child .glw-file__name { opacity: clamp(0, (var(--p) - 0.8) / 0.05, 1); }
+  .js .glw-rise .glw-app__info {
+    --in: clamp(0, (var(--p) - 0.8) / 0.17, 1);
+    translate: calc((1 - var(--in)) * (1 - var(--in)) * 120%) 0;
+  }
+}
+@media (max-width: 760px) {
+  .glw-rise { --length: 100vh; }
+  .glw-rise__copy { padding-top: 92px; }
+  .js .glw-rise__device { --small: 0.84; --from: max(66svh, 532px); }
+  .glw-rise__copy .glass-btn { padding-inline: 17px; }
+  .glw-rise__device { height: 700px; }
+}

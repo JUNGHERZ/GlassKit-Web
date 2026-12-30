@@ -1,0 +1,44 @@
+---
+/**
+ * Hero mit Foto und Glasscheibe, für Betriebe, die keine App vorzuführen haben,
+ * und für alle, die es ruhiger mögen als eine Bühne. Beim Scrollen fährt die
+ * Kamera langsam näher, die Scheibe geht ihren eigenen Weg.
+ *
+ * Eigener Text und eigenes Foto: Inhalt zwischen die Tags, Bilder als day und
+ * night. Der Slot "note" ist das Schild unten rechts; was am Tag und was nachts
+ * gilt, trägt .glw-shop__day und .glw-shop__night.
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/scene.css';
+import '../styles/scene-photo.css';
+import Ground from './scene/Ground.astro';
+import lightDay from '../assets/photos/light-day.webp';
+import lightNight from '../assets/photos/light-night.webp';
+
+interface Props { day?: ImageMetadata; night?: ImageMetadata; focus?: string; flip?: boolean }
+const { day = lightDay, night = lightNight, focus = '30% 50%', flip = false } = Astro.props;
+---
+<section class="glw-scene glw-shop glw-on-photo">
+  <div class="glw-scene__view">
+    <Ground day={day} night={night} focus={focus} flip={flip} eager />
+    <div class="glw-container glw-hush">
+      <div class="glw-shop__pane glw-pane glw-shine glw-streak">
+        <slot>
+          <h1 class="only-b2c">Das Papier kann weg.</h1>
+          <h1 class="only-b2b">Ihre Post sortiert sich selbst.</h1>
+          <p class="only-b2c">LUMEN liest deine Post, gibt ihr einen Namen und legt sie ab. Du findest alles wieder, sogar die Garantie der Waschmaschine.</p>
+          <p class="only-b2b">LUMEN Business liest jede Eingangsrechnung, holt die Freigabe ein und legt sie im DMS ab. Von ELO bis SharePoint.</p>
+          <div class="glw-cta-row">
+            <a class="glass-btn glass-btn--primary glass-btn--auto only-b2c" href="#preise">Kostenlos anfangen</a>
+            <a class="glass-btn glass-btn--primary glass-btn--auto only-b2b" href="#kontakt">Vorführung vereinbaren</a>
+            <a class="glass-btn glass-btn--tertiary glass-btn--auto" href="#features">So geht das</a>
+          </div>
+        </slot>
+      </div>
+      <slot name="note" />
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/scene.js';
+</script>

@@ -1,0 +1,19 @@
+/* The start page standing still, for whoever wants no motion and for browsers
+   without JavaScript: the finished page in its window, and the beats of the
+   show to read one below the other. index.html loads this file for both. */
+.hero > *, .use__track, .show__stage { animation: none; }
+.bar, .drop::before, .preview, .preview iframe { transition: none; }
+#show { height: auto; margin-block: 24px 0; }
+.show__stage { --p: .39; position: static; display: grid; gap: 28px; width: min(1240px, 100% - 40px); height: auto; margin-inline: auto; overflow: visible; }
+.window { position: relative; left: auto; top: auto; translate: none; scale: 1; margin-inline: auto; order: -1; }
+.tell { position: static; width: auto; translate: none; }
+.beats, .captions { position: static; gap: 16px; }
+.beats li, .captions li { grid-area: auto; opacity: 1; translate: none; transition: none; }
+.beats { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px 32px; }
+.beats li:first-child, .stops, .mark, .thread, .brand { display: none; }
+.use { overflow-x: auto; } .use__row[aria-hidden] { display: none; }
+.window { width: 100%; height: auto; padding: 0; }
+.window__view { width: 100%; height: min(62vw, 720px); }
+.window iframe { width: 100%; height: 100%; transform: none; }
+.window__bar { height: 42px; }
+.captions li:last-child :is(.on-desk) { display: inline; } .captions li:last-child .on-phone { display: none; }

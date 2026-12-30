@@ -1,6 +1,6 @@
 {
   "name": "glasskit-web",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "GlassKit Web – Astro-Template in der GlassKit-Designsprache: Glassmorphism-Websites für B2C und B2B",
   "type": "module",
   "private": true,
@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "site": "astro build && node scripts/assemble-site.mjs --serve 4322",
     "check": "npm run check:tokens && npm run check:markup",
     "check:tokens": "node scripts/check-light-mirror.mjs",
     "check:markup": "node scripts/check-markup.mjs",
@@ -17,7 +18,7 @@
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
-    "@jungherz-de/glasskit": "^1.52.0",
+    "@jungherz-de/glasskit": "^1.52.1",
     "astro": "^5.0.0"
   },
   "devDependencies": {

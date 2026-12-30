@@ -1,0 +1,101 @@
+---
+/**
+ * Preise zum Aussuchen, ohne eine Zeile Skript: Zeitraum und Tarif sind
+ * Radioknöpfe. Der Tropfen gleitet, die Beträge rollen, der gewählte Tarif hebt
+ * sich, die anderen treten zurück. Die Knöpfe gehören über form="…" zum
+ * Kontaktformular (ContactPick.astro): Die Wahl steht dort schon drin und wird
+ * mit abgeschickt.
+ *
+ * Tarife als Prop `sets`, je Zielgruppe einer. `month` und `year` sind die
+ * Beträge als Text und gleich lang, damit jede Ziffer ihre Walze behält. `say`
+ * ist der Satz unter den Tarifen, einmal je Zeitraum. Die Fotos zeigen einen
+ * Raum am Tag, am Abend und am Abend mit Licht (`lamp`, darf fehlen).
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/scene.css';
+import '../styles/scene-pricing.css';
+import Ground from './scene/Ground.astro';
+import roomDay from '../assets/photos/room-day.webp';
+import roomNight from '../assets/photos/room-night-lamp-off.webp';
+import roomLamp from '../assets/photos/room-night.webp';
+
+export type Plan = { id: string; name: string; tagline: string; month: string; year?: string; per: string; features: string[]; flag?: string; say: [string, string] };
+export type PlanSet = { audience: 'b2c' | 'b2b'; title: string; none: string; plans: Plan[] };
+interface Props {
+  id?: string;
+  sets?: PlanSet[];
+  words?: Record<'how' | 'month' | 'year' | 'choose' | 'pick' | 'picked' | 'on' | 'custom', string>;
+  /** Wohin „Weiter“ führt, und die id des Formulars, in dem die Wahl ankommt */
+  next?: string;
+  form?: string;
+  day?: ImageMetadata; night?: ImageMetadata; lamp?: ImageMetadata | null; focus?: string;
+}
+const {
+  id = 'preise', next = '#kontakt', form = 'contact-form', day = roomDay, night = roomNight, lamp = roomLamp, focus = '50% 30%',
+  words = { how: 'Wie möchtest du zahlen?', month: 'Monatlich', year: 'Jährlich', choose: 'Tarif wählen', pick: 'Aussuchen', picked: 'Gewählt', on: 'Weiter', custom: 'Individuell' },
+  sets = [
+  { audience: 'b2c', title: 'So sieht es aus, \nwenn das Papier weg ist.', none: 'Such dir einen aus. Umentscheiden geht jeden Monat.', plans: [
+    { id: 'free', name: 'Free', tagline: 'Zum Ausprobieren', month: '0 €', per: 'für immer', features: ['100 Blätter im Monat', '2 GB, verschlüsselt', 'Suche in allem, was drinsteht'], say: ['Free kostet nichts. Auch später nicht.', 'Free kostet nichts. Auch aufs Jahr gerechnet.'] },
+    { id: 'plus', name: 'Plus', tagline: 'Für den ganzen Schrank', month: '4,99 €', year: '3,99 €', per: 'im Monat', flag: 'Beliebt', features: ['So viele Blätter, wie du findest', '200 GB auf allen Geräten', 'Legt ab und erinnert an Fristen', 'Links mit Ablaufdatum'], say: ['Plus, 4,99 € im Monat. Kündbar zum Monatsende.', 'Plus, 47,88 € im Jahr. Die gesparten 12 € sind eine Pizza.'] },
+    { id: 'familie', name: 'Familie', tagline: 'Bis zu sechs Personen', month: '9,99 €', year: '7,99 €', per: 'im Monat', features: ['Alles aus Plus', '1 TB für alle zusammen', 'Gemeinsame Ordner', 'Zugriff für den Notfall'], say: ['Familie, 9,99 € im Monat. Kündbar zum Monatsende.', 'Familie, 95,88 € im Jahr. Die gesparten 24 € sind zwei Pizzen.'] },
+  ] },
+  { audience: 'b2b', title: 'So ruhig kann \nein Posteingang sein.', none: 'Wählen Sie einen Tarif. Er steht dann schon im Formular.', plans: [
+    { id: 'team', name: 'Team', tagline: 'Ab fünf Personen', month: '12 €', year: '10 €', per: 'je Person im Monat', features: ['Gemeinsame Ablagen und Rollen', 'Protokoll über jeden Zugriff', 'Hilfe am selben Werktag'], say: ['Team, 12 € je Person im Monat.', 'Team, 120 € je Person im Jahr. Das sind 24 € weniger.'] },
+    { id: 'business', name: 'Business', tagline: 'Für Fachabteilungen', month: '29 €', year: '24 €', per: 'je Person im Monat', flag: 'Empfohlen', features: ['Freigaben mit Fristen', 'Anbindung an ELO und SharePoint', 'Anmeldung über Ihr Verzeichnis', '99,9 % Verfügbarkeit'], say: ['Business, 29 € je Person im Monat.', 'Business, 288 € je Person im Jahr. Das sind 60 € weniger.'] },
+    { id: 'enterprise', name: 'Enterprise', tagline: 'Für Konzerne und Verwaltung', month: '', per: 'nach einem Gespräch', features: ['Im eigenen Rechenzentrum', 'Eigene Abläufe und API', 'Feste Ansprechpartner', 'Schulung vor Ort'], say: ['Enterprise. Den Preis nennen wir nach einem Gespräch.', 'Enterprise. Den Preis nennen wir nach einem Gespräch.'] },
+  ] },
+],
+} = Astro.props;
+const digits = (month: string, year = month) => [...month].map((sign, i) => ({ sign, rolls: sign >= '0' && sign <= '9', y: year[i] ?? sign }));
+---
+<section class="glw-pick" id={id}>
+  <div class="glw-container">
+    <header class="glw-pick__head">
+      {sets.map(({ audience, title }) => <h2 class:list={['glw-pick__title', sets.length > 1 && `only-${audience}`]}>{title.split('\n').map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}</h2>)}
+      <fieldset class="glw-drop glw-pane">
+        <legend class="glw-hidden">{words.how}</legend>
+        <label><input type="radio" name="period" value={words.month} form={form} checked />{words.month}</label>
+        <label><input type="radio" name="period" value={words.year} form={form} data-year />{words.year}</label>
+      </fieldset>
+    </header>
+  </div>
+
+  <div class="glw-pick__room glw-on-photo">
+    <Ground day={day} night={night} focus={focus} />
+    {/* Nachts geht die Lampe an, sobald ein Tarif gewählt ist. */}
+    {lamp && <img class="glw-pick__lamp" src={lamp.src} width={lamp.width} height={lamp.height} alt="" aria-hidden="true" loading="lazy" decoding="async" style={`--focus: ${focus}`} />}
+
+    {sets.map(({ audience, none, plans }) => (
+      <div class:list={['glw-pick__set', sets.length > 1 && `only-${audience}`]}>
+        <fieldset class="glw-tiers" style={`--n: ${plans.length}`}>
+          <legend class="glw-hidden">{words.choose}</legend>
+          {plans.map((plan) => (
+            <label class="glw-tier glw-pane glw-shine">
+              <input class="glw-hidden" type="radio" name={`plan-${audience}`} value={plan.name} form={form} id={`plan-${plan.id}`} />
+              <span class="glw-tier__name">{plan.name}{plan.flag && <span class="glass-badge glass-badge--primary">{plan.flag}</span>}</span>
+              <span class="glw-tier__tagline">{plan.tagline}</span>
+              <span class="glw-tier__price">
+                {plan.month ? (
+                  <Fragment>
+                    <span class="glw-hidden"><span class="glw-pick__month">{plan.month}</span><span class="glw-pick__year">{plan.year ?? plan.month}</span></span>
+                    <span class="glw-reels" aria-hidden="true">{digits(plan.month, plan.year).map(({ sign, rolls, y }, i) => (rolls ? <span class="glw-reel" style={`--m: ${sign}; --y: ${y}; --i: ${i}`}></span> : <span>{sign === ' ' ? '\u00A0' : sign}</span>))}</span>
+                  </Fragment>
+                ) : <span class="glw-reels glw-reels--word"><span>{words.custom}</span></span>}
+                <small>{plan.per}</small>
+              </span>
+              <span class="glw-tier__list">{plan.features.map((feature) => <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{feature}</span>)}</span>
+              <span class="glw-tier__pick" aria-hidden="true"><span>{words.pick}</span><span>{words.picked}</span></span>
+            </label>
+          ))}
+        </fieldset>
+        <div class="glw-choice glw-pane" aria-live="polite">
+          {plans.map((plan) => <p><span class="glw-pick__month">{plan.say[0]}</span><span class="glw-pick__year">{plan.say[1]}</span></p>)}
+          <p>{none}</p>
+          <a class="glass-btn glass-btn--primary glass-btn--auto" href={next}>{words.on}</a>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+{/* Welcher Satz unter den Tarifen steht und welcher Tarif im Formular: je Tarif eine Regel. */}
+<style is:inline set:html={sets.flatMap(({ audience, plans }) => plans.map((plan, i) => `.only-${audience} .glw-tiers:has(#plan-${plan.id}:checked)+.glw-choice p:nth-of-type(${i + 1}),.glw-tiers:has(#plan-${plan.id}:checked)+.glw-choice p:nth-of-type(${i + 1}){display:block}:root:has(#plan-${plan.id}:checked) [data-plans="${audience}"] [data-plan="${plan.id}"]{display:inline}:root:has(#plan-${plan.id}:checked) [data-plans="${audience}"] [data-plan=""]{display:none}`)).join('')} />

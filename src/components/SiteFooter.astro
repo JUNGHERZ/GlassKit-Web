@@ -2,12 +2,16 @@
 import BrandMark from './BrandMark.astro';
 import { siteName, glasskitUrl, href } from '../data/site';
 const year = new Date().getFullYear();
+
+interface Props { home?: string }
+const { home = '' } = Astro.props;
+const at = (anchor: string) => href(`/${home}${anchor}`);
 ---
 <footer class="glw-footer">
   <div class="glw-container">
     <div class="glw-footer__grid">
       <div>
-        <a class="glw-brand" href={href('/#top')} aria-label={`${siteName} – nach oben`}>
+        <a class="glw-brand" href={at('#top')} aria-label={`${siteName} – nach oben`}>
           <BrandMark gradientId="lg-brand-f" />
           {siteName}
         </a>
@@ -18,11 +22,11 @@ const year = new Date().getFullYear();
       <div>
         <h2 class="glw-footer__title">Produkt</h2>
         <ul class="glw-footer__links">
-          <li><a href={href('/#features')}>Features</a></li>
-          <li><a href={href('/#preise')}>Preise</a></li>
-          <li><a href={href('/#showcase')}>Plattformen</a></li>
+          <li><a href={at('#features')}>Features</a></li>
+          <li><a href={at('#preise')}>Preise</a></li>
+          <li><a href={at('#showcase')}>Plattformen</a></li>
           <li><a href={href('/blog/')}>Blog</a></li>
-          <li><a href={href('/#kontakt')}>Kontakt</a></li>
+          <li><a href={at('#kontakt')}>Kontakt</a></li>
         </ul>
       </div>
       <div>

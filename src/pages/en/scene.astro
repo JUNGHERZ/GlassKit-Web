@@ -1,0 +1,28 @@
+---
+/** EN: Startseite in der Fassung „Bühne“, parallel zu src/pages/scene.astro halten. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Wall from '../../components/Wall.astro';
+import HeroScene from '../../components/en/HeroScene.astro';
+import LogoStrip from '../../components/en/LogoStrip.astro';
+import FeatureScene from '../../components/en/FeatureScene.astro';
+import Showcase from '../../components/en/Showcase.astro';
+import Stats from '../../components/en/Stats.astro';
+import PricingPick from '../../components/en/PricingPick.astro';
+import Quote from '../../components/en/Quote.astro';
+import Faq from '../../components/en/Faq.astro';
+import ContactPick from '../../components/en/ContactPick.astro';
+import Looks from '../../components/lumen/Looks.astro';
+---
+<BaseLayout home="scene/" title="LUMEN as a stage" description="The demo of GlassKit Web in the look scene: the product shows itself while one scrolls.">
+  <Wall />
+  <HeroScene />
+  <LogoStrip />
+  <FeatureScene />
+  <Showcase />
+  <Stats />
+  <PricingPick />
+  <Quote />
+  <Faq />
+  <ContactPick />
+  <Looks />
+</BaseLayout>

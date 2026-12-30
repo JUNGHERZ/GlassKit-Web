@@ -667,7 +667,9 @@ html:not(.js) .glw-header {
 /* Schmale Telefone: Marke, Sprache, Theme und Menü passen nicht mehr
    nebeneinander. .glass-bg schneidet ab, was übersteht, und das war zuerst der
    Menü-Knopf. Deshalb enger, und von der Sprache bleibt die andere stehen:
-   Welche gerade gilt, sieht man. Ganz schmal folgt das Theme allein dem System. */
+   Welche gerade gilt, sieht man. Ganz schmal weicht ihr auch der Theme-Schalter,
+   das Theme folgt dann allein dem System. Auf einer Seite mit nur einer Sprache
+   ist Platz für ihn, dort bleibt er. */
 @media (max-width: 380px) {
   .glw-header__inner,
   .glw-header__actions { gap: var(--gl-space-xs); }
@@ -676,7 +678,8 @@ html:not(.js) .glw-header {
 }
 
 @media (max-width: 345px) {
-  .glw-header .glass-theme-toggle { display: none; }
+  .glw-lang ~ .glass-theme-toggle,
+  .glw-langmenu ~ .glass-theme-toggle { display: none; }
 }
 
 /* ---- 3. Zielgruppen-Umschalter (B2C / B2B) ------------------- */
@@ -1240,13 +1243,13 @@ html:not(.js) .glw-header {
   font-size: 13px;
   font-weight: 700;
   color: var(--gl-color-on-primary, #fff);
-  background: linear-gradient(135deg, var(--gl-color-primary) 0%, var(--gl-color-primary-dark) 100%);
+  background: var(--glw-avatar-bg, linear-gradient(135deg, var(--gl-color-primary) 0%, var(--gl-color-primary-dark) 100%));
   box-shadow: var(--gl-inset-subtle);
 }
 
 /* Feste zweite Avatarfarbe — eigene, feste Tinte, damit ein dunkles
    --gl-color-on-primary (Opt-in für AA) hier nicht auf dunkles Petrol trifft. */
-.glw-avatar--teal { background: linear-gradient(135deg, #3ba9a0 0%, #1a5f66 100%); color: #fff; }
+.glw-avatar--teal { background: var(--glw-avatar-bg-2, linear-gradient(135deg, #3ba9a0 0%, #1a5f66 100%)); color: #fff; }
 
 .glw-post__name { font-size: 14px; font-weight: var(--gl-font-weight-semibold); color: var(--gl-color-text-heading); }
 .glw-post__meta { font-size: 12px; color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted)); }

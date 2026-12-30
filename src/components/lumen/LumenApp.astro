@@ -1,0 +1,79 @@
+---
+/**
+ * Die LUMEN-App im Hero: Glas über dem Foto der Seite, darunter echtes Papier.
+ * Gebaut aus GlassKit-Bausteinen, kein Bild. Am Schreibtisch mit Ordnern und
+ * Details, am Telefon mit Leiste unten. Schmuck: aria-hidden und inert, deshalb
+ * stehen beide Sprachen nebeneinander.
+ */
+import '../../styles/lumen.css';
+import { pathLang } from '../../data/site';
+import Paper, { type PaperKind } from './Paper.astro';
+
+const t = (de: string, en: string) => (pathLang(Astro.url.pathname) === 'en' ? en : de);
+
+const files: { kind: PaperKind; home: [string, string]; work: [string, string]; on?: boolean }[] = [
+  { kind: 'strom', home: [t('Stromrechnung', 'Electricity'), t('84,20 €', '€84.20')], work: [t('Eingangsrechnung', 'Invoice'), t('84,20 €', '€84.20')], on: true },
+  { kind: 'miete', home: [t('Mietvertrag', 'Tenancy'), t('seit 2019', 'since 2019')], work: [t('Rahmenvertrag', 'Contract'), t('bis 2028', 'until 2028')] },
+  { kind: 'bild', home: [t('Bild von Mia', 'Picture by Mia'), t('bleibt für immer', 'kept for ever')], work: [t('Skizze Messestand', 'Sketch of the stand'), t('Entwurf 3', 'draft 3')] },
+  { kind: 'bon', home: [t('Fahrrad', 'Bicycle'), t('720,90 €', '€720.90')], work: [t('Spesenbeleg', 'Expenses'), t('720,90 €', '€720.90')] },
+  { kind: 'zeugnis', home: [t('Zeugnis', 'Report'), t('Klasse 3b', 'class 3b')], work: [t('Bewertung', 'Assessment'), t('Lieferant 3b', 'supplier 3b')] },
+  { kind: 'karte', home: [t('Postkarte', 'Postcard'), t('von Oma', 'from Grandma')], work: [t('Kundenpost', 'From a customer'), t('Dankeschön', 'thank you')] },
+  { kind: 'garantie', home: [t('Waschmaschine', 'Washing machine'), t('bis März 2030', 'until March 2030')], work: [t('Gerätegarantie', 'Warranty'), t('bis März 2030', 'until March 2030')] },
+  { kind: 'impfung', home: [t('Impfpass', 'Vaccination'), 'Mia'], work: [t('Nachweis', 'Certificate'), t('Personal', 'staff')] },
+];
+const folders: [string, string, string][] = [
+  [t('Wohnung', 'Home'), t('Rechnungen', 'Invoices'), '<path d="M4 11 12 4l8 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5Z"/><path d="M9.5 20v-6h5v6"/>'],
+  [t('Auto', 'Car'), t('Verträge', 'Contracts'), '<path d="M4 16v-4l2-5h12l2 5v4M4 16h16M6.5 16v2.5M17.5 16v2.5M4.5 12h15"/>'],
+  [t('Familie', 'Family'), t('Personal', 'Staff'), '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.7-4.7 5.5-4.7s4.9 1.7 5.5 4.7"/><circle cx="17" cy="10" r="2.3"/><path d="M16 14.6c2.4.1 4 1.5 4.5 3.9"/>'],
+  [t('Steuer 2026', 'Tax 2026'), t('Steuer 2026', 'Tax 2026'), '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>'],
+];
+---
+<div class="glw-app" aria-hidden="true" inert>
+  <div class="glw-app__side glw-pane">
+    <span class="glw-app__brand"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" /><circle cx="12" cy="12" r="3" /></svg>LUMEN</span>
+    <ul class="glw-app__nav">
+      <li class="is-on"><svg viewBox="0 0 24 24"><path d="M4 13h4l1.5 3h5L16 13h4M4 13 6.5 5h11L20 13v5.5H4z" /></svg>{t('Eingang', 'Inbox')}<b>3</b></li>
+      <li><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M8 3v4M16 3v4M4 11h16" /></svg>{t('Fristen', 'Due dates')}<b>2</b></li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 15V4M8 7.5 12 4l4 3.5M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" /></svg>{t('Geteilt', 'Shared')}</li>
+    </ul>
+    <span class="glw-app__label">{t('Ordner', 'Folders')}</span>
+    <ul class="glw-app__nav">
+      {folders.map(([home, work, icon]) => <li><svg viewBox="0 0 24 24" set:html={icon} /><span class="only-b2c">{home}</span><span class="only-b2b">{work}</span></li>)}
+    </ul>
+    <div class="glw-app__store"><span>{t('38 von 200 GB', '38 of 200 GB')}</span><i></i></div>
+  </div>
+
+  <div class="glw-app__main">
+    <div class="glw-app__bar">
+      <span class="glw-app__title">{t('Eingang', 'Inbox')}</span>
+      <span class="glw-app__find glw-pane"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>{t('Suchen, was drinsteht', 'Search what it says')}</span>
+      <span class="glass-btn glass-btn--primary glass-btn--auto glw-app__scan"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10" /></svg>{t('Erfassen', 'Scan')}</span>
+    </div>
+    <div class="glw-app__files">
+      {files.map(({ kind, home, work, on }) => (
+        <div class:list={['glw-file', on && 'is-on']}>
+          <Paper kind={kind} />
+          <span class="glw-file__name glw-pane"><span class="only-b2c"><b>{home[0]}</b>{home[1]}</span><span class="only-b2b"><b>{work[0]}</b>{work[1]}</span></span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="glw-app__info glw-pane">
+    <span class="glass-badge glass-badge--success">{t('Von selbst abgelegt', 'Filed by itself')}</span>
+    <h4><span class="only-b2c">{t('Stromrechnung', 'Electricity')}</span><span class="only-b2b">{t('Eingangsrechnung', 'Invoice')}</span></h4>
+    <dl>
+      <div><dt>{t('Von', 'From')}</dt><dd>Stadtwerke Auental</dd></div>
+      <div><dt>{t('Betrag', 'Amount')}</dt><dd>{t('84,20 €', '€84.20')}</dd></div>
+      <div><dt>{t('Fällig', 'Due')}</dt><dd>{t('14. Januar 2027', '14 January 2027')}</dd></div>
+      <div><dt>{t('Ordner', 'Folder')}</dt><dd><span class="only-b2c">{t('Wohnung', 'Home')}</span><span class="only-b2b">{t('Rechnungen', 'Invoices')}</span></dd></div>
+    </dl>
+    <span class="glw-app__remind">{t('Drei Tage vorher erinnern', 'Remind me three days before')}<i></i></span>
+    <span class="glass-btn glass-btn--primary"><span class="only-b2c">{t('Überweisen', 'Pay')}</span><span class="only-b2b">{t('Freigeben', 'Approve')}</span></span>
+    <span class="glass-btn glass-btn--tertiary">{t('Teilen', 'Share')}</span>
+  </div>
+
+  <div class="glw-app__tabs glw-pane">
+    {['<path d="M4 13h4l1.5 3h5L16 13h4M4 13 6.5 5h11L20 13v5.5H4z"/>', '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H9l2 2.5h6.5A2.5 2.5 0 0 1 20 10v6.5A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z"/>', '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/>', '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'].map((icon, i) => <span class:list={[!i && 'is-on', i === 2 && 'is-scan']}><svg viewBox="0 0 24 24" set:html={icon} /></span>)}
+  </div>
+</div>

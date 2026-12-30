@@ -1,0 +1,231 @@
+/* ============================================================
+   GlassKit Web — Szenen  (scene.css)
+
+   Kleine Teile, die jede Sektion nutzen kann: ein Foto als Grund mit Tag und
+   Nacht, eine Bühne, die beim Scrollen festklebt und ihren Fortschritt zählt,
+   Licht an der Glaskante, der gleitende Tropfen, rollende Ziffern, ein Gerät.
+   Geladen wird die Datei nur, wo eine Sektion sie importiert. Wer keine Szene
+   benutzt, bekommt keine Zeile davon.
+   ============================================================ */
+
+/* ---- 1. Foto-Grund (Ground.astro) -----------------------------
+   Derselbe Ort bei Tag und bei Nacht: Das Theme ändert das Licht, nicht nur
+   die Farbe. Die Sektion darum trägt .glw-on-photo, das gibt den Flächen
+   darauf das Glas dafür. */
+
+.glw-on-photo { position: relative; isolation: isolate; }
+
+.glw-ground { position: absolute; inset: 0; z-index: -1; overflow: clip; background: var(--glw-ground-tone, #231f1b); } /* Ton, bis das Foto da ist */
+[data-theme="light"] { --glw-ground-tone: #cfc9bd; }
+.glw-ground img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, center); }
+.glw-ground--flip img { scale: -1 1; }
+
+.glw-ground__day { display: none; }
+[data-theme="light"] .glw-ground__day { display: block; }
+[data-theme="light"] .glw-ground__night { display: none; }
+
+/* Auf einem Foto kann jede Stelle hell oder dunkel sein. Deshalb nehmen die
+   Flächen hier das tiefere Glas dessen, was schwebt (GlassKit ≥ 1.46). Bei Tag
+   hellt es das Foto auf, statt es mit Weiß zuzudecken. */
+.glw-on-photo {
+  --gl-pane-dim: var(--gl-float-dim);
+  --gl-pane-dim-deep: var(--gl-float-dim-deep);
+}
+
+[data-theme="light"] .glw-on-photo {
+  --gl-pane-dim: contrast(0.42) brightness(1.66) saturate(1.75);
+  --gl-pane-dim-deep: contrast(0.42) brightness(1.66) saturate(1.75);
+  --gl-surface-1: rgba(255, 255, 255, 0.37);
+  --gl-surface-2: rgba(255, 255, 255, 0.41);
+  --gl-surface-3: rgba(255, 255, 255, 0.56);
+  --gl-color-text-muted: color-mix(in srgb, var(--gl-color-text) 90%, transparent);
+}
+
+@media (prefers-color-scheme: light), print {
+  :root:not([data-theme]) .glw-ground__day { display: block; }
+  :root:not([data-theme]) .glw-ground__night { display: none; }
+  :root:not([data-theme]) .glw-on-photo {
+    --gl-pane-dim: contrast(0.42) brightness(1.66) saturate(1.75);
+    --gl-pane-dim-deep: contrast(0.42) brightness(1.66) saturate(1.75);
+    --gl-surface-1: rgba(255, 255, 255, 0.37);
+    --gl-surface-2: rgba(255, 255, 255, 0.41);
+    --gl-surface-3: rgba(255, 255, 255, 0.56);
+    --gl-color-text-muted: color-mix(in srgb, var(--gl-color-text) 90%, transparent);
+  }
+}
+
+/* Die Wand: ein ruhiges Foto hinter der ganzen Seite, statt des Verlaufs von
+   .glass-bg. Auf glattem Grund sieht man Glas nicht. */
+.glw-wall { position: fixed; inset: 0; z-index: -1; height: 100lvh; }
+.glass-bg:has(.glw-wall) { background: none; isolation: isolate; }
+.glass-bg:has(.glw-wall)::before, .glass-bg:has(.glw-wall)::after { content: none; }
+/* Auch die Wand ist ein Foto: Im Dunkeln nehmen alle Flächen der Seite das Glas dafür. */
+:root:not([data-theme="light"]) .glass-bg:has(.glw-wall) { --gl-pane-dim: var(--gl-float-dim); --gl-pane-dim-deep: var(--gl-float-dim-deep); }
+@media (prefers-color-scheme: light), print { :root:not([data-theme]) .glass-bg:has(.glw-wall) { --gl-pane-dim: initial; --gl-pane-dim-deep: initial; } }
+/* Über und unter der Seite zeigt Safari am iPhone den Grund von <html>. */
+:root:has(.glw-wall) { background: #2a2521; }
+[data-theme="light"]:root:has(.glw-wall) { background: #ece8e1; }
+[data-theme="light"] .glass-bg:has(.glw-wall) { --gl-color-text-muted: color-mix(in srgb, var(--gl-color-text) 84%, transparent); }
+@media (prefers-color-scheme: light), print {
+  :root:not([data-theme]):has(.glw-wall) { background: #ece8e1; }
+  :root:not([data-theme]) .glass-bg:has(.glw-wall) { --gl-color-text-muted: color-mix(in srgb, var(--gl-color-text) 84%, transparent); }
+}
+
+/* Schrift direkt auf einem Foto: eine Scheibe ohne Kante. Sie liegt unter dem
+   Text, hellt das Foto dort auf (nachts dämpft sie es) und läuft weich aus.
+   --hush-at ist ihre Mitte, --hush-size, wie weit sie reicht. */
+/* Die Leiste liegt über einem Foto-Hero nackt auf dem Bild, dort liest sich nur
+   die volle Tinte. */
+:root:has(.glw-rise, .glw-shop) .glw-header:not(.is-scrolled) { --gl-color-text-muted: var(--gl-color-text); }
+
+.glw-hush { position: relative; }
+.glw-hush::before {
+  content: '';
+  position: absolute;
+  inset: -90px -12vw -40px;
+  z-index: -1;
+  pointer-events: none;
+  --hush: radial-gradient(ellipse var(--hush-size, 62% 88%) at var(--hush-at, 34% 42%), #000 35%, transparent);
+  -webkit-backdrop-filter: var(--glw-hush, brightness(0.82));
+  backdrop-filter: var(--glw-hush, brightness(0.82));
+  -webkit-mask: var(--hush);
+  mask: var(--hush);
+}
+[data-theme="light"] { --glw-hush: brightness(1.34) contrast(0.94); }
+@media (prefers-color-scheme: light), print { :root:not([data-theme]) { --glw-hush: brightness(1.34) contrast(0.94); } }
+
+/* Kontrastmodus von Windows: Der Grund kommt vom System, der Filter machte
+   dessen Weiß grau (wie in site.css, Abschnitt 0). */
+@media (forced-colors: active) {
+  .glw-on-photo,
+  .glass-bg:has(.glw-wall) { --gl-pane-dim: initial !important; --gl-pane-dim-deep: initial !important; }
+}
+
+/* Eine Glasfläche der Szenen, gebaut wie GlassKits Karte. */
+.glw-pane {
+  background: var(--gl-surface-2);
+  -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
+  backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
+  border: 1px solid var(--gl-border-medium);
+  border-radius: var(--gl-radius-card);
+  box-shadow: var(--gl-shadow-card), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-strong);
+  color: var(--gl-color-text);
+}
+
+/* ---- 2. Bühne ------------------------------------------------
+   .glw-scene ist so hoch wie ihre Geschichte (--length kommt zur Höhe des
+   Fensters dazu), .glw-scene__view klebt darin fest. --p läuft derweil von 0
+   bis 1, und alles andere rechnet sich daraus: Beim Zurückscrollen läuft es
+   rückwärts. In Chrome, Edge und Safari zählt CSS allein, Firefox dreht
+   scene.js die Kurbel.
+
+   Ohne JavaScript, mit reduzierter Bewegung und auf Papier spielt nichts:
+   Dort stehen die Sektionen in ihrer ruhigen Fassung, vollständig lesbar. */
+
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+@keyframes glw-scene { from { --p: 0; } to { --p: 1; } }
+
+.glw-scene { position: relative; view-timeline: --glw-scene block; }
+.glw-scene__view { position: relative; overflow: clip; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .glw-scene { height: calc(100lvh + var(--length, 150vh)); }
+  .js .glw-scene__view { position: sticky; top: 0; height: 100lvh; }
+  @supports (animation-timeline: scroll()) {
+    .js .glw-scene__view { animation: glw-scene linear both; animation-timeline: --glw-scene; animation-range: contain 0% contain 100%; }
+  }
+  /* Die Leiste macht Platz, solange eine Geschichte läuft (scene.js). */
+  .js .glw-header { transition: background 0.3s ease, translate 0.5s cubic-bezier(0.3, 0.9, 0.25, 1); }
+  .js.glw-playing .glw-header:not(:focus-within, :has([open])) { translate: 0 -110%; }
+}
+
+/* ---- 3. Licht an der Kante -----------------------------------
+   Es folgt dem Zeiger, am Telefon dem Scrollen (scene.js). */
+.glw-shine { position: relative; }
+.glw-shine::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(260px circle at var(--shine-x, 72%) var(--shine-y, -40px), var(--glw-shine, rgba(255, 255, 255, 0.95)), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+[data-theme="light"] { --glw-shine: rgba(255, 176, 88, 0.95); }
+
+/* ---- 4. Tag und Nacht ----------------------------------------
+   Der Wechsel breitet sich vom Schalter aus wie eine Welle (scene.js). */
+.glw-wave::view-transition-old(root),
+.glw-wave::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.glw-wave::view-transition-new(root) { animation: glw-wave 0.95s cubic-bezier(0.45, 0, 0.2, 1); }
+@keyframes glw-wave {
+  from { clip-path: circle(0 at var(--wave-x, 90%) var(--wave-y, 40px)); }
+  to { clip-path: circle(150vmax at var(--wave-x, 90%) var(--wave-y, 40px)); }
+}
+
+/* ---- 5. Der Tropfen ------------------------------------------
+   Eine Auswahl aus Radioknöpfen, die ohne Skript gleitet. Unterwegs zieht er
+   sich in die Länge: Die Kante, die vorausgeht, ist schneller. */
+.glw-drop {
+  --n: 2; --at: 0;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--gl-border-medium);
+  border-radius: var(--gl-radius-full);
+  isolation: isolate;
+}
+.glw-drop:has(> label:nth-of-type(2) input:checked) { --at: 1; }
+.glw-drop:has(> label:nth-of-type(3) input:checked) { --at: 2; }
+.glw-drop:has(> label:nth-of-type(4) input:checked) { --at: 3; }
+.glw-drop::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 5px;
+  --w: calc((100% - 10px) / var(--n));
+  left: calc(5px + var(--w) * var(--at));
+  right: calc(5px + var(--w) * (var(--n) - 1 - var(--at)));
+  border-radius: inherit;
+  background: var(--gl-surface-milk-strong);
+  box-shadow: var(--gl-shadow-btn), var(--gl-inset-milk);
+  transition: left 0.34s cubic-bezier(0.3, 0.9, 0.3, 1), right 0.52s cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+.glw-drop:has(> label:last-of-type input:checked)::before { transition: left 0.52s cubic-bezier(0.3, 1.25, 0.4, 1), right 0.34s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.glw-drop label { position: relative; display: grid; place-items: center; min-height: 42px; padding: 0 22px; border-radius: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--gl-color-text); cursor: pointer; transition: color 0.3s; }
+.glw-drop label:has(input:checked) { color: var(--gl-color-text-on-light); }
+.glw-drop input, .glw-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.glw-drop label:has(input:focus-visible) { outline: 2px solid var(--gl-focus-ring); outline-offset: 2px; }
+
+/* ---- 6. Rollende Ziffern -------------------------------------
+   Jede Ziffer ist eine Walze mit 0 bis 9, --d dreht sie an ihre Stelle. Die
+   Zeile ist auf ganze Pixel gerundet: Safari tut das von sich aus, und bis zur
+   9 stünde sie sonst um mehrere Pixel daneben. */
+.glw-reels { --row: round(1.2em, 1px); display: inline-flex; font-variant-numeric: tabular-nums; }
+.glw-reels > * { height: var(--row); line-height: var(--row); }
+.glw-reel { overflow: clip; -webkit-mask: linear-gradient(transparent, #000 16% 84%, transparent); mask: linear-gradient(transparent, #000 16% 84%, transparent); }
+.glw-reel::before { content: '0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9'; display: block; white-space: pre; translate: 0 calc(var(--d, 0) * -1 * var(--row)); transition: translate 0.75s cubic-bezier(0.3, 1.15, 0.35, 1) calc(var(--i, 0) * 60ms); }
+
+/* ---- 7. Lichtstreif: läuft einmal übers Glas ------------------ */
+.glw-streak::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.55) 49%, rgba(255, 255, 255, 0.16) 53%, transparent 60%) no-repeat 0 0 / 260% 100%;
+  animation: glw-streak 1.7s 0.9s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes glw-streak { from { background-position: 130% 0; } to { background-position: -60% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .glw-drop::before, .glw-reel::before { transition: none; }
+  .glw-streak::before { content: none; }
+}
+@media print { .glw-streak::before, .glw-shine::after { content: none; } }

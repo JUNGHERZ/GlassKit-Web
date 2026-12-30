@@ -1,301 +1,164 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GlassKit Web – Glassmorphism Website Template for Astro</title>
-<meta name="description" content="GlassKit Web is a production-ready Astro template in the GlassKit design language: one codebase for B2C and B2B audiences, bilingual, with SEO, no-JS fallbacks and smoke tests built in.">
+<script>
+  // The stored choice, or the system's: set before the page is drawn
+  {
+    let mode = 'auto';
+    try { mode = localStorage.getItem('glk-theme') || 'auto'; } catch {}
+    const { dataset } = document.documentElement;
+    dataset.theme = ['light', 'dark'].includes(mode) ? mode : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    dataset.themeMode = mode;
+  }
+</script>
+<title>GlassKit Web, whole websites made of glass</title>
+<meta name="description" content="25 sections for whole websites, in three looks: calm, with a photo or as a stage. An Astro template in two languages, light and dark, MIT licence.">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0c1a24">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 28 9.5 16 16 4 9.5Z' fill='%23d6f1fb'/%3E%3Cpath d='M4 9.5 16 16v13L4 22.5Z' fill='%239fd8ee'/%3E%3Cpath d='M28 9.5 16 16v13l12-6.5Z' fill='%233f96c4'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://glasskit-web.jungherz.com/">
 <link rel="alternate" hreflang="en" href="https://glasskit-web.jungherz.com/">
 <link rel="alternate" hreflang="de" href="https://glasskit-web.jungherz.com/de/">
 <link rel="alternate" hreflang="x-default" href="https://glasskit-web.jungherz.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="GlassKit Web">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="de_DE">
-<meta property="og:title" content="GlassKit Web – Glassmorphism Website Template for Astro">
-<meta property="og:description" content="Build complete glassmorphism websites from one codebase: B2C and B2B audiences, bilingual, SEO and smoke tests included.">
+<meta property="og:title" content="GlassKit Web, whole websites made of glass">
+<meta property="og:description" content="25 sections for whole websites, in three looks: calm, with a photo or as a stage. An Astro template in two languages, light and dark, MIT licence.">
 <meta property="og:url" content="https://glasskit-web.jungherz.com/">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "GlassKit Web",
-  "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Web",
-  "url": "https://glasskit-web.jungherz.com/",
-  "description": "GlassKit Web is a production-ready Astro template in the GlassKit design language: one codebase for B2C and B2B audiences, bilingual, with SEO, no-JS fallbacks and smoke tests built in.",
-  "publisher": {
-    "@type": "Organization",
-    "name": "Jungherz GmbH",
-    "url": "https://www.jungherz.com"
-  }
-}
-</script>
-<link rel="stylesheet" href="site.css">
-<script>
-  // Theme before first paint: stored preference wins, default is dark.
-  (function () {
-    var t = localStorage.getItem('glw-site-theme');
-    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-  })();
-</script>
+<meta property="og:image" content="https://glasskit-web.jungherz.com/site/social-en.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site/glasskit.min.css">
+<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/landing.css">
+<link rel="stylesheet" href="site/landing-still.css" media="(prefers-reduced-motion: reduce)">
+<noscript><link rel="stylesheet" href="site/landing-still.css"><style>.find, .daynight, .bar__more, .look button, .look__view { display: none !important; }</style></noscript>
+<script type="module" src="site/site.js"></script>
+<script type="module" src="site/landing.js"></script>
 </head>
 <body>
-
-<!-- ============================================================
-     HEADER
-     ============================================================ -->
-<header class="header">
-  <div class="header__brand">
-    <div class="header__logo">🧊</div>
-    <span class="header__title">GlassKit Web</span>
-    <span class="header__version">v1.11.0</span>
-  </div>
-
-  <div class="header__actions">
-    <nav class="header__nav">
-      <a href="docs.html">Documentation</a>
-      <a href="demo/en/">Live Demo</a>
-    </nav>
-    <a href="de/" class="lang-switch" title="Deutsche Version">🇩🇪 DE</a>
-    <a href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener" class="theme-btn" aria-label="GitHub repository" title="GitHub">
-      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" width="18" height="18"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-    </a>
-    <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
-      <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-    </button>
-  </div>
-</header>
-
-<!-- ============================================================
-     HERO
-     ============================================================ -->
-<section class="hero">
-  <div class="hero__info">
-    <div class="hero__badge-row">
-      <span class="hero__badge">Astro 5</span>
-      <span class="hero__badge">20 Sections</span>
-      <span class="hero__badge">B2C + B2B</span>
-      <span class="hero__badge">Bilingual</span>
-    </div>
-
-    <h1 class="hero__headline">
-      Complete websites with<br>
-      <span>Glassmorphism</span>
-    </h1>
-
-    <p class="hero__description">
-      The official website template for the GlassKit design language – built by
-      Jungherz GmbH. One codebase that speaks to B2C and B2B audiences, bilingual
-      out of the box, with SEO, no-JS fallbacks and a Playwright smoke suite as
-      the deploy gate.
-    </p>
-
-    <div class="hero__cta-row">
-      <a href="demo/en/" class="btn-primary">
-        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-        Live Demo
-      </a>
-      <a href="docs.html" class="btn-ghost">
-        <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-        Documentation
-      </a>
-      <a href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener" class="btn-ghost">
-        <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-        GitHub
-      </a>
-    </div>
-  </div>
-
-  <!-- Live demo preview: a real iframe, not a screenshot — glassmorphism
-       needs the live page background, and the theme toggle stays in sync. -->
-  <div class="browser-frame">
-    <div class="browser-frame__bar" aria-hidden="true">
-      <div class="browser-frame__dots"><span></span><span></span><span></span></div>
-      <div class="browser-frame__url">glasskit-web.jungherz.com/demo/</div>
-    </div>
-    <div class="browser-frame__viewport">
-      <iframe src="demo/en/" title="LUMEN – live demo of the GlassKit Web template" loading="lazy"></iframe>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     REFERENCES STRIP (LogoStrip pattern from the template itself)
-     ============================================================ -->
-<div class="wrap refs-strip">
-  <span class="refs-strip__label">In production</span>
-  <!-- Brand combos mirror each site's own header: mark + wordmark. -->
-  <div class="refs">
-    <a class="ref-chip" href="https://www.monaoffice.de" target="_blank" rel="noopener"><img src="assets/logos/mona.png" alt="" width="22" height="22"><span>Mona<strong>Office</strong></span></a>
-    <a class="ref-chip" href="https://www.monahilft.de" target="_blank" rel="noopener"><img src="assets/logos/mona.png" alt="" width="22" height="22"><span>Mona<strong>Hilft</strong></span></a>
-    <a class="ref-chip" href="https://www.monacore.eu" target="_blank" rel="noopener"><img src="assets/logos/mona.png" alt="" width="22" height="22"><span>Mona<strong>Core</strong></span></a>
-    <a class="ref-chip" href="https://wimmer-service.nrw" target="_blank" rel="noopener"><img src="assets/logos/wimmer.png" alt="" width="22" height="22"><span>Wimmer <strong>Service</strong></span></a>
-    <a class="ref-chip" href="https://www.jungherz.com" target="_blank" rel="noopener"><img src="assets/logos/jungherz.svg" alt="" width="22" height="22"><span>JUNGHERZ</span></a>
-  </div>
+<a class="skip" href="#content">Skip to the content</a>
+<div class="ground glass-ground" aria-hidden="true"></div>
+<nav class="bar float shine" aria-label="Site">
+  <a class="bar__home" href="./"><svg class="cube" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cube-1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f3fb"/><stop offset="1" stop-color="#7cc6e6"/></linearGradient><linearGradient id="cube-2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd0ea"/><stop offset="1" stop-color="#3f96c4"/></linearGradient></defs><path d="M16 3 28 9.5 16 16 4 9.5Z" fill="#eefaff"/><path d="M4 9.5 16 16v13L4 22.5Z" fill="url(#cube-1)"/><path d="M28 9.5 16 16v13l12-6.5Z" fill="url(#cube-2)"/><path d="M7.5 13.5v5.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>GlassKit Web</a><span class="version">v1.12.0</span>
+  <button type="button" class="find" aria-label="Search the documentation"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+  <a href="demo/en/">Demo</a>
+  <a href="docs.html">Docs</a>
+  <a href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener">GitHub</a>
+  <a href="de/" class="bar__stays" hreflang="de" lang="de" title="Deutsche Fassung">DE</a>
+  <button type="button" class="daynight" aria-label="Day or night"><svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg></button>
+  <button type="button" class="bar__more" popovertarget="site-menu" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 8h15M4.5 16h15"/></svg></button>
+</nav>
+<div class="glass-menu bar__menu" id="site-menu" popover>
+  <a class="glass-menu__item" href="demo/en/">Demo</a>
+  <a class="glass-menu__item" href="docs.html">Docs</a>
+  <a class="glass-menu__item" href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener">GitHub</a>
 </div>
 
-<!-- ============================================================
-     FEATURES
-     ============================================================ -->
-<section class="section wrap">
-  <div class="features">
-    <div class="feature-card">
-      <div class="feature-card__icon">
-        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      </div>
-      <div class="feature-card__title">One codebase, two audiences</div>
-      <div class="feature-card__desc">A runtime switch flips copy, tone, pricing and testimonials between private and business customers – same design language, two voices.</div>
+<header class="hero wrap" id="content">
+  <h1>Whole websites made of glass</h1>
+  <p class="lead">An Astro template with 25 sections. You pick some, write your words into them and go live.</p>
+  <div class="line"><a class="glass-btn glass-btn--primary glass-btn--auto" href="#bauen">Put one together</a><a class="glass-btn glass-btn--secondary glass-btn--auto" href="demo/en/">Open the demo</a></div>
+</header>
+
+<!-- The show: a website builds itself while one scrolls. In the window runs the real demo. -->
+<section id="show" aria-label="A website builds itself">
+  <i class="mark" id="stand-0" style="--i:0"></i><i class="mark" id="stand-1" style="--i:1"></i><i class="mark" id="stand-2" style="--i:2"></i><i class="mark" id="stand-3" style="--i:3"></i><i class="mark" id="stand-4" style="--i:4"></i><i class="mark" id="stand-5" style="--i:5"></i><i class="mark" id="stand-6" style="--i:6"></i><i class="mark" id="stand-7" style="--i:7"></i><i class="mark" id="stand-8" style="--i:8"></i><i class="mark" id="stand-9" style="--i:9"></i><i class="mark" id="stand-10" style="--i:10"></i>
+  <div class="show__stage">
+    <div class="tell">
+      <ol class="beats"><li style="--from:-9;--to:1"><h2>Nothing yet</h2><p>A header, a footer and a quiet wall. A page like that is very tidy. It just does not say anything yet.</p></li><li style="--from:1;--to:2"><h2>One line, one hero</h2><p>The product rises from below and grows to the edge. The real demo runs in the window, not a picture of it.</p></li><li style="--from:2;--to:3"><h2>One more, and it tells a story</h2><p>A sheet of paper shows five things. Six cards with icons would have done as well. Nobody would have read them.</p></li><li style="--from:3;--to:4"><h2>Prices to touch</h2><p>Month or year, the figures roll and the plan one picks comes forward. No script runs for it.</p></li><li style="--from:4;--to:5"><h2>And somebody who answers</h2><p>The plan is in the form already. HTML has been able to do that for years. Nobody ever asks.</p></li></ol>
+      <div class="editor glass-split__pane" aria-hidden="true"><p>src/pages/index.astro</p><pre><code><span class="soft"><i>---</i></span><span class="soft"><b>import</b> BaseLayout <b>from</b> <u>&#39;../layouts/BaseLayout.astro&#39;</u>;</span><span class="soft"><b>import</b> Wall <b>from</b> <u>&#39;../components/Wall.astro&#39;</u>;</span><span class="soft" style="--i:1"><b>import</b> HeroScene <b>from</b> <u>&#39;../components/HeroScene.astro&#39;</u>;</span><span class="soft" style="--i:2"><b>import</b> FeatureScene <b>from</b> <u>&#39;../components/FeatureScene.astro&#39;</u>;</span><span class="soft" style="--i:3"><b>import</b> PricingPick <b>from</b> <u>&#39;../components/PricingPick.astro&#39;</u>;</span><span class="soft" style="--i:4"><b>import</b> ContactPick <b>from</b> <u>&#39;../components/ContactPick.astro&#39;</u>;</span><span class="soft"><i>---</i></span><span style="--i:0"><b>&lt;BaseLayout&gt;</b></span><span style="--i:0">  <b>&lt;Wall /&gt;</b></span><span data-line="1" style="--i:1">  <b>&lt;HeroScene /&gt;</b></span><span data-line="2" style="--i:2">  <b>&lt;FeatureScene /&gt;</b></span><span data-line="3" style="--i:3">  <b>&lt;PricingPick /&gt;</b></span><span data-line="4" style="--i:4">  <b>&lt;ContactPick /&gt;</b></span><span style="--i:0"><b>&lt;/BaseLayout&gt;</b></span></code></pre></div>
     </div>
-    <div class="feature-card">
-      <div class="feature-card__icon">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-      </div>
-      <div class="feature-card__title">20 composable sections</div>
-      <div class="feature-card__desc">Hero to pricing to contact form: compose what the project needs, delete the rest. Visualizations are built from DOM/SVG, never screenshots.</div>
+    <i class="thread" aria-hidden="true"></i>
+    <div class="window" id="window">
+      <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>lumen.example</span></div>
+      <div class="window__view" aria-hidden="true" inert><iframe id="page-a" src="demo/en/scene/" title="LUMEN, the demo of GlassKit Web" tabindex="-1"></iframe></div>
     </div>
-    <div class="feature-card">
-      <div class="feature-card__icon">
-        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
-      </div>
-      <div class="feature-card__title">SEO, i18n &amp; tests built in</div>
-      <div class="feature-card__desc">Canonical, hreflang, sitemap, RSS, structured data – plus a Playwright smoke suite that blocks every broken deploy.</div>
-    </div>
-    <div class="feature-card">
-      <div class="feature-card__icon">
-        <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="22" x2="15" y2="22"/></svg>
-      </div>
-      <div class="feature-card__title">AI-ready</div>
-      <div class="feature-card__desc">A machine-readable SKILL.md plus llms.txt: hand the repo URL to an AI assistant and derive a full site from the recipes.</div>
-    </div>
+    <div class="brand float" aria-hidden="true"><p>src/styles/brand.css</p><pre><code><em>--gl-color-primary</em>: <u>#a78bfa</u>;
+<em>--gl-color-primary-dark</em>: <u>#6a3dc8</u>;</code></pre></div>
+    <ol class="captions"><li class="float" style="--from:5;--to:6"><b>Four lines, one website.</b><span>What is missing are your words.</span></li><li class="float" style="--from:6;--to:7"><b>Private or business</b><span>Another tone, other prices, other examples. One switch, one page.</span><code>data-audience=&#34;b2b&#34;</code></li><li class="float" style="--from:7;--to:8"><b>English and German</b><span>Every page exists twice. A third language is one more folder.</span><code>src/pages/en/</code></li><li class="float" style="--from:8;--to:9"><b>Another brand</b><span>Two lines in brand.css, and everything follows.</span><code>--gl-color-primary</code></li><li class="float" style="--from:9;--to:10"><b>Day and night</b><span class="by-day">The same place, only later. Somebody has turned on the light.</span><span class="by-night">The same place the next morning. The lamp is off again.</span><code>data-theme=&#34;dark&#34;</code></li><li class="float" style="--from:10;--to:99"><b class="on-desk">In the hand</b><span class="on-desk">A phone gets a version of its own, not the one from the desk made small.</span><b class="on-phone">At the desk</b><span class="on-phone">The same page, for somebody with room.</span></li></ol>
+    <nav class="stops" aria-label="Steps"><div class="float"><a href="#stand-0" style="--from:-9;--to:1" aria-label="Empty"></a><a href="#stand-1" style="--from:1;--to:2" aria-label="Hero"></a><a href="#stand-2" style="--from:2;--to:3" aria-label="Features"></a><a href="#stand-3" style="--from:3;--to:4" aria-label="Prices"></a><a href="#stand-4" style="--from:4;--to:5" aria-label="Contact"></a><a href="#stand-5" style="--from:5;--to:6" aria-label="Done"></a><a href="#stand-6" style="--from:6;--to:7" aria-label="Audience"></a><a href="#stand-7" style="--from:7;--to:8" aria-label="Language"></a><a href="#stand-8" style="--from:8;--to:9" aria-label="Brand"></a><a href="#stand-9" style="--from:9;--to:10" aria-label="Night"></a><a href="#stand-10" style="--from:10;--to:99" aria-label="Phone"></a></div></nav>
   </div>
 </section>
 
-<!-- ============================================================
-     SECTION CATALOG
-     ============================================================ -->
-<section class="section wrap">
-  <span class="section__eyebrow">Section catalog</span>
-  <h2 class="section__title">Every section, live in the demo.</h2>
-  <p class="section__lead">
-    The fictional brand LUMEN shows the whole catalog in action. Each chip jumps
-    straight to that section in the live demo – glassmorphism only works on a
-    real page, so there are no screenshots here.
-  </p>
-  <div class="catalog">
-    <a href="demo/en/#top">Hero</a>
-    <a href="demo/en/#features">Features</a>
-    <a href="demo/en/#toolkit">Bento</a>
-    <a href="demo/en/#process">Process</a>
-    <a href="demo/en/#integrations">Flow</a>
-    <a href="demo/en/#showcase">Showcase</a>
-    <a href="demo/en/#cases">Cases</a>
-    <a href="demo/en/#team">Team</a>
-    <a href="demo/en/#pricing">Pricing</a>
-    <a href="demo/en/#faq">FAQ</a>
-    <a href="demo/en/#contact">Contact form</a>
-    <span>Editorial Hero</span>
-    <span>Logo Strip</span>
-    <span>Stats</span>
-    <span>Quote</span>
-    <span>CTA Banner</span>
-    <span>Blog (opt-in)</span>
-    <span>Legal pages</span>
+<section class="big" id="auftritt">
+  <header><h2>Three looks, and you decide</h2><p class="lead">Not every website needs a stage. A law firm wants to be read, a workshop to be seen, a product to be shown. The same content, the same rules, three ways to show it.</p></header>
+  <div class="looks" id="looks">
+    <article class="look glass-split__pane shine"><div class="look__view" data-page="demo/en/" aria-hidden="true" inert></div><div class="look__words"><h3>Calm</h3><p>Cards on a quiet ground, one thought after the other. People find what they came for.</p>
+      <dl><div><dt>Suits</dt><dd>Law firms, authorities, expert topics, many subpages</dd></div><div><dt>Weighs</dt><dd>63 KB, no photo needed</dd></div><div><dt>Leave it if</dt><dd>your product would explain itself if only one could see it.</dd></div></dl>
+      <div class="line"><button type="button" class="glass-btn glass-btn--secondary glass-btn--auto" data-look="calm">Build with it</button><a href="demo/en/">Look at it</a></div></div></article>
+    <article class="look glass-split__pane shine"><div class="look__view" data-page="demo/en/photo/" aria-hidden="true" inert></div><div class="look__words"><h3>With a photo</h3><p>A place as the ground, glass on top of it. Who wants to know more taps on it.</p>
+      <dl><div><dt>Suits</dt><dd>Crafts, practices, restaurants, services</dd></div><div><dt>Weighs</dt><dd>about 290 KB, and two good photos of each place</dd></div><div><dt>Leave it if</dt><dd>there is nothing but stock photos. One can tell.</dd></div></dl>
+      <div class="line"><button type="button" class="glass-btn glass-btn--secondary glass-btn--auto" data-look="photo">Build with it</button><a href="demo/en/photo/">Look at it</a></div></div></article>
+    <article class="look glass-split__pane shine"><div class="look__view" data-page="demo/en/scene/" aria-hidden="true" inert></div><div class="look__words"><h3>As a stage</h3><p>Scrolling tells the story: the product shows by itself what it can do.</p>
+      <dl><div><dt>Suits</dt><dd>Apps, devices, all that can be shown</dd></div><div><dt>Weighs</dt><dd>about 290 KB, and somebody who writes the story</dd></div><div><dt>Leave it if</dt><dd>people come back every week. The second time they know the story.</dd></div></dl>
+      <div class="line"><button type="button" class="glass-btn glass-btn--secondary glass-btn--auto" data-look="scene">Build with it</button><a href="demo/en/scene/">Look at it</a></div></div></article>
   </div>
-  <p class="catalog__hint">
-    Unlinked sections are alternatives or opt-ins without their own anchor –
-    the <a href="docs.html#catalog">docs catalog</a> lists all of them.
-  </p>
 </section>
 
-<!-- ============================================================
-     FAMILY
-     ============================================================ -->
-<section class="section wrap">
-  <span class="section__eyebrow">The GlassKit family</span>
-  <h2 class="section__title">Three layers, one design language.</h2>
-  <div class="family">
-    <a class="family-card" href="https://glasskit.jungherz.com" target="_blank" rel="noopener">
-      <span class="family-card__tag">CSS foundation</span>
-      <div class="family-card__name">GlassKit</div>
-      <div class="family-card__desc">The design language: 46 pure-CSS glassmorphism components, design tokens, dark &amp; light – zero dependencies.</div>
-    </a>
-    <a class="family-card" href="https://glasskit-elements.jungherz.com" target="_blank" rel="noopener">
-      <span class="family-card__tag">App layer</span>
-      <div class="family-card__name">GlassKit Elements</div>
-      <div class="family-card__desc">58 vanilla web components with Shadow DOM and native form participation – GlassKit for application UIs.</div>
-    </a>
-    <div class="family-card family-card--current">
-      <span class="family-card__tag">Website layer · you are here</span>
-      <div class="family-card__name">GlassKit Web</div>
-      <div class="family-card__desc">The Astro template for complete marketing websites – sections, i18n, SEO and tests on top of the GlassKit foundation.</div>
+<section class="big" id="bauen">
+  <header><h2>Build one</h2><p class="lead">Pick a look, switch sections on and off, drag them to their place, take your colour. The page stands on the right, and the file for it below.</p></header>
+  <div class="bench glass-split__pane shine" id="bench"><p class="bench__still">The workbench needs JavaScript. The <a href="demo/en/">demo</a> does without.</p></div>
+</section>
+
+<section class="use" id="einsatz" aria-label="In use">
+  <h2>In use</h2>
+  <div class="use__track"><div class="use__row"><a href="https://www.monaoffice.de" target="_blank" rel="noopener"><img src="assets/logos/mona.png" alt="" width="44" height="44" loading="lazy">Mona<b>Office</b></a><a href="https://www.monahilft.de" target="_blank" rel="noopener"><img src="assets/logos/mona.png" alt="" width="44" height="44" loading="lazy">Mona<b>Hilft</b></a><a href="https://www.monacore.eu" target="_blank" rel="noopener"><img src="assets/logos/mona.png" alt="" width="44" height="44" loading="lazy">Mona<b>Core</b></a><a href="https://auxdesk.io" target="_blank" rel="noopener"><img src="assets/logos/auxdesk.png" alt="" width="44" height="44" loading="lazy"><b>Auxdesk</b></a><a href="https://mailverse.cloud" target="_blank" rel="noopener"><img src="assets/logos/mailverse.svg" alt="" width="44" height="44" loading="lazy"><b>Mailverse</b></a><a href="https://wimmer-service.nrw" target="_blank" rel="noopener"><img src="assets/logos/wimmer.png" alt="" width="44" height="44" loading="lazy">Wimmer <b>Service</b></a><a href="https://www.jungherz.com" target="_blank" rel="noopener"><img src="assets/logos/jungherz.svg" alt="" width="44" height="44" loading="lazy"><b>JUNGHERZ</b></a></div><div class="use__row" aria-hidden="true"><span><img src="assets/logos/mona.png" alt="" width="44" height="44" loading="lazy">Mona<b>Office</b></span><span><img src="assets/logos/mona.png" alt="" width="44" height="44" loading="lazy">Mona<b>Hilft</b></span><span><img src="assets/logos/mona.png" alt="" width="44" height="44" loading="lazy">Mona<b>Core</b></span><span><img src="assets/logos/auxdesk.png" alt="" width="44" height="44" loading="lazy"><b>Auxdesk</b></span><span><img src="assets/logos/mailverse.svg" alt="" width="44" height="44" loading="lazy"><b>Mailverse</b></span><span><img src="assets/logos/wimmer.png" alt="" width="44" height="44" loading="lazy">Wimmer <b>Service</b></span><span><img src="assets/logos/jungherz.svg" alt="" width="44" height="44" loading="lazy"><b>JUNGHERZ</b></span></div></div>
+</section>
+
+<main class="wrap">
+  <section class="part">
+    <div class="facts" id="facts">
+      <div><b>25</b>sections, from the hero to the error page</div>
+      <div><b>0</b>requests to other servers, no cookies</div>
+      <div><b>3.8 KB</b>JavaScript in the largest look. It works without as well.</div>
+      <div><b>163</b>checks in the browser before a version comes out</div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================================================
-     QUICK START
-     ============================================================ -->
-<section class="section wrap">
-  <span class="section__eyebrow">Quick start</span>
-  <h2 class="section__title">From template to first page in minutes.</h2>
-  <pre class="code"><span class="c"># Scaffold a new project from the template</span>
+  <section class="part two" id="ki">
+    <header><h2>Or have it built</h2><p class="lead">The template comes with a guide that an AI assistant understands. Say what you need, copy the task and give it to Claude Code, Cursor or Copilot.</p>
+      <form class="ask" id="ask">
+        <label>Who are you?<input class="glass-input" name="who" value="Eichbaum Joinery, furniture to measure" autocomplete="off"></label>
+        <label>Who is to read it?<select class="glass-select" name="audience"><option value="private customers">Private customers</option><option value="business customers">Business customers</option><option value="private and business customers">Both</option></select></label>
+        <label>Which look?<select class="glass-select" name="look"><option value="suggest two and show them to me">Suggest two</option><option value="calm">Calm</option><option value="photo">With a photo</option><option value="scene">As a stage</option></select></label>
+      </form></header>
+    <div class="prompt glass-split__pane"><pre class="code" id="prompt" tabindex="0">Build a new website based on GlassKit Web:
+https://github.com/JUNGHERZ/GlassKit-Web
+
+Read the SKILL.md in that repo first and follow
+section 5 (“New Website From This Template”).
+
+Project:      <mark data-from="who">Eichbaum Joinery, furniture to measure</mark>
+Audience:     <mark data-from="audience">private customers</mark>
+Look:         <mark data-from="look">suggest two and show them to me</mark>
+Languages:    English
+Colours:      make a suggestion</pre><button type="button" class="install" id="prompt-copy" data-copy=""><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="3"/><path d="M15.5 8.5V7A2.5 2.5 0 0 0 13 4.5H7A2.5 2.5 0 0 0 4.5 7v6A2.5 2.5 0 0 0 7 15.5h1.5"/></svg><span>Copy the task</span></button></div>
+  </section>
+
+  <section class="part two">
+    <header><h2>One command, and it runs</h2><p class="lead">Astro makes plain HTML files of it. They run on any server, on the cheapest one as well.</p><p><a href="docs.html">On to the docs</a></p></header>
+    <pre class="code glass-split__pane"><code><i># A new project from the template</i>
 npm create astro@latest my-site -- --template JUNGHERZ/GlassKit-Web
 cd my-site
 npm install
-npm run dev</pre>
-  <p class="catalog__hint">
-    Or click <strong>“Use this template”</strong> on
-    <a href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener">GitHub</a> –
-    then follow the recipe in
-    <a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md</a>,
-    or hand that file to your AI assistant and let it do the deriving —
-    the <a href="docs.html#ai-prompt">ready-made prompt</a> is in the docs.
-  </p>
-</section>
+npm run dev</code></pre>
+  </section>
 
-<!-- ============================================================
-     FOOTER
-     ============================================================ -->
-<footer class="footer">
-  <div class="footer__text">
-    Built by <a href="https://www.jungherz.com" target="_blank" rel="noopener">Jungherz</a> with 🧊 and lots of ❤️ for detail.
-  </div>
-  <div class="footer__links">
-    <a href="docs.html">Documentation</a>
-    <a href="demo/en/">Live Demo</a>
-    <a href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://glasskit.jungherz.com" target="_blank" rel="noopener">GlassKit</a>
-    <a href="https://glasskit-elements.jungherz.com" target="_blank" rel="noopener">GlassKit Elements</a>
-  </div>
-</footer>
+  <section class="part">
+    <header><h2>Three layers, one design</h2></header>
+    <div class="family">
+      <a class="glass-split__pane" href="https://glasskit.jungherz.com/"><small>CSS alone</small><h3>GlassKit</h3><p>46 components as classes, colours and sizes as tokens.</p></a>
+      <a class="glass-split__pane" href="https://glasskit-elements.jungherz.com/"><small>For applications</small><h3>GlassKit Elements</h3><p>58 web components with keyboard, screen readers and forms.</p></a>
+      <div class="glass-split__pane"><small>You are here</small><h3>GlassKit Web</h3><p>The Astro template for complete sites.</p></div>
+    </div>
+  </section>
 
-<script>
-  function toggleTheme() {
-    var html = document.documentElement;
-    var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    html.setAttribute('data-theme', next);
-    localStorage.setItem('glw-site-theme', next);
-    syncFrameTheme(next);
-  }
-
-  // The demo supports data-theme on <html> — keep the same-origin iframe in sync.
-  function syncFrameTheme(theme) {
-    var iframe = document.querySelector('.browser-frame iframe');
-    if (iframe && iframe.contentDocument) {
-      iframe.contentDocument.documentElement.setAttribute('data-theme', theme);
-    }
-  }
-
-  document.querySelector('.browser-frame iframe').addEventListener('load', function () {
-    syncFrameTheme(document.documentElement.getAttribute('data-theme'));
-  });
-</script>
-
+  <footer class="foot">
+    <span>Built by <a href="https://www.jungherz.com" target="_blank" rel="noopener">Jungherz GmbH</a>, MIT licence. The photos were made with AI.</span>
+    <nav aria-label="More"><a href="docs.html">Docs</a><a href="demo/en/">Demo</a><a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md" target="_blank" rel="noopener">SKILL.md for AI assistants</a><a href="https://github.com/JUNGHERZ/GlassKit-Web/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a><a href="https://github.com/JUNGHERZ/GlassKit-Web" target="_blank" rel="noopener">GitHub</a><a href="https://glasskit.jungherz.com/">GlassKit</a></nav>
+  </footer>
+</main>
 </body>
 </html>

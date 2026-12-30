@@ -1,0 +1,19 @@
+---
+/** EN-Sprachzweig von PricingPick.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Pick, { type PlanSet } from '../PricingPick.astro';
+
+const sets: PlanSet[] = [
+  { audience: 'b2c', title: 'This is what it looks like \nwhen the paper is gone.', none: 'Pick one. You can change your mind every month.', plans: [
+    { id: 'free', name: 'Free', tagline: 'To try it out', month: '€0', per: 'forever', features: ['100 sheets a month', '2 GB, encrypted', 'Search in everything it says'], say: ['Free costs nothing. Not later either.', 'Free costs nothing. Not even per year.'] },
+    { id: 'plus', name: 'Plus', tagline: 'For the whole cabinet', month: '€4.99', year: '€3.99', per: 'a month', flag: 'Popular', features: ['As many sheets as you can find', '200 GB on all your devices', 'Files things and reminds you of dates', 'Links that expire'], say: ['Plus, €4.99 a month. Leave at the end of any month.', 'Plus, €47.88 a year. The €12 you save are a pizza.'] },
+    { id: 'family', name: 'Family', tagline: 'Up to six people', month: '€9.99', year: '€7.99', per: 'a month', features: ['Everything in Plus', '1 TB for all of you', 'Shared folders', 'Access for an emergency'], say: ['Family, €9.99 a month. Leave at the end of any month.', 'Family, €95.88 a year. The €24 you save are two pizzas.'] },
+  ] },
+  { audience: 'b2b', title: 'This is how quiet \nan inbox can be.', none: 'Pick a plan. It is in the form then.', plans: [
+    { id: 'team', name: 'Team', tagline: 'From five people', month: '€12', year: '€10', per: 'per person and month', features: ['Shared archives and roles', 'A log of every access', 'Help on the same working day'], say: ['Team, €12 per person and month.', 'Team, €120 per person and year. That is €24 less.'] },
+    { id: 'business', name: 'Business', tagline: 'For departments', month: '€29', year: '€24', per: 'per person and month', flag: 'Recommended', features: ['Approvals with deadlines', 'Connects to ELO and SharePoint', 'Sign in through your directory', '99.9 % availability'], say: ['Business, €29 per person and month.', 'Business, €288 per person and year. That is €60 less.'] },
+    { id: 'enterprise', name: 'Enterprise', tagline: 'For groups and authorities', month: '', per: 'after a conversation', features: ['In your own data centre', 'Your own workflows and API', 'People you know by name', 'Training on site'], say: ['Enterprise. We name the price after a conversation.', 'Enterprise. We name the price after a conversation.'] },
+  ] },
+];
+const words = { how: 'How would you like to pay?', month: 'Monthly', year: 'Yearly', choose: 'Choose a plan', pick: 'Pick it', picked: 'Picked', on: 'Continue', custom: 'On request' };
+---
+<Pick id="pricing" next="#contact" sets={sets} words={words} />

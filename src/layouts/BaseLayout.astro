@@ -16,8 +16,13 @@ interface Props {
   /** false auf Seiten ohne Übersetzung (z. B. Blog, 404): keine hreflang-Links,
       der Sprach-Umschalter führt zur Startseite der Zielsprache. */
   translated?: boolean;
+  /** Eine zweite Startseite (z. B. 'scene/'): Die Anker in Kopf und Fuß zeigen
+      auf sie statt auf '/'. */
+  home?: string;
+  /** Arbeitsseiten, die keine Suchmaschine zeigen soll */
+  noindex?: boolean;
 }
-const { title = defaultTitle, description = defaultDescription, ogImage = href('/og.png'), translated = true } = Astro.props;
+const { title = defaultTitle, description = defaultDescription, ogImage = href('/og.png'), translated = true, home = '', noindex = false } = Astro.props;
 // Sprache kommt aus der URL (Default an der Wurzel, weitere unter /<code>/).
 const lang = pathLang(Astro.url.pathname);
 const ogLocale = languages.find((l) => l.code === lang)?.locale ?? 'de_DE';
@@ -37,6 +42,7 @@ const skipLabel = (code: string) => skipLabels[code] ?? skipLabels.en;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <title>{title}</title>
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
     <link rel="canonical" href={canonical} />
     {languages.length > 1 && translated && (
@@ -102,9 +108,9 @@ const skipLabel = (code: string) => skipLabels[code] ?? skipLabels.en;
           <div class="glw-i18n glw-i18n--en" lang="en"><SiteHeaderEn translated={false} /></div>
         </>
       ) : lang === 'en' ? (
-        <SiteHeaderEn translated={translated} />
+        <SiteHeaderEn translated={translated} home={home} />
       ) : (
-        <SiteHeader translated={translated} />
+        <SiteHeader translated={translated} home={home} />
       )}
       {/* Das einzige <main> der Seite: Seiten und Komponenten setzen kein
           eigenes. tabindex="-1", damit der Skip-Link den Fokus wirklich hierher
@@ -118,9 +124,9 @@ const skipLabel = (code: string) => skipLabels[code] ?? skipLabels.en;
           <div class="glw-i18n glw-i18n--en" lang="en"><SiteFooterEn /></div>
         </>
       ) : lang === 'en' ? (
-        <SiteFooterEn />
+        <SiteFooterEn home={home} />
       ) : (
-        <SiteFooter />
+        <SiteFooter home={home} />
       )}
     </div>
     <script>

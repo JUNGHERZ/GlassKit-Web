@@ -12,3 +12,5 @@ playwright-report/
 
 # OS
 .DS_Store
+_site/
+_cards/

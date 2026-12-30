@@ -1,12 +1,13 @@
 # GlassKit Web
 
 > Production-ready Astro template in the GlassKit design language (glassmorphism):
-> one codebase for B2C and B2B audiences, bilingual (DE/EN), SEO, no-JS fallbacks
-> and a Playwright smoke suite included. Built by Jungherz GmbH, MIT-licensed.
+> 25 sections in three looks (calm, with a photo, as a stage), one codebase for B2C
+> and B2B audiences, bilingual (DE/EN), SEO, no-JS fallbacks and a Playwright suite
+> included. Built by Jungherz GmbH, MIT-licensed.
 
 ## Primary reference
 
-- [SKILL.md](https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md): machine-readable reference — section catalog, rules, recipes for deriving a new site, converting an existing one, and pulling template updates. Start here.
+- [SKILL.md](https://github.com/JUNGHERZ/GlassKit-Web/blob/main/SKILL.md): machine-readable reference — how these sites think, how to choose one of the three looks, section catalog, rules, recipes for deriving a new site, converting an existing one, pulling template updates, and giving a site another look. Start here.
 - [README](https://github.com/JUNGHERZ/GlassKit-Web/blob/main/README.md): human-readable overview and quick start.
 - [CHANGELOG](https://github.com/JUNGHERZ/GlassKit-Web/blob/main/CHANGELOG.md): versioned releases — the update guide for derived projects.
 
@@ -14,7 +15,10 @@
 
 - [Landing page (EN)](https://glasskit-web.jungherz.com/): product overview
 - [Documentation (EN)](https://glasskit-web.jungherz.com/docs.html): curated docs with deep links into the repo
-- [Live demo](https://glasskit-web.jungherz.com/demo/): the LUMEN demo site built from the template (German; English under /demo/en/), serves its own llms.txt at /demo/llms.txt
+- [Live demo, calm](https://glasskit-web.jungherz.com/demo/): the LUMEN demo site built from the template (German; English under /demo/en/), serves its own llms.txt at /demo/llms.txt
+- [The same start page with a photo](https://glasskit-web.jungherz.com/demo/photo/): glass over a place, everything to tap, no script needed (English: /demo/en/photo/)
+- [The same start page as a stage](https://glasskit-web.jungherz.com/demo/scene/): scrolling tells the story (English: /demo/en/scene/)
+- [A business without an app](https://glasskit-web.jungherz.com/demo/workshop/): a joiner's workshop made of the same parts (English: /demo/en/workshop/)
 
 ## Family
 

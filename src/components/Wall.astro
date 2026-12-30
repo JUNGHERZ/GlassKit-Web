@@ -1,0 +1,16 @@
+---
+/**
+ * Die Wand: ein ruhiges Foto hinter der ganzen Seite, statt des Verlaufs von
+ * .glass-bg. Gehört als Erstes in die Seite, für die Fassungen „Foto“ und
+ * „Bühne“. Auf einem glatten Verlauf sieht man Glas nicht.
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/scene.css';
+import Ground from './scene/Ground.astro';
+import wallDay from '../assets/photos/wall-day.webp';
+import wallNight from '../assets/photos/wall-night.webp';
+
+interface Props { day?: ImageMetadata; night?: ImageMetadata }
+const { day = wallDay, night = wallNight } = Astro.props;
+---
+<div class="glw-wall"><Ground day={day} night={night} eager /></div>

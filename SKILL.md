@@ -1,6 +1,6 @@
 ---
 name: glasskit-web
-description: AI reference for GlassKit Web — an Astro starter for glassmorphism marketing sites that address B2C and B2B audiences from one codebase. Use this whenever building a new website from this template or converting an existing site to it. For GlassKit component markup (glass-* classes), always consult the GlassKit SKILL.md as well.
+description: AI reference for GlassKit Web — an Astro starter for glassmorphism marketing sites that address B2C and B2B audiences from one codebase, in three looks (calm, photo, scene). Use this whenever building a new website from this template, converting an existing site to it, updating a site built on it, or giving such a site another look. For GlassKit component markup (glass-* classes), always consult the GlassKit SKILL.md as well.
 ---
 
 # GlassKit Web – AI Reference
@@ -15,7 +15,83 @@ placeholder meant to be replaced per project.
 | Layer | Prefix | Source | Reference |
 |---|---|---|---|
 | Design tokens + UI components | `glass-*`, `--gl-*` | npm `@jungherz-de/glasskit` (never edit) | [GlassKit SKILL.md](https://github.com/JUNGHERZ/GlassKit/blob/main/SKILL.md) |
-| Site/section layer (this repo) | `glw-*` | `src/styles/site.css` | this file |
+| Site/section layer (this repo) | `glw-*` | `src/styles/site.css`, `src/styles/scene*.css` | this file |
+
+**Which recipe?** New website → §5. An existing website moves to the template →
+§6. A site built on it gets an update → §7. A site built on it gets another look →
+§8. Read §0 first in every case.
+
+## 0. How These Sites Think
+
+Before a section is chosen or a line of copy is written. This holds for every look;
+where a point is about `photo` and `scene` (§0b) alone, it says so.
+
+1. **Show it instead of claiming it.** What a product does is seen while it does it,
+   what a business makes is seen as the thing itself. A card with an icon and a
+   sentence is the last choice, not the first.
+2. **One idea per section, one thing in the leading part, little text.** Change the
+   rhythm from section to section: full width, split, dense, quiet.
+3. **Glass needs something under it.** Real content that passes below, and in
+   `photo` and `scene` a photo. Text reads because the glass dims its ground, never
+   because something covers the ground up.
+4. **Light instead of colour.** Light and dark are the same picture by day and by
+   night, in `photo` and `scene` literally the same place.
+5. **Motion explains:** where something comes from, where it goes, what belongs
+   together. In `scene` it hangs on the scrolling, so it runs backwards as well. No
+   fading in for its own sake.
+6. **Small joys, few of them.** Light along an edge that follows the pointer, a
+   lamp that goes on with a choice, a header that makes room for a story.
+7. **Short, concrete sentences, a wink now and then.** No empty phrases, no number
+   without proof. "The paper can go." says more than "Digitise your document
+   management".
+8. **HTML and CSS first, the script only adds.** Without JavaScript, with reduced
+   motion and on paper everything is there and can be read.
+9. **Every device gets a version of its own.** A phone is not a small desktop: cards
+   come from below, where the thumb is, and one sentence stands at a time.
+10. **Refined rather than loud.** Quiet colours, one accent, large tight headlines.
+    No flat illustrations, no emojis.
+
+## 0b. Choose the Look, Together with the User
+
+The same content can be shown in three looks. None is the better one, and none is
+the default for every site. **Weigh them for the project, build the start page in
+two of them, show both to the user and wait for the choice.** Never decide alone.
+
+| | `calm` | `photo` | `scene` |
+|---|---|---|---|
+| In one line | Cards on a quiet ground, one thought after the other | A place as the ground, glass on top, everything to tap | Scrolling tells the story, the product shows itself |
+| In the demo | `/demo/` | `/demo/photo/`, a business without an app: `/demo/workshop/` | `/demo/scene/` |
+| Suits | Law firms, authorities, expert topics, many subpages, returning visitors | Crafts, practices, restaurants, services | Apps, devices, processes one can demonstrate |
+| Leave it if | the product would explain itself if one could see it | there are only stock photos | the same people come back every week, or nobody writes the story |
+| Needs | nothing | good photos of its own: each place by day and by night, from the same spot | the photos, and a story in three to five acts (§3c) |
+| Weighs (start page, compressed) | 63 KB | 290 KB, 214 of them photos | 290 KB, 214 of them photos |
+
+**Three questions, the first yes decides:**
+
+1. Do people come for one piece of information, or do the same people come back
+   often? → `calm`
+2. Is there something one can demonstrate, where watching makes something clear?
+   → `scene`
+3. Is there a place or a craft, with good photos of its own? → `photo`
+
+Three times no → `calm`. The second look to build is the next best answer: next to
+`scene` that is mostly `photo`, next to `photo` it is `calm`, next to `calm` the one
+the project has the material for. Tell the user in a sentence each what speaks for
+and against both, and what each still needs from them.
+
+| Section | `calm` | `photo` | `scene` |
+|---|---|---|---|
+| Ground of the page | `.glass-bg`, nothing to do | `<Wall />` first in the page | `<Wall />` first in the page |
+| Hero | `<Hero />`, `<HeroEditorial />` | `<HeroPhoto />` | `<HeroScene />` |
+| Features | `<Features />` | `<FeatureScene play="click" />` | `<FeatureScene />` |
+| Prices | `<Pricing />` | `<PricingPick />` | `<PricingPick />` |
+| Contact | `<Contact />` | `<ContactPick />` | `<ContactPick />` |
+| All others | one version, fits all three | | |
+
+**Mixing is allowed.** Every section can be exchanged on its own, now or later. Two
+stages per page at most, one is mostly enough: a page that only wants to be
+scrolled is tiring. Subpages, blog and legal texts stay `calm` whatever the start
+page does. When in doubt start `calm` and exchange the hero first.
 
 ## 1. File Responsibilities
 
@@ -49,6 +125,27 @@ src/pages/en/           English pages under /en/ (same slugs as the default lang
 src/assets/flags/       circle-flags language SVGs (MIT) for the 3+-language switcher.
 src/pages/*.astro       File routing. index.astro composes the one-pager.
                         404.astro → dist/404.html (served by GitHub Pages).
+src/components/Wall.astro, scene/Ground.astro
+                        A photo by day and by night, behind the whole page or behind
+                        one section. Looks `photo` and `scene` only (§3 Scenes).
+src/components/Story.astro  The frame of a story in acts (§3c). FeatureScene.astro is
+                        a finished one: LUMEN's.
+src/components/lumen/   What belongs to the demo's product: its app, its papers, the
+                        switch between the three looks. Replace per project.
+src/styles/scene*.css   Styles of `photo` and `scene`: scene.css the parts every
+                        section can use, scene-<section>.css one section each,
+                        lumen*.css and looks.css the demo. Every section imports
+                        what it needs, a page without them loads none of it.
+src/scripts/scene.js    What CSS cannot do alone: the crank for browsers without
+                        scroll timelines, light along an edge, the wave of the theme
+                        switch. contact-pick.js: the form of ContactPick.
+src/assets/photos/      The demo's photos, every place by day and by night. Replace.
+src/pages/scene.astro, photo.astro, workshop.astro (and en/)
+                        The start page in the other two looks, and a second example:
+                        a workshop without an app. What the project does not choose
+                        is deleted (§5 step 4).
+src/pages/parts.astro (and en/)  GlassKit-Web only: every section in every look, for
+                        the workbench on the product page. Delete with site/.
 src/content.config.ts   Blog collection schema (title, description, pubDate, author).
 src/content/blog/*.md   Blog posts (Markdown). OPT-IN feature — see removal note below.
 src/pages/blog/         index.astro (overview) + [slug].astro (article via glw-prose).
@@ -67,6 +164,11 @@ playwright.config.ts    Smoke-test config. baseURL/webServer derive from astro.c
                         (fork-safe); webServer rebuilds before preview (stale-dist guard).
 tests/smoke.spec.ts     CI smoke tests — run as the "test" job in deploy.yml before
                         deploy; a red suite blocks the release.
+tests/scenes.spec.ts    The looks `photo` and `scene`: stages, story, prices, form.
+                        Delete it with the pages if the site is `calm`.
+tests/site.spec.ts, scripts/assemble-site.mjs, scripts/site-cards.mjs
+                        GlassKit-Web only: tests of the product page, its assembly,
+                        the pictures for README and shared links. Delete with site/.
 scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm run check`
                         runs both — first step of `npm test` and its own CI step:
                         check-light-mirror.mjs (`check:tokens`) diffs the no-JS light
@@ -89,9 +191,15 @@ scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm
 
 | Component | Purpose | Notes |
 |---|---|---|
-| `SiteHeader` | Fixed glass nav: brand, anchors, theme toggle, CTA, mobile menu | Rendered by BaseLayout. Nav links exist TWICE: desktop `.glw-nav` and the `<details id="mobileNav">` overlay panel — always update both. Mobile menu opens/closes natively without JS (details/summary); site.js adds focus trap, ESC, scroll lock. The CTA is one link per audience (`.only-b2c` → pricing, `.only-b2b` → contact), in the header and again in the menu; below 900 px the header one hides via `.glass-btn.glw-header__cta` (§4: two classes). Up to 380 px the language pill shows only the other language, up to 345 px the theme toggle gives way and the theme follows the system, so that the menu button stays on the screen |
+| `SiteHeader` | Fixed glass nav: brand, anchors, theme toggle, CTA, mobile menu | Rendered by BaseLayout. Nav links exist TWICE: desktop `.glw-nav` and the `<details id="mobileNav">` overlay panel — always update both. Mobile menu opens/closes natively without JS (details/summary); site.js adds focus trap, ESC, scroll lock. The CTA is one link per audience (`.only-b2c` → pricing, `.only-b2b` → contact), in the header and again in the menu; below 900 px the header one hides via `.glass-btn.glw-header__cta` (§4: two classes). Up to 380 px the language pill shows only the other language, up to 345 px the theme toggle next to it gives way and the theme follows the system, so that the menu button stays on the screen (a site with one language has no pill and keeps the toggle) |
 | `Hero` | Audience switch + headline pair + CTAs + decorative device panel | The device panel is a mini component showcase (aria-hidden); swap its content to match the product. 3D tilt is OPT-IN: `glw-hero__visual--tilt` + `data-tilt` on the visual (default ON in the demo; remove both for a flat panel). Icons in the primary buttons are lines, as in every other button (§4) |
 | `HeroEditorial` | ALTERNATIVE hero: typographic, single-column, no device panel | For service providers/agencies without a product UI (fastest LCP). Swap for `Hero` in index.astro; ships without the audience switch (add `.only-*` pairs if needed). Services badges + stat line are placeholders |
+| `Wall` | A quiet photo behind the whole page, instead of the gradient of `.glass-bg` | Looks `photo` and `scene`, first in the page. Props `day`, `night`. Every pane of the page then takes the glass for photos by itself |
+| `HeroScene` | Hero as a stage: the product rises on a device and grows with the scrolling until one stands in it | For products with an interface. Copy between the tags, the product in the slot `device`, built as large as the window, because there it ends. Page and device share one photo (`day`, `night`, `focus`, `flip`), that is why the frame vanishes. `audience={null}` drops the switch. Without a product of its own the slot shows LUMEN's app |
+| `HeroPhoto` | Hero of one photo and one pane of glass | For a business with a place or a craft. Copy between the tags; the slot `note` is a small sign, `.glw-shop__day` and `.glw-shop__night` in it hold what is true by day and by night (open, closed). `focus` places the photo, `--focus-phone` on the phone |
+| `FeatureScene` on `Story` | The features as a story in acts: the points on one side, on the other one picture that acts them out | `play="scroll"` (look `scene`) or `play="click"` (look `photo`: radio buttons, no script). FeatureScene is LUMEN's story and an example, a project writes its own on `Story.astro` (§3c) |
+| `PricingPick` | Prices to choose from: period and plan are radio buttons, the digits roll, the choice is in the form | No script. Plans in `sets[]`, one entry per audience, or one entry for a single audience; `month` and `year` as text of the same length, so that every digit keeps its reel. The photos show one room by day, in the evening, and in the evening with the lamp on (`lamp`, may be `null`) |
+| `ContactPick` | The short form at the end of the way: the chosen plan is already there, the answer appears in the same place | Sends to `contactForm` in site.ts like `Contact`, same honeypot. One per page (its id is `contact-form`), and never together with `Contact`, both are `#kontakt`. `plans={null}` on a page without prices. A sentence names the privacy policy instead of a checkbox: an enquiry has to inform, not to ask. Where a project does need consent (newsletter, advertising), take the checkbox from `Contact` |
 | `LogoStrip` | Social proof wordmarks | Text-only, styled via `glw-wordmark--*` variants |
 | `Features` | 3-column glass card grid | Edit the `features[]` array (icon = inline outline SVG string, 24 viewBox) |
 | `Bento` | Multi-column feature cards, each with an embedded mini visualization in a media slot | Built from GlassKit/glw components (badges, progress, search, `glw-node`, avatars) instead of images — see §2b. Media slots are decorative (aria-hidden); column widths via `--wide`/`--narrow` (7/5 of 12) |
@@ -156,7 +264,10 @@ Building blocks, in escalating order:
    avoid collisions.
 
 Rules: diagrams are decorative (`aria-hidden`) with the message in the
-section lead; never introduce raster/stock imagery for these purposes.
+section lead. Interfaces, processes and diagrams are built, never photographed
+and never a screenshot. Photos have their own place since 1.12.0: as the ground
+under the glass, in the looks `photo` and `scene` (§3 Scenes), or as what the
+business makes. Never as filler, never stock that could stand anywhere.
 
 ### 2c. GlassKit building blocks vs. the glw layer
 
@@ -281,6 +392,46 @@ brand.css has the example. A page darker than GlassKit's needs nothing, its card
 come out lighter and stand out more. Whoever asks the system for less transparency
 gets opaque surfaces by itself, without JS too, as long as a rule takes its colours
 from the tokens; `data-surface="glass"` on `<html>` opts out.
+
+**Scenes (looks `photo` and `scene`):** small parts in scene.css and scene.js, for the
+template's sections and for the project's own.
+
+- *Photo as the ground.* The section gets `.glw-on-photo`, its first child is
+  `<Ground day={…} night={…} />`. Any spot of a photo can be bright or dark, so the
+  class gives every pane in the section the glass of what floats; by day the filter
+  brightens the photo instead of covering it with white. Panes are `.glass-card` or
+  `.glw-pane`. Text that lies on the photo itself gets `.glw-hush` around it, a
+  pane without an edge (`--hush-at` its middle, `--hush-size` how far it reaches).
+- *Photos.* Two per place, day and night, same spot, same crop, quiet where the text
+  stands; WebP, 1300 to 2000 px wide (the demo's weigh 14 to 126 KB). Both images are
+  lazy, the browser loads only the light one sees; scene.js fetches the other before the
+  theme changes. A site with one theme passes the same photo twice.
+- *Stage.* `.glw-scene` is as tall as the window plus `--length`, `.glw-scene__view`
+  in it sticks, and `--p` runs from 0 to 1 meanwhile. Everything else is calculated
+  from `--p`, nothing plays on a timer. A movement that takes a part of the way:
+  `--k: clamp(0, (var(--p) - 0.3) / 0.2, 1)`, from 0 to 1 between 0.3 and 0.5, and
+  soft at both ends with `calc(var(--k) * var(--k) * (3 - 2 * var(--k)))`. CSS counts
+  alone in Chrome, Edge and Safari, in Firefox scene.js turns the crank.
+- *The calm version comes first.* A stage plays only under `.js` and
+  `@media screen and (prefers-reduced-motion: no-preference)`. What stands outside
+  is what people see without JavaScript, with reduced motion and on paper: write it
+  first, complete, then the stage on top.
+- *Move, do not fade.* `translate`, `scale`, `rotate`. A box with glass in it never
+  changes its opacity (§4); a pane may fade itself.
+- *Theme switch.* The change spreads from the switch as a circle (`.glw-wave`, a view
+  transition of the page). The class is there only meanwhile, for the reason given
+  above under Glass and legibility.
+- *Header.* It moves out of the way while a story runs (`.glw-playing` on `<html>`),
+  not with the focus in it and not with an open menu.
+- *Small parts:* `.glw-shine` light along the edge, follows the pointer · `.glw-streak`
+  a gleam that crosses the glass once · `.glw-drop` a choice of radio buttons whose
+  drop glides, no script · `.glw-reels` rolling digits, `--d` is the digit.
+- *Browsers.* Large tight headlines need air below, or Safari cuts the g
+  (`padding-bottom: 0.14em`). Glass in CSS columns is not drawn in Safari.
+  `overflow: clip`, not `hidden`, around something that sticks. Heights on the phone
+  in `svh`, a stage in `lvh`.
+- *Measure on the drawn pixels.* What a photo does to text no token tells: 4.5:1 or
+  more in both themes, at the worst spot, in every act.
 
 **GlassKit presets:** `data-surface="solid"` (opaque surfaces, no blur, GlassKit
 1.24) and `data-surface="tint"` (see-through tints of the text colour for a page
@@ -409,6 +560,42 @@ with many languages, consider refactoring to central per-language dictionaries
 (`src/i18n/<code>.ts`) as a PROJECT decision; the template deliberately stays
 with branches to keep copy next to markup.
 
+### 3c. Writing a story (`Story.astro`)
+
+One object plays all acts. LUMEN has a sheet of paper: laid down crooked, read, filed,
+hidden from others, shared. A workshop has a plank, a bakery a loaf. If no single
+object comes to mind, the content is a list, and a list belongs in `Features`.
+
+1. **Write the acts as sentences first,** three to five. Two to four words as the
+   title, one or two sentences below, each about what the customer gets. Show them
+   to the user before anything is drawn.
+2. **Build the frame:** a component of its own, copy next to its markup.
+
+   ```astro
+   <Story head="What happens to your paper" acts={[
+     { id: 'capture', title: 'Put it down. Done.', text: '…', at: 0.94 },
+     { id: 'understand', title: 'It reads along.', text: '…', at: 1.9 },
+   ]} day={tableDay} night={tableNight} play={play} still={1.9}>
+     <div class="glw-mine">…the picture, built from DOM and SVG…</div>
+   </Story>
+   ```
+
+3. **`--t` counts the acts:** 0 to 1 is the first, 1 to 2 the second. Every movement
+   takes a piece of it, `--k: clamp(0, (var(--t) - 1.2) / 0.3, 1)`. What an act shows
+   is there after its first third and then holds still, so that one can read; the
+   next act begins at its own whole number, not before.
+4. **Sizes in `cqw` and `cqh`,** the picture is a container of its own. On the phone it
+   is another crop: write that version under
+   `@media (max-width: 900px), (max-aspect-ratio: 1/1)`.
+5. **`at` is where an act stands when it is tapped** (`play="click"`), the moment when
+   all of it can be seen. `still` is the moment that stands on paper, with reduced
+   motion and without JavaScript: take the strongest one.
+6. **The picture is decorative** (`aria-hidden`), the points carry the message. Nothing
+   in it can be focused.
+7. **Look at it:** every act at rest, the middle between two, backwards, on the phone,
+   in both themes, and once without motion. `lumen-story.css` is the example with
+   comments, `tests/scenes.spec.ts` checks that one act speaks at a time.
+
 **Blog (opt-in):** posts are Markdown files in `src/content/blog/` rendered through
 `glass-prose glw-prose glw-prose--article` — GlassKit's prose rules underneath, the
 article modifier on top (larger headings, primary list markers, hover-only link
@@ -427,24 +614,26 @@ block in `src/pages/llms.txt.ts` (getCollection import + posts section + the
 - Import order in BaseLayout: `@jungherz-de/glasskit/glasskit.css` **before** `../styles/site.css`.
 - Keep the bootstrap script as `<script is:inline>` in `<head>` (it must run before first paint).
 - Build every page/anchor link with `href()` from `src/data/site.ts`: `href('/#preise')`, `href('/impressum/')` — subpage links with trailing slash. Inside a language branch include the prefix: `href('/en/#pricing')`.
-- Use `--gl-*` tokens for every color/radius/shadow; brand re-colors go into `src/styles/brand.css` (token overrides, loads last), never as hex values in glw rules. A tint of the brand is `color-mix(in srgb, var(--gl-color-primary) 22%, transparent)` (the dark stop: `--gl-color-primary-dark`), never a fixed `rgba(245, 166, 35, …)` — that stays orange in every rebranded project and ignores the lighter light-theme primary. Text or icons on a filled primary surface use `var(--gl-color-on-primary, #fff)`, so a project's opt-in to dark AA ink (GlassKit 1.7.0) reaches them. Only imagery that stands in for a photo may keep fixed colours (the `.glw-media` base), and then with its own fixed ink; GlassKit parts on such a picture (the badge in `.glw-media__bar`) sit in a wrapper with `data-theme="dark"`, or they take the light theme's ink on the dark picture. Accent that is read — eyebrows, links, step numbers, list markers, chips, on the page as on a card — uses `var(--gl-color-primary-on-glass, var(--gl-color-primary-text, var(--gl-color-primary)))` (GlassKit 1.35, on the page since 1.48: the orange itself reads 3.1:1 where the background is brightest). Line icons and ornaments use `var(--gl-color-primary-text, var(--gl-color-primary))` (1.26); fills, tints and glows keep `--gl-color-primary`. Gradient text (headline glint, stats, case metrics) runs from `--glw-gradient-text-from` to `--glw-gradient-text-to` (default primary → primary-dark) — the only site-layer hooks brand.css may set.
+- Use `--gl-*` tokens for every color/radius/shadow; brand re-colors go into `src/styles/brand.css` (token overrides, loads last), never as hex values in glw rules. A tint of the brand is `color-mix(in srgb, var(--gl-color-primary) 22%, transparent)` (the dark stop: `--gl-color-primary-dark`), never a fixed `rgba(245, 166, 35, …)` — that stays orange in every rebranded project and ignores the lighter light-theme primary. Text or icons on a filled primary surface use `var(--gl-color-on-primary, #fff)`, so a project's opt-in to dark AA ink (GlassKit 1.7.0) reaches them. Only imagery that stands in for a photo may keep fixed colours (the `.glw-media` base), and then with its own fixed ink; GlassKit parts on such a picture (the badge in `.glw-media__bar`) sit in a wrapper with `data-theme="dark"`, or they take the light theme's ink on the dark picture. Accent that is read — eyebrows, links, step numbers, list markers, chips, on the page as on a card — uses `var(--gl-color-primary-on-glass, var(--gl-color-primary-text, var(--gl-color-primary)))` (GlassKit 1.35, on the page since 1.48: the orange itself reads 3.1:1 where the background is brightest). Line icons and ornaments use `var(--gl-color-primary-text, var(--gl-color-primary))` (1.26); fills, tints and glows keep `--gl-color-primary`. Gradient text (headline glint, stats, case metrics) runs from `--glw-gradient-text-from` to `--glw-gradient-text-to` (default primary → primary-dark) — together with `--glw-avatar-bg` and `--glw-avatar-bg-2`, the ground of the initials in `.glw-avatar`, the only site-layer hooks brand.css may set.
 - Muted text takes the tone of its ground (§3 Glass and legibility): `var(--gl-color-text-muted)` on the page, `var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted))` on a card, a pane or any glass, and for text as long as a lead. Never a fixed white with an alpha of your own.
 - A surface of your own that rests in the page has `.glass-card` as its base class, or is built like one, three parts together (GlassKit 1.48.1): `background: var(--gl-surface-1)` or `-2`; `backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1))`, the same in `-webkit-backdrop-filter`; `box-shadow: var(--gl-shadow-card), var(--gl-pane-edge, 0 0 transparent), var(--gl-inset-subtle)`. From `--gl-surface-3` on it takes `--gl-pane-dim-deep`. Keep the fallbacks: the tokens are unset in the light theme, and one unset value drops the whole declaration. A `box-shadow` of your own on a `.glass-card`, for a hover or a highlighted card, replaces the card's edge, so the same layer goes in there. `npm run check:markup` names both. Never put a dark ground under a card or a pane so that its text reads: it turns the page's colours grey, and the glass is gone. Never set a `backdrop-filter` on a `.glass-card`, it replaces the filter; the strength of the blur is `--gl-blur`.
 - Every layer of glass stands out from the one below it. On a pane of your own that means a tray, not a second lighter pane: a `.glass-card` takes `.glass-card--nested`, a list or a plain tile the recipe of `.glw-device .glass-list` in site.css (`--gl-nested-shade` under a share of its white, `--gl-nested-white`, with `--gl-nested-dim` and `--gl-nested-shadow`). GlassKit's `--gl-in-glass-*` are not for pages to set; its controls take values of your own through the `--gl-ctx-*` hooks on the pane.
 - A surface of your own that floats while content passes under it (a sticky bar, a dropdown) builds on GlassKit's floating glass: `.glass-menu` or `.glass-popover` as base class, or the header's recipe in site.css. It dims, it does not cover: no nearly opaque background to make text read. No ancestor may carry a filter, an opacity below 1, a mask or a `view-transition-name`, or the glass has nothing to dim.
+- Glass over a photo or any ground that may be bright anywhere: the section carries `.glw-on-photo`, text without a pane `.glw-hush` (§3 Scenes). A photo has two versions, day and night, and an empty `alt`: it is the ground, the message stands in the text.
 - Icons in `.glass-btn--primary` are lines as in every other button since GlassKit 1.45 (it filled them before). A solid icon says so with `class="glass-icon--fill"` on the `<svg>`; an outline made only of closed shapes (a camera, a speech bubble) with `fill="none"`. `npm run check:markup` names those that say neither.
 - A glw rule that sets `display` on an element carrying `.glass-btn` needs both classes (`.glass-btn.glw-…`): once the element is a link, GlassKit's `a.glass-btn { display: inline-flex }` (0,1,1) beats a single class.
 - Focus marks: GlassKit's components draw their own since 1.40, in `--gl-focus-ring`. The outline on `:focus-visible` in site.css covers only elements without a `glass-` class, so never restate it on a GlassKit component: it would lie beside GlassKit's ring as a second line. A glw element needs no focus rule of its own. Inside a parent with `overflow: hidden` the outline is cut off while the computed style still reports it: pull it in with `outline-offset: -2px`, and check with the keyboard, by eye.
 - Running text (rendered Markdown, legal pages) sits in a `glass-prose glw-prose` container. Do not restate what `.glass-prose` already styles; add to `.glw-prose` only what the site wants differently.
 - When GlassKit ships a component the glw layer already has, build on it the same way: markup carries both classes (`glass-x glw-x`), site.css keeps only the deviations, and the pair goes into `PAIRS` in `scripts/check-markup.mjs` — derived projects merge site.css but keep their own markup (§7), and the guard tells them where the base class is missing. Adopt only without regression; measure narrow viewports first (§2c names the cases that stay separate and why).
 - Stacking: since GlassKit 1.15.1 `.glass-bg` is one isolated stacking context and its children (header, sections, footer) no longer form their own — every `z-index` on the page competes with every other. The header sits at 50 (mobile panel and language menu live inside it). Keep section content below 50, avoid negative `z-index` (it now resolves against `.glass-bg` and its aurora decoration), and give anything that must cover the header (cookie banner, overlay) a deliberate ≥ 100.
-- New sections: `glw-` prefix, global CSS in site.css, follow the section skeleton.
+- New sections: `glw-` prefix, follow the section skeleton. Their CSS is global: in site.css for what every page needs, in a file of its own that the section imports (as `scene-*.css` do) for what only some pages show.
 - Every page goes through BaseLayout, which brings the skip link and the one `<main>`. Pages start their markup at `<section>`; never wrap content in a second `<main>`, never move header or footer into it.
 - Headings are the page's outline, for screen readers the way through it: one visible `<h1>`, `<h2>` for the headline of a section, `<h3>` for the cards in it, and no level skipped on the way down. Choose the level by the outline, never by the size it brings. The footer follows every page, whatever that ends on, so its column titles are `<h2 class="glw-footer__title">`. The smoke suite reads the order of every page, `npm run check:markup` that of the footer.
 - Pass per-page `title`, `description` (and optional `ogImage`) via BaseLayout props — canonical, OG/Twitter meta and sitemap come for free.
 - Keep decorative UI (`Hero` device panel, `Showcase` window) `aria-hidden` and non-interactive (spans styled as buttons, not real `<button>`).
 
 ❌ Never
+- No screenshot and no photo of an interface, a form or a diagram: those are built (§2b).
 - No opacity below 1, filter or mask on an element with glass inside, not for a moment either: the glass loses the page behind it. `.reveal` and the audience switch take care of it (§3 Reveal/motion). An animation of your own on such an element must not hold its last frame (`both`, `forwards`), that keeps the glass cut off for good.
 - No `overscroll-behavior: contain` on a box that scrolls in the flow of the page (a wide table, a code block): since Chrome 144 it swallows the wheel even with nothing to scroll (GlassKit 1.50). It belongs on what floats above the page.
 - No `<style>` blocks inside .astro components (Astro scoping breaks `.only-*`, `.js .reveal`, and JS-toggled classes).
@@ -469,24 +658,44 @@ Server-side: always re-check the `botcheck` field (client check alone is bypassa
 
 ## 5. Recipe: New Website From This Template
 
-1. Use repo as template/fork; `npm install`. Delete `site/` (the GlassKit Web
-   product page — not part of your site) and remove the landing-assemble step
-   in `.github/workflows/deploy.yml` (marked with a `GlassKit-Web only`
-   comment). KEEP `SKILL.md` — it stays in the project as the AI maintenance
-   reference (catalog, rules, and §7 for future template updates).
+1. Use repo as template/fork; `npm install`. Delete what belongs to GlassKit Web's
+   own product page: `site/`, `tests/site.spec.ts`, `scripts/assemble-site.mjs`,
+   `scripts/site-cards.mjs`, `src/pages/parts.astro`, `src/pages/en/parts.astro`,
+   the `site` script in package.json and the sitemap `filter` in astro.config.mjs.
+   In `.github/workflows/deploy.yml` remove the assemble step (marked with a
+   `GlassKit-Web only` comment) and upload `dist` instead of `_site`.
+   playwright.config.ts notices by itself that `site/` is gone. KEEP `SKILL.md` — it
+   stays in the project as the AI maintenance reference (catalog, rules, and §7 for
+   future template updates).
 2. `astro.config.mjs`: set `base` to `'/<new-repo-name>'` (or remove for custom domain + add `public/CNAME`).
 3. `src/data/site.ts`: siteName, defaultTitle, defaultDescription, repoUrl.
-4. **Choose the hero — ask the user:** product with a UI → `Hero` (showcase
-   panel; then ask: tilted or flat? Tilt is the demo default — remove
-   `glw-hero__visual--tilt` + `data-tilt` for flat) · service provider/agency
-   without product UI → `HeroEditorial` (swap the import in index.astro).
-   Also offer the `Flow` section when the product/service connects systems or
-   automates a process (§2b); drop it otherwise.
+4. **Choose the look (§0b) with the user:**
+   - Answer the three questions and name the two looks to build, with a sentence each
+     why. Ask what is missing: photos, a product to show, the acts of a story.
+   - Build both start pages with the project's own headline, offer and one real
+     section; the pages `index.astro`, `photo.astro` and `scene.astro` are the
+     starting points. Without photos of the project yet, use the template's and say so.
+   - Show both next to each other, desktop and phone, light and dark, and wait.
+   - The chosen page becomes `index.astro` (in every language branch) without
+     `home="…"` and without `<Looks />`. Delete the other pages, then what nothing
+     imports any more: for `calm` that is `Wall`, `HeroScene`, `HeroPhoto`, `Story`,
+     `FeatureScene`, `PricingPick`, `ContactPick` (each also in `en/`),
+     `components/scene/`, `components/lumen/`, `scene*.css`, `lumen*.css`,
+     `looks.css`, `scene.js`, `contact-pick.js`, `assets/photos/` and
+     `tests/scenes.spec.ts`. `HeroScene` imports LUMEN's app for its empty slot: drop
+     that import once the project shows its own product. The template keeps it all,
+     §8 brings a section back later.
+   - Within `calm` ask for the hero as well: product with a UI → `Hero` (showcase
+     panel; then ask: tilted or flat? Tilt is the demo default — remove
+     `glw-hero__visual--tilt` + `data-tilt` for flat) · service provider/agency
+     without product UI → `HeroEditorial` (swap the import in index.astro).
+   - Offer the `Flow` section when the product/service connects systems or automates
+     a process (§2b); drop it otherwise.
 5. Replace copy per section in `src/components/` (grep for `LUMEN`); adjust the Hero device panel (or the `HeroEditorial` services/stat line) to the product. Nav links live twice in SiteHeader (desktop + mobile panel).
-6. Replace `public/og.png` (1200×630 social preview) and `public/favicon.svg`.
+6. Replace `public/og.png` (1200×630 social preview), `public/favicon.svg` and, in `photo` and `scene`, the photos in `src/assets/photos/`: no published site shows LUMEN's room.
 7. Choose sections: reorder/remove imports in `src/pages/index.astro`; single-audience sites may drop the switch and all `.only-b2b` blocks. Mirror the choice in `src/pages/en/index.astro` — or remove i18n entirely for single-language projects (steps in §3b).
 8. Fill `impressum.astro` / `datenschutz.astro` with real legal content.
-9. Verify: `npm test` (guards, then the smoke suite; covers themes × audiences × viewports, no-JS, subpage links, skip link and landmarks) plus a manual look via `npm run build && npm run preview`. If sections/pages were removed, update `tests/smoke.spec.ts` accordingly.
+9. Verify: `npm test` (guards, then the smoke suite; covers themes × audiences × viewports, no-JS, subpage links, skip link and landmarks) plus a manual look via `npm run build && npm run preview`. If sections/pages were removed, update `tests/smoke.spec.ts` accordingly (the paths in `pages`, first of all). In `photo` and `scene` look at the start page once in Safari on an iPhone and once in Firefox as well, and measure the contrast on the drawn pixels.
 10. Push to `main`; one-time repo setting: Settings → Pages → Source "GitHub Actions".
 
 ## 6. Recipe: Convert an Existing Website to This Template
@@ -720,7 +929,12 @@ derived projects** in the changelog, never in the prompt.
      (`overflow: clip`), so they are cut there. Keep them inside, or open them
      in the top layer (`[popover]`). A `position: sticky` inside `.glass-bg`
      sticks to the window now.
-10. **New opt-in sections/features** (new files under `src/components/` since
+10. **Nothing gets another look by itself.** The looks `photo` and `scene` (template
+    1.12.0) and later versions of single sections lie in files of their own that no
+    page of the project imports. The update brings none of them. Mention them in
+    step 12 in one sentence, with the section that would gain most and what it would
+    need; if the user wants it, §8 is the way.
+    **New opt-in sections/features** (new files under `src/components/` since
     the last sync, there may be none): do NOT add them. **List them for the
     user** in step 12, each
     with its purpose in one line (from §2's catalog) — e.g. "The template now
@@ -748,3 +962,42 @@ derived projects** in the changelog, never in the prompt.
     sync's step 3 uses it as the starting point. **Do not push yet, a push
     deploys:** show the user what changes to the eye, before and after, with a
     sentence each, and the list from step 10. Push after their OK.
+
+## 8. Recipe: Give an Existing Site Another Look
+
+For a site already built on the template. It is a decision of the user's, not a part
+of the update, and it goes section by section.
+
+1. **Be up to date first** (§7). `photo` and `scene` are written against the GlassKit
+   version and the site.css that ship with them.
+2. **Weigh it with the user (§0b).** Answer the three questions for this site and say
+   honestly if the answer is `calm`: then nothing changes. Otherwise name the one or
+   two sections that gain most, mostly the hero, and what they need: photos by day
+   and by night, a product to build, a story. Everything else stays.
+3. **Fetch what these sections need,** with `git checkout template/main -- <files>`:
+
+   | For | Files |
+   |---|---|
+   | everything | `src/styles/scene.css`, `src/scripts/scene.js`, `src/components/scene/Ground.astro`, `src/components/Wall.astro` |
+   | `HeroPhoto` | `src/components/HeroPhoto.astro`, `src/styles/scene-photo.css` |
+   | `HeroScene` | `src/components/HeroScene.astro`, `src/styles/scene-hero.css`; drop its import of `LumenApp`, the project's product goes into the slot `device` |
+   | a story | `src/components/Story.astro`, `src/styles/scene-story.css`; read `FeatureScene.astro` and `lumen-story.css` with `git show`, as an example (§3c) |
+   | `PricingPick`, `ContactPick` | both components, `src/styles/scene-pricing.css`, `src/scripts/contact-pick.js`; `ContactPick` reads `contactForm` from the project's site.ts |
+   | tests | `tests/scenes.spec.ts`, keep what fits the sections taken |
+
+   The files import the template's demo photos as defaults: replace these imports with
+   the project's photos, do not copy `src/assets/photos/`.
+4. **Keep the copy.** Headline, sentences and prices come from the site's own
+   components, word for word, into the new section's slots and props, in every
+   language. Shorten only with the user's OK: a stage carries less text than a card.
+5. **Build it next to the page, not in it:** `src/pages/neu.astro` with
+   `<BaseLayout home="neu/" noindex …>` (`home` and `noindex` came with template
+   1.12.0; take both props over in BaseLayout, SiteHeader and SiteFooter). The start
+   page stays as it is, and nothing is pushed yet: a push deploys.
+6. **Show both** next to each other, desktop and phone, light and dark, with a sentence
+   on what is gained and what it costs (weight, photos to look after). Wait for the
+   choice. The brand's accent has to carry white button text on a photo as well.
+7. **Then exchange** the import in `index.astro` and in every language branch, delete the
+   trial page and the component nothing uses any more, run `npm test`, look at Safari,
+   Firefox and a real phone. Subpages keep `calm`; `<Wall />` on them only if the user
+   wants the photo to go through.

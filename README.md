@@ -1,19 +1,20 @@
 <h1 align="center">🧊 GlassKit Web</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.11.0-orange?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.12.0-orange?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/Astro-5-ff5d01?style=flat-square&logo=astro&logoColor=white" alt="Astro 5">
-  <img src="https://img.shields.io/badge/sections-20-green?style=flat-square" alt="20 Sections">
+  <img src="https://img.shields.io/badge/sections-25-green?style=flat-square" alt="25 Sections">
+  <img src="https://img.shields.io/badge/looks-3-bd5510?style=flat-square" alt="3 Looks">
   <img src="https://img.shields.io/badge/i18n-DE%20%2F%20EN-7ec8e3?style=flat-square" alt="i18n DE/EN">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square" alt="License">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.11.0-f5a623?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.12.0-f5a623?style=flat-square" alt="Changelog"></a>
   <a href="https://github.com/JUNGHERZ/GlassKit-Web/generate"><img src="https://img.shields.io/badge/template-use_this-44cc11?style=flat-square&logo=github&logoColor=white" alt="Use this template"></a>
 </p>
 
 <p align="center">
   <strong>The website template of the <a href="https://glasskit.jungherz.com">GlassKit</a> design language.</strong><br>
-  Glassmorphism websites for B2C &amp; B2B from one codebase ·
-  Bilingual · SEO · No-JS fallbacks · Smoke-tested
+  Whole websites made of glass, for B2C &amp; B2B from one codebase ·
+  Three looks · Bilingual · SEO · No-JS fallbacks · Smoke-tested
 </p>
 
 <p align="center">
@@ -22,6 +23,15 @@
   <a href="https://glasskit-web.jungherz.com/docs.html">📖 Documentation</a> &nbsp;·&nbsp;
   <a href="https://github.com/JUNGHERZ/GlassKit">🧊 GlassKit</a> &nbsp;·&nbsp;
   <a href="https://github.com/JUNGHERZ/GlassKit-Elements">🔌 Elements</a>
+</p>
+
+<p align="center">
+  <a href="https://glasskit-web.jungherz.com/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JUNGHERZ/GlassKit-Web/main/site/site/readme-en-dark.jpg">
+      <img src="https://raw.githubusercontent.com/JUNGHERZ/GlassKit-Web/main/site/site/readme-en-light.jpg" alt="The demo site LUMEN, built from the template: its hero in a browser window, its prices on a phone" width="860">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
@@ -43,13 +53,43 @@ app UIs), GlassKit Web is the website layer.
 > rules, recipes for new projects and conversions) lives in [SKILL.md](SKILL.md) —
 > the ready-made prompt is in the [documentation](https://glasskit-web.jungherz.com/docs.html#ai-prompt).
 
+## 🎚️ Three looks
+
+The same content in three looks. None is the better one, it depends on the site.
+
+<p align="center">
+  <a href="https://glasskit-web.jungherz.com/#looks">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/JUNGHERZ/GlassKit-Web/main/site/site/looks-en-dark.jpg">
+      <img src="https://raw.githubusercontent.com/JUNGHERZ/GlassKit-Web/main/site/site/looks-en-light.jpg" alt="The start page of the demo three times: calm, with a photo, as a stage" width="860">
+    </picture>
+  </a>
+</p>
+
+| | Calm | With a photo | As a stage |
+|---|---|---|---|
+| In one line | Cards on a quiet ground, one thought after the other | A place as the ground, glass on top, everything to tap | Scrolling tells the story, the product shows itself |
+| Suits | Law firms, authorities, expert topics, many subpages | Crafts, practices, restaurants, services | Apps, devices, processes one can demonstrate |
+| Needs | Nothing | Good photos of its own, by day and by night | The photos, and a story in three to five acts |
+| Weighs, compressed | 63 KB | 290 KB | 290 KB |
+| Live | [Demo](https://glasskit-web.jungherz.com/demo/) | [Demo](https://glasskit-web.jungherz.com/demo/photo/), [a workshop](https://glasskit-web.jungherz.com/demo/workshop/) | [Demo](https://glasskit-web.jungherz.com/demo/scene/) |
+
+**Which one?** The first yes decides: People come for one piece of information, or
+come back often → calm. There is something one can demonstrate → stage. There is a
+place or a craft with good photos of its own → photo. Your AI assistant asks the
+same three questions, builds two looks next to each other and lets you choose
+([SKILL.md](SKILL.md), §0b). Every section can be exchanged on its own, and whoever
+stays calm loads nothing of the other two.
+
 ## 🎭 Demo scenario
 
 Fictional brand **LUMEN** (document scanning & management). All content is
 placeholder copy. The audience switch in the hero flips copy, tone, pricing and
 testimonials between private and business customers — the same design language,
 two voices. The demo is bilingual (German at the root, English under `/en/`) —
-see [Multilingual](#-multilingual-opt-in).
+see [Multilingual](#-multilingual-opt-in). At the lower edge you switch between the
+three looks. The second example, the joiner's workshop **Eichbaum**, shows what a
+business without an app makes of the same parts. All brands are invented.
 
 ## 🚀 Quick start
 
@@ -58,7 +98,8 @@ npm install
 npm run dev        # → http://localhost:4321/demo/
 npm run build      # → dist/
 npm run preview    # test dist/ locally (incl. the base path used on GitHub Pages)
-npm test           # Playwright smoke tests (builds and starts the preview itself)
+npm test           # guards, then the Playwright tests (they build and serve by themselves)
+npm run site       # product page and demo together, as they are deployed (this repo only)
 ```
 
 ## 📁 Structure
@@ -72,15 +113,22 @@ site/                         product landing page + docs of GlassKit Web itself
 src/
 ├── data/site.ts              site constants + href() helper for base-safe links
 ├── styles/site.css           web layer (.glw-*): layout, sections — --gl-* tokens only
+├── styles/scene*.css         photo grounds, stages, stories: loaded only by the
+│                             sections that use them (looks photo and stage)
 ├── styles/brand.css          client branding: token overrides (with example themes)
 ├── scripts/site.js           theme toggle, B2C/B2B switch, scroll reveal, 3D tilt
+├── scripts/scene.js          what the stages need where CSS alone is not enough
 ├── layouts/BaseLayout.astro  head, GlassKit import, bootstrap script, header/footer
 ├── components/               one file per section (copy is edited right there)
+│   ├── lumen/                what belongs to the demo: its app, its papers
 │   └── en/                   English language branch of the same sections (opt-in)
+├── assets/photos/            the demo's photos, every place by day and by night
 ├── assets/flags/             language flags (circle-flags, MIT) for the 3+-language switcher
-└── pages/                    index + impressum + datenschutz (file routing)
+└── pages/                    index, photo and scene (the three looks), workshop,
+    │                         impressum + datenschutz (file routing)
     └── en/                   English pages under /en/
-tests/smoke.spec.ts           Playwright smoke tests (run in CI before every deploy)
+tests/                        smoke.spec.ts (every site), scenes.spec.ts (photo and
+                              stage), site.spec.ts (this product page only)
 ```
 
 ## 📐 Conventions
@@ -94,7 +142,10 @@ tests/smoke.spec.ts           Playwright smoke tests (run in CI before every dep
   exclusively — no hard-coded color values.
 - **No Astro scoped CSS** (`<style>` inside components): scoping would break the
   global mechanics (`.only-b2c/.only-b2b`, `.js .reveal`, JS-toggled classes).
-  All styles live globally in `src/styles/site.css`.
+  All styles are global: in `src/styles/site.css`, and in files of their own for
+  sections that only some pages show.
+- **Glass needs something under it,** and photos are welcome there since 1.12.0:
+  every place by day and by night. Interfaces are still built, never photographed.
 - **Theming:** `data-theme="dark|light"` on `<html>`, set by the bootstrap
   script (OS preference) or the toggle. Without JavaScript a CSS fallback applies.
 - **Audiences:** `data-audience="b2c|b2b"` on `<html>`; content via
@@ -102,7 +153,8 @@ tests/smoke.spec.ts           Playwright smoke tests (run in CI before every dep
 - **Links** are always built via `href()` from `src/data/site.ts`
   (`href('/#preise')`, `href('/impressum/')` with trailing slash) — bare
   `#anchor` links break on subpages.
-- **Accessibility:** `prefers-reduced-motion` disables float/tilt/reveal, focus
+- **Accessibility:** with `prefers-reduced-motion`, without JavaScript and on paper
+  nothing moves and everything is there: every stage has a calm version. Focus
   rings in the primary color, decorative demo UI is `aria-hidden`.
 
 ## 🧱 New project from this template
@@ -111,12 +163,13 @@ tests/smoke.spec.ts           Playwright smoke tests (run in CI before every dep
 2. `astro.config.mjs`: adapt `base` to the new repo name — for a custom domain
    remove `base`, set `site` to the domain and add `public/CNAME`.
 3. `src/data/site.ts`: name, title, description, repo URL.
-4. Choose the hero: product with a UI → `Hero` (device panel, tilted or flat —
-   see "Hero variants"); service provider/agency → `HeroEditorial`
-   (swap the import in `index.astro`).
+4. Choose the look (see "Three looks"): build two, compare, keep one. The start
+   pages are `index.astro`, `photo.astro` and `scene.astro`; the chosen one becomes
+   `index.astro`. Delete the other pages and `site/`, SKILL.md §5 has the list.
 5. Replace the copy per section in `src/components/` (search for "LUMEN") —
    nav links exist twice (desktop nav + mobile menu in the header).
-6. Replace `public/og.png` (social preview image, 1200 × 630) and adapt `public/favicon.svg`.
+6. Replace `public/og.png` (social preview image, 1200 × 630), adapt
+   `public/favicon.svg`, and put your own photos in `src/assets/photos/`.
 7. Select/deselect or reorder sections in `src/pages/index.astro`.
 8. Set brand colors in `src/styles/brand.css` — token overrides following the
    [GlassKit theme-override](https://github.com/JUNGHERZ/GlassKit) pattern,
@@ -135,14 +188,22 @@ Bring this project up to date with GlassKit Web: run `git fetch template`, then 
 ```
 
 The recipe (SKILL.md §7) merges the mechanics files instead of overwriting them,
-leaves your copy alone, and lists new opt-in sections instead of adding them.
+leaves your copy alone, and lists new opt-in sections instead of adding them. **A
+new look never comes with an update.** If you want one for an existing site, ask for
+it, section by section (SKILL.md §8):
+
+```text
+Would another look suit this site? Work through sections 0, 0b and 8 of `git show template/main:SKILL.md`. Tell me honestly if it should stay calm. Otherwise build the section that gains most on a page next to the current one, show me both and wait for my OK.
+```
 
 ## 🪟 Hero variants & visualizations (opt-in)
 
-Two hero types are available: the **showcase hero** (`Hero.astro`, device panel
+Four heroes are available. Calm: the **showcase hero** (`Hero.astro`, device panel
 built from GlassKit components — for products with a UI) and the **editorial
 hero** (`HeroEditorial.astro`, typographic, single-column, no panel — for
-service providers and agencies, fastest LCP). The device panel can opt into a
+service providers and agencies, fastest LCP). With a photo: `HeroPhoto.astro`, one
+place and one pane of glass. As a stage: `HeroScene.astro`, the product rises on a
+device and grows until you stand in it. The panel of the showcase hero can opt into a
 **3D tilt** (`glw-hero__visual--tilt` + `data-tilt` on the visual, active in the
 demo): mouse parallax like the spatial showcase, real chip depth via
 `translateZ`, disabled with `prefers-reduced-motion`.
@@ -223,9 +284,12 @@ automatically.
 
 ## 🧪 Tests
 
-`npm test` runs the Playwright smoke suite: both themes × both audiences ×
-desktop/mobile, navigation from subpages (base prefix), mobile menu, no-JS
-fallbacks, 404/RSS/sitemap and console errors. In CI the suite runs as its own
+`npm test` first runs the guards (does our CSS still match the installed GlassKit?),
+then Playwright: both themes × both audiences × desktop/mobile, navigation from
+subpages (base prefix), mobile menu, no-JS fallbacks, 404/RSS/sitemap and console
+errors; stages forwards, backwards and without scroll timelines (Firefox), prices
+and form without a script, no sideways scrolling from 320 to 1920 px. The product
+page has tests of its own. In CI all of it runs as its own
 job **before** the deploy — if it fails, nothing goes live. Important for your
 own automation: because of the view transitions, headless Chrome strictly needs
 `reducedMotion: 'reduce'` (details in [SKILL.md](SKILL.md), §3).

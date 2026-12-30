@@ -1,0 +1,19 @@
+/* Umschalter zwischen den drei Fassungen der Demo (lumen/Looks.astro). Baut auf
+   .glass-menu auf: Das Glas für alles, was schwebt, kommt von dort. */
+.glass-menu.glw-looks {
+  position: fixed; z-index: 40; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0;
+  display: flex; gap: 2px; min-width: 0; max-width: none; padding: 5px; overflow: visible; border-radius: 99px;
+  transition: translate 0.5s cubic-bezier(0.3, 0.9, 0.25, 1);
+}
+.glw-looks a { padding: 10px 17px; border-radius: 99px; font-size: 14.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; color: var(--gl-color-text); text-decoration: none; }
+.glw-looks a:hover { background: var(--gl-float-hover, var(--gl-surface-2)); }
+.glw-looks a[aria-current] { background: var(--gl-selected-bg, var(--gl-surface-5)); box-shadow: var(--gl-selected-shadow, var(--gl-shadow-btn)); }
+/* Es soll weder die letzte Zeile des Fußes verdecken noch die Knöpfe im Foto-Hero. */
+:root:has(.glw-looks) :is(.glw-footer, .glw-shop .glw-container) { padding-bottom: 96px; }
+/* Es macht Platz, solange eine Geschichte läuft. */
+html.glw-playing .glw-looks:not(:focus-within) { translate: -50% 180%; }
+html.glw-nav-open .glw-looks { display: none; }
+@media (max-width: 400px) { .glw-looks a { padding-inline: 13px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .glass-menu.glw-looks { transition: none; } }
+@media print { .glass-menu.glw-looks { display: none; } }
+@media (forced-colors: active) { .glw-looks a[aria-current] { outline: 2px solid Highlight; } }

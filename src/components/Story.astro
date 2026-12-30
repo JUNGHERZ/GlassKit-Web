@@ -1,0 +1,62 @@
+---
+/**
+ * Eine Geschichte in Akten: links die Punkte, rechts das Bild, das sich dazu
+ * vorführt. Das Bild steht zwischen den Tags. Eine Zahl treibt es an: --t zählt
+ * die Akte, 0 bis 1 der erste, 1 bis 2 der zweite. Jede Bewegung darin ist ein
+ * Stück davon, zum Beispiel
+ *
+ *   --k: clamp(0, (var(--t) - 1.2) / 0.3, 1);   0 bis 1 zwischen 1,2 und 1,5
+ *
+ * Wie man eine schreibt, steht in SKILL.md §3c; FeatureScene.astro ist eine
+ * fertige.
+ *
+ * play="scroll": Das Scrollen erzählt (Fassung „Bühne“).
+ * play="click":  Man tippt einen Punkt an, und das Bild spult dorthin. Ganz
+ *                ohne Skript, aus Radioknöpfen (Fassung „Foto“).
+ *
+ * Ohne JavaScript, mit reduzierter Bewegung und auf Papier stehen alle Punkte
+ * mit ihrem Text untereinander, daneben das Bild an der Stelle `still`.
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/scene.css';
+import '../styles/scene-story.css';
+import Ground from './scene/Ground.astro';
+
+interface Props {
+  /** Je Akt ein Anker, eine Überschrift, ein, zwei Sätze. `at`: wo er steht, wenn man ihn antippt */
+  acts: { id: string; title: string; text: string; at?: number }[];
+  head: string;
+  day: ImageMetadata;
+  night: ImageMetadata;
+  play?: 'scroll' | 'click';
+  id?: string;
+  /** Welcher Akt im Stehen zu sehen ist, als --t */
+  still?: number;
+}
+const { acts, head, day, night, play = 'scroll', id = 'features', still = 1.9 } = Astro.props;
+const pick = play === 'click', first = Math.min(acts.length - 1, Math.floor(still));
+---
+<section class:list={['glw-acts', pick ? 'glw-acts--pick' : 'glw-scene']} id={id} style={`--acts: ${acts.length}; --still-t: ${still}`}>
+  {!pick && acts.map((act, i) => <i class="glw-acts__mark" id={`${id}-${act.id}`} style={`--i: ${i}`}></i>)}
+  <div class:list={['glw-acts__view', !pick && 'glw-scene__view']}>
+    <div class="glw-acts__tell">
+      <h2 class="glw-acts__head">{head}</h2>
+      <ol>
+        {acts.map((act, i) => (
+          <li style={`--i: ${i}`}>{pick
+            ? <label><input class="glw-hidden" type="radio" name={`${id}-act`} checked={i === first} /><h3>{act.title}</h3></label>
+            : <a href={`#${id}-${act.id}`}><h3>{act.title}</h3></a>}<div><p>{act.text}</p></div></li>
+        ))}
+      </ol>
+    </div>
+    <div class="glw-acts__table glw-on-photo" aria-hidden="true">
+      <Ground day={day} night={night} />
+      <slot />
+    </div>
+  </div>
+</section>
+{/* Zum Antippen: je Punkt die Stelle, an der er steht. */}
+{pick && <style is:inline set:html={acts.map((act, i) => `#${id}:has(li:nth-child(${i + 1}) :checked){--act:${act.at ?? i + 0.9}}`).join('')} />}
+<script>
+  import '../scripts/scene.js';
+</script>

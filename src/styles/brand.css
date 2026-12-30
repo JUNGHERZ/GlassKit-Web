@@ -10,7 +10,8 @@
    - Ausschließlich --gl-*-Tokens überschreiben, keine Selektoren
      der Komponenten anfassen. Einzige Ausnahme: die dokumentierten
      Stellschrauben des Website-Layers, --glw-gradient-text-from /
-     --glw-gradient-text-to (Verlaufsschrift, siehe unten).
+     --glw-gradient-text-to (Verlaufsschrift, siehe unten) und
+     --glw-avatar-bg / --glw-avatar-bg-2 (Grund der Initialen).
    - Ein :root-Block genügt für Dark UND Light (brand.css lädt
      zuletzt und gewinnt die Kaskade gegen beide Theme-Blöcke).
    - Seit GlassKit 1.11 genügen für die Markenfarbe zwei Zeilen:
@@ -24,6 +25,45 @@
      darauf setzen: Auf ihnen liegen die deckenden Flächen, die auch
      Leser mit „Transparenz reduzieren“ bekommen (GlassKit ≥ 1.45).
    ============================================================ */
+
+
+/* ============================================================
+   LUMEN, die Marke der Demo: durch die eigene ersetzen
+
+   Zwei Farben, alles andere leitet sich daraus ab:
+   --gl-color-primary       für Licht, Linien und Tönungen
+   --gl-color-primary-dark  für Flächen mit weißer Schrift, deshalb dunkel
+                            genug für 4,5:1 (#bd5510: 4,7:1)
+   Der Knopf nimmt die dunkle, Akzent als Schrift im Hellen auch. Vorher
+   stand weiße Schrift mit 2,0 bis 3,8:1 auf GlassKits Orange.
+   ============================================================ */
+
+:root {
+  --gl-color-primary-dark:  #bd5510;
+  --gl-color-primary-fill:  var(--gl-color-primary-dark);
+  --gl-btn-primary-bg:      linear-gradient(135deg, var(--gl-color-primary-dark), color-mix(in srgb, var(--gl-color-primary-dark) 80%, #000));
+  /* Initialen in Weiß: Ihr Grund ist der des Knopfs, das zweite Petrol eine Spur dunkler */
+  --glw-avatar-bg:          var(--gl-btn-primary-bg);
+  --glw-avatar-bg-2:        linear-gradient(135deg, #2a8079, #1a5f66);
+  /* Verlaufsschrift läuft im Dunkeln bis zu einem Ton, der sich dort liest */
+  --glw-gradient-text-to:   color-mix(in srgb, var(--gl-color-primary) 70%, var(--gl-color-primary-dark));
+}
+[data-theme="light"] {
+  --gl-color-primary-on-surface: color-mix(in srgb, var(--gl-color-primary-dark) 70%, #000);
+  --gl-color-primary-text:     color-mix(in srgb, var(--gl-color-primary-dark) 82%, #000);
+  --gl-color-primary-on-glass: color-mix(in srgb, var(--gl-color-primary-dark) 74%, #000);
+  --glw-gradient-text-from:    var(--gl-color-primary-dark);
+  --glw-gradient-text-to:      color-mix(in srgb, var(--gl-color-primary-dark) 74%, #000);
+}
+@media (prefers-color-scheme: light), print {
+  :root:not([data-theme]) {
+    --gl-color-primary-on-surface: color-mix(in srgb, var(--gl-color-primary-dark) 70%, #000);
+    --gl-color-primary-text:     color-mix(in srgb, var(--gl-color-primary-dark) 82%, #000);
+    --gl-color-primary-on-glass: color-mix(in srgb, var(--gl-color-primary-dark) 74%, #000);
+    --glw-gradient-text-from:    var(--gl-color-primary-dark);
+    --glw-gradient-text-to:      color-mix(in srgb, var(--gl-color-primary-dark) 74%, #000);
+  }
+}
 
 
 /* ============================================================

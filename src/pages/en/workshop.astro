@@ -1,0 +1,31 @@
+---
+/** EN: Zweites Beispiel: ein Betrieb ohne App. Derselbe Foto-Hero mit eigenem Text,
+    eigenem Foto und eigener Marke. */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Wall from '../../components/Wall.astro';
+import HeroPhoto from '../../components/HeroPhoto.astro';
+import ContactPick from '../../components/en/ContactPick.astro';
+import oakDay from '../../assets/photos/oak-day.webp';
+import oakNight from '../../assets/photos/oak-night.webp';
+---
+<BaseLayout home="workshop/" title="Eichbaum, joinery" description="A second example of GlassKit Web: a business without an app.">
+  <Wall />
+  <HeroPhoto day={oakDay} night={oakNight} focus="62% 50%">
+    <h1>Tables one hands down.</h1>
+    <p>We build furniture of oak and ash, in Auental since 1987. The first table still stands.</p>
+    <div class="glw-cta-row">
+      <a class="glass-btn glass-btn--primary glass-btn--auto" href="#contact">Visit the workshop</a>
+      <a class="glass-btn glass-btn--tertiary glass-btn--auto" href="tel:+493023125014">+49 30 23125 014</a>
+    </div>
+    <p slot="note" class="glw-shop__open glw-pane"><span class="glw-shop__day"><i></i>Open until 5 pm today</span><span class="glw-shop__night"><i></i>Back tomorrow from 7 am</span></p>
+  </HeroPhoto>
+  <ContactPick plans={null} day={oakDay} night={oakNight} focus="30% 60%"
+    b2c={{ title: 'Come by.', send: 'Ask for a date', note: 'Bring the measurements if you have them. If not, we have a folding rule.', thanks: 'We call you as soon as the saw is quiet.' }} />
+</BaseLayout>
+
+<style is:global>
+  /* Die Marke dieses Betriebs. In einem eigenen Projekt steht das in brand.css. */
+  :root { --gl-color-primary: #8fc3a4; --gl-color-primary-dark: #2f6148; }
+  [data-theme="light"] { --gl-color-primary: #2f6148; }
+  .glw-shop { --focus-phone: 84% 50%; }
+</style>

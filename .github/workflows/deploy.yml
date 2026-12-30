@@ -34,10 +34,7 @@ jobs:
       - name: Build demo with Astro
         run: npm run build
       - name: Assemble site (landing at /, demo at /demo/) # GlassKit-Web only
-        run: |
-          mkdir -p _site/demo
-          cp -R site/. _site/
-          cp -R dist/. _site/demo/
+        run: node scripts/assemble-site.mjs _site
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:

@@ -11,23 +11,26 @@ import { siteName, href } from '../../data/site';
 interface Props {
   /** Durchgereicht an den Sprach-Umschalter (false = Seite ohne Übersetzung). */
   translated?: boolean;
+  /** Startseite, auf der die Anker liegen, relativ zur Sprache; leer = die Startseite selbst */
+  home?: string;
 }
-const { translated = true } = Astro.props;
+const { translated = true, home = '' } = Astro.props;
+const at = (anchor: string) => href(`/en/${home}${anchor}`);
 ---
 {/* Kein id="top" hier: der Header ist position:fixed — Same-Page-Anker auf
     fixierte Elemente scrollen nicht. Das Ziel liegt in BaseLayout (glass-bg). */}
 <header class="glw-header">
   <div class="glw-container glw-header__inner">
-    <a class="glw-brand" href={href('/en/#top')} aria-label={`${siteName} – home`}>
+    <a class="glw-brand" href={at('#top')} aria-label={`${siteName} – home`}>
       <BrandMark />
       {siteName}
     </a>
 
     <nav class="glw-nav" aria-label="Main navigation">
-      <a href={href('/en/#features')}>Product</a>
-      <a href={href('/en/#showcase')}>Showcase</a>
-      <a href={href('/en/#pricing')}>Pricing</a>
-      <a href={href('/en/#contact')}>Contact</a>
+      <a href={at('#features')}>Product</a>
+      <a href={at('#showcase')}>Showcase</a>
+      <a href={at('#pricing')}>Pricing</a>
+      <a href={at('#contact')}>Contact</a>
     </nav>
 
     <div class="glw-header__actions">
@@ -39,8 +42,8 @@ const { translated = true } = Astro.props;
       {/* CTA als Link je Zielgruppe, wie in abgeleiteten Projekten. Unter
           900 px wandert er ins Mobilmenü — dafür sorgt .glass-btn.glw-header__cta
           in site.css (zwei Klassen, weil a.glass-btn sonst gewinnt). */}
-      <a class="glass-btn glass-btn--primary glass-btn--sm glass-btn--auto glw-header__cta only-b2c" href={href('/en/#pricing')}>Start for free</a>
-      <a class="glass-btn glass-btn--primary glass-btn--sm glass-btn--auto glw-header__cta only-b2b" href={href('/en/#contact')}>Book a demo</a>
+      <a class="glass-btn glass-btn--primary glass-btn--sm glass-btn--auto glw-header__cta only-b2c" href={at('#pricing')}>Start for free</a>
+      <a class="glass-btn glass-btn--primary glass-btn--sm glass-btn--auto glw-header__cta only-b2b" href={at('#contact')}>Book a demo</a>
 
       {/* Mobile-Navigation: <details> klappt nativ ohne JS auf/zu;
           site.js ergänzt Fokus-Trap, ESC, Scroll-Lock und Auto-Schließen. */}
@@ -51,13 +54,13 @@ const { translated = true } = Astro.props;
         </summary>
         <div class="glw-mobilenav__panel">
           <nav aria-label="Mobile navigation">
-            <a href={href('/en/#features')}>Product</a>
-            <a href={href('/en/#showcase')}>Showcase</a>
-            <a href={href('/en/#pricing')}>Pricing</a>
-            <a href={href('/en/#contact')}>Contact</a>
+            <a href={at('#features')}>Product</a>
+            <a href={at('#showcase')}>Showcase</a>
+            <a href={at('#pricing')}>Pricing</a>
+            <a href={at('#contact')}>Contact</a>
           </nav>
-          <a class="glass-btn glass-btn--primary only-b2c" href={href('/en/#pricing')}>Start for free</a>
-          <a class="glass-btn glass-btn--primary only-b2b" href={href('/en/#contact')}>Book a demo</a>
+          <a class="glass-btn glass-btn--primary only-b2c" href={at('#pricing')}>Start for free</a>
+          <a class="glass-btn glass-btn--primary only-b2b" href={at('#contact')}>Book a demo</a>
         </div>
       </details>
     </div>

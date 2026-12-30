@@ -1,0 +1,15 @@
+---
+/** EN-Sprachzweig von FeatureScene.astro: nur die Copy, die Geschichte ist dieselbe. */
+import Scene from '../FeatureScene.astro';
+
+interface Props { play?: 'scroll' | 'click' }
+const acts = [
+  { id: 'scan', title: 'Put it down, done.', text: 'LUMEN finds the edges and sets the sheet straight. Even if it lies askew on the kitchen table. Especially then.', at: 0.94 },
+  { id: 'read', title: 'It reads along.', text: 'Sender, amount, due date: they make the name, and the folder comes with it.', at: 1.9 },
+  { id: 'find', title: 'Search for what it says.', text: '“Meter reading” will do. What the file is called, you never need to know again.', at: 2.62 },
+  { id: 'protect', title: 'Frosted glass for others.', text: 'It is encrypted on your device. We could not read along, not even if we were bored.', at: 3.6 },
+  { id: 'share', title: 'Give it, and keep it.', text: 'A link for your accountant, with an expiry date. After that the link is gone. The sheet stays with you.', at: 4.62 },
+];
+const words = { known: 'Recognised', from: 'From', due: 'Due', date: '14 January 2027', sum: 'Amount', amount: '€84.20', folders: ['Car', 'Home', 'Tax'], search: 'Meter reading', others: 'Everyone else', link: 'Link for the accountant', days: 'days left' };
+---
+<Scene play={Astro.props.play} head="What happens to your paper" acts={acts} words={words} />

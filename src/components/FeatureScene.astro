@@ -1,0 +1,57 @@
+---
+/**
+ * Die Geschichte von LUMEN: Ein einziges Blatt spielt alle fünf Akte, von
+ * schief hingelegt bis verschickt. Das Gerüst ist Story.astro, die Bewegungen
+ * stehen in lumen-story.css. Texte kommen als Props, der englische Zweig bringt
+ * nur sie mit.
+ */
+import '../styles/lumen.css';
+import '../styles/lumen-story.css';
+import Story from './Story.astro';
+import Paper, { type PaperKind } from './lumen/Paper.astro';
+import day from '../assets/photos/paper-day.webp';
+import night from '../assets/photos/paper-night.webp';
+
+interface Props {
+  play?: 'scroll' | 'click';
+  head?: string;
+  acts?: { id: string; title: string; text: string; at?: number }[];
+  words?: Record<'known' | 'from' | 'due' | 'date' | 'sum' | 'amount' | 'search' | 'others' | 'link' | 'days', string> & { folders: string[] };
+}
+const {
+  play = 'scroll',
+  head = 'Was mit deinem Papier passiert',
+  acts = [
+    { id: 'erfassen', title: 'Hinlegen, fertig.', text: 'LUMEN findet die Ränder und rückt das Blatt gerade. Auch wenn es schief auf dem Küchentisch liegt. Gerade dann.', at: 0.94 },
+    { id: 'verstehen', title: 'Es liest mit.', text: 'Absender, Betrag, Frist: Daraus ergibt sich der Name, und der Ordner gleich mit.', at: 1.9 },
+    { id: 'finden', title: 'Such, was drinsteht.', text: '„Zählerstand“ genügt. Wie die Datei heißt, musst du nie wieder wissen.', at: 2.62 },
+    { id: 'schuetzen', title: 'Für andere Milchglas.', text: 'Verschlüsselt wird auf deinem Gerät. Wir könnten nicht mitlesen, selbst wenn uns langweilig wäre.', at: 3.6 },
+    { id: 'teilen', title: 'Geben, ohne herzugeben.', text: 'Ein Link für das Steuerbüro, mit Ablaufdatum. Danach ist der Link weg. Das Blatt bleibt bei dir.', at: 4.62 },
+  ],
+  words = { known: 'Erkannt', from: 'Von', due: 'Fällig', date: '14. Januar 2027', sum: 'Betrag', amount: '84,20 €', folders: ['Auto', 'Wohnung', 'Steuer'], search: 'Zählerstand', others: 'Alle anderen', link: 'Link für das Steuerbüro', days: 'Tage noch gültig' },
+} = Astro.props;
+const others: PaperKind[] = ['miete', 'bon', 'zeugnis', 'garantie', 'bild', 'impfung', 'karte'];
+---
+<Story play={play} head={head} acts={acts} day={day} night={night}>
+  <div class="glw-lum">
+    <div class="glw-lum__pile">{others.map((kind, i) => <span style={`--n: ${i}`}><Paper kind={kind} /></span>)}</div>
+    <div class="glw-lum__sheet"><Paper kind="strom" /></div>
+    <i class="glw-lum__frame"></i>
+
+    <div class="glw-lum__known glw-pane">
+      <b>{words.known}</b>
+      <dl>{[[words.from, 'Stadtwerke Auental'], [words.due, words.date], [words.sum, words.amount]].map(([name, value], i) => <div style={`--n: ${i}`}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+      <p class="glw-lum__folders">{words.folders.map((folder) => <span>{folder}</span>)}</p>
+    </div>
+
+    <div class="glw-lum__find glw-pane"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg><span>{words.search}</span></div>
+    <div class="glw-lum__milk"><span class="glw-pane"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>{words.others}</span></div>
+
+    <div class="glw-lum__link glw-pane">
+      <b>{words.link}</b>
+      <code>lumen.example/x7f3</code>
+      <p class="glw-lum__days"><span class="glw-reels"><span class="glw-reel"></span></span><span>{words.days}</span></p>
+      <i></i>
+    </div>
+  </div>
+</Story>

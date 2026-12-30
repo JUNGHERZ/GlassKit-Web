@@ -1,9 +1,14 @@
+import { existsSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
 // base kommt direkt aus der Astro-Config — bei Fork/Custom Domain muss hier nichts angepasst werden.
 import astroConfig from './astro.config.mjs';
 
 const base = (astroConfig.base ?? '').replace(/\/+$/, '');
 const port = 4321;
+// GlassKit-Web only: Die Produktseite liegt neben der Demo. Dann liefert ein
+// Server beides so aus, wie es live steht (scripts/assemble-site.mjs), und
+// tests/site.spec.ts prüft sie mit. In abgeleiteten Projekten gibt es site/ nicht.
+const hasSite = existsSync('site/index.html');
 
 export default defineConfig({
   testDir: './tests',
@@ -26,13 +31,14 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
-    { name: 'mobile', use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } } },
+    { name: 'desktop', testIgnore: /site\.spec/, use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
+    { name: 'mobile', testIgnore: /site\.spec/, use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } } },
+    ...(hasSite ? [{ name: 'site', testMatch: /site\.spec/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, baseURL: `http://localhost:${port}/` } }] : []),
   ],
   webServer: {
     // Immer frisch bauen: ein laufender Preview-Server hält sonst den
     // gelöschten dist-Inode eines früheren Builds und serviert stale Inhalte.
-    command: 'npm run build && npm run preview',
+    command: hasSite ? `npm run build && node scripts/assemble-site.mjs --serve ${port}` : 'npm run build && npm run preview',
     url: `http://localhost:${port}${base}/`,
     reuseExistingServer: false,
     timeout: 120_000,

@@ -29,6 +29,12 @@ const pages = [
   { path: 'en/', name: 'EN-Startseite' },
   { path: 'en/impressum/', name: 'EN-Imprint' },
   { path: 'en/datenschutz/', name: 'EN-Privacy' },
+  { path: 'scene/', name: 'Fassung Bühne' },
+  { path: 'photo/', name: 'Fassung Foto' },
+  { path: 'workshop/', name: 'Betrieb' },
+  { path: 'en/scene/', name: 'EN-Fassung Bühne' },
+  { path: 'en/photo/', name: 'EN-Fassung Foto' },
+  { path: 'en/workshop/', name: 'EN-Betrieb' },
 ];
 
 for (const p of pages) {
@@ -185,6 +191,19 @@ test('Schmale Telefone: Kopfzeile und Buttons bleiben im Bild', async ({ page })
       expect(outside, `${path || '/'} bei ${width} px`).toEqual([]);
     }
   }
+});
+
+test('Schmale Telefone: Der Theme-Schalter weicht nur einem Sprachschalter', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('');
+  const toggle = page.locator('.glw-header .glass-theme-toggle'), menu = page.locator('.glw-mobilenav__toggle');
+  const twoLanguages = await page.locator('.glw-header :is(.glw-lang, .glw-langmenu)').count();
+  if (twoLanguages) await expect(toggle).toBeHidden();
+  // Wie auf einer Seite mit einer Sprache: LanguageSwitcher rendert nichts.
+  await page.evaluate(() => document.querySelectorAll('.glw-header :is(.glw-lang, .glw-langmenu)').forEach((el) => el.remove()));
+  await expect(toggle).toBeVisible();
+  const box = (await menu.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
 });
 
 test('Linien-Icons und Zierzeichen folgen --gl-color-primary-text, Verlaufsschrift ihren Stellschrauben', async ({ page }) => {

@@ -10,6 +10,57 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.12.0] – 2026-12-30
+
+Three looks for the same content. Until now every site from this template was built like an exhibit: cards on a quiet ground. That is still there, it is still the start of the demo, and it is still right for many sites. Next to it there are two more, one with a photo as the ground of the glass and one in which scrolling tells the story. Which one suits is a question about the site, so SKILL.md now begins with it. The product page is new as well, and shows how a site builds itself.
+
+**An existing site does not change by itself.** The new looks lie in files of their own that only the sections using them load. The template of this version with the brand colours of 1.11.0, as a derived project has its own, is the same to the pixel: 4,252 elements in 8 views.
+
+### Added
+
+- **The look `photo`:** glass over a place, everything to tap. [Demo](https://glasskit-web.jungherz.com/demo/photo/), and a [joiner's workshop](https://glasskit-web.jungherz.com/demo/workshop/) that shows it for a business without an app. **The look `scene`:** scrolling tells the story, forwards and backwards. [Demo](https://glasskit-web.jungherz.com/demo/scene/). A small switch at the lower edge of the demo changes between the three.
+- **Five sections,** in German and English:
+  - `HeroPhoto`: one photo by day, one by night, a pane of glass on it, and a sign that knows whether it is open.
+  - `HeroScene`: the product rises on a device and grows until one stands in it.
+  - `FeatureScene`: the features as a story in five acts, played by a single sheet of paper. By scrolling, or to tap, then without a line of script. The frame under it, `Story`, is there for stories of your own.
+  - `PricingPick`: choose the period and the plan, the digits roll, the choice stands in the form. All of it in HTML and CSS ([#11](https://github.com/JUNGHERZ/GlassKit-Web/issues/11)).
+  - `ContactPick`: the short form at the end of the way. The answer appears where the form was.
+- **Parts for sections of your own** (`scene.css`, `scene.js`): a photo ground with day and night, a stage with a progress from 0 to 1, light along an edge, a choice that glides like a drop, rolling digits, and a change of theme that spreads from the switch like a wave.
+- **`Wall`:** a quiet photo behind the whole page. On a smooth gradient one does not see glass.
+- **SKILL.md begins with how these sites think** (§0) and with choosing the look together with the user (§0b): three questions, what each look needs and weighs, and the rule to build two and show both. New as well: writing a story (§3c), and **giving an existing site another look** (§8), section by section, on a page next to the current one. Both recipes were tried: a calm project derived from the template by §5, whose 95 tests pass, and a site on 1.11.0 that got a photo hero and a story of its own by §8.
+- **A new product page,** in both languages, with docs built like those of GlassKit and GlassKit Elements: a site that builds itself line by line, the three looks side by side, a workbench that writes the file for the sections one picks, and a task for an AI assistant.
+- **Pictures in both READMEs** and for shared links, light and dark, made from the running demo by `scripts/site-cards.mjs`.
+- **70 more tests.** The stages run forwards, backwards and without scroll timelines, the way Firefox takes; prices and form work without a script; only the photo of the light one sees is loaded; nothing scrolls sideways from 320 to 1920 px; with reduced motion, without JavaScript and on paper everything is there. The product page has tests of its own, one of them checks the figures it shows.
+
+### Changed
+
+- **Photos are welcome as the ground of glass.** Until now the rule was to use none at all. Interfaces, processes and diagrams are still built, never photographed.
+- **LUMEN has a deeper orange.** White on GlassKit's orange read 2.0 to 3.8:1, on the buttons of the demo it reads 4.7:1 now, and accent as text in the light theme more than 4.5:1. Two lines of `brand.css` carry it, the initials and badges follow.
+- **`brand.css` may set two more hooks,** `--glw-avatar-bg` and `--glw-avatar-bg-2`, the grounds of the initials. Unset, they are as before.
+- **GlassKit `^1.52.0` → `^1.52.1`.** It mends apps on the home screen and a folding sidebar. No page changes: 4,268 elements in 8 views, all of them the same to the pixel.
+- **`npm test` serves demo and product page together** where `site/` exists, as they are deployed. `npm run site` does the same to look at.
+
+### Fixed
+
+- **A site with one language keeps its theme switch on narrow phones.** Up to 345 px it gave way to a language switcher that was not there, reported in [#24](https://github.com/JUNGHERZ/GlassKit-Web/issues/24).
+- **The docs named a token that does not exist** in the example for brand colours, `--gl-primary`. It is `--gl-color-primary`.
+
+Measured in Chromium at 1440 and 390 px in both themes, on the drawn pixels: every text in the new looks, on the product page and in the docs reads 4.5:1 or more, headlines 3:1. At night every pane stands out from its ground by a colour difference (CIEDE2000) of 5 or more. The start page weighs 63 KB calm and 290 KB in the other two looks, 214 KB of that are photos; the largest look has 3.8 KB of script. The tests for the looks and the product page also ran in WebKit. Firefox, Safari on an iPhone simulator, and tablets upright and on their side were checked by eye.
+
+### For derived projects
+
+- **Nothing of this comes with the update.** Merge `src/styles/site.css` (the theme switch, two hooks for the initials), take `playwright.config.ts` and `SKILL.md`, and add the test "Der Theme-Schalter weicht nur einem Sprachschalter" from `tests/smoke.spec.ts`. `site.js` and the guards are unchanged. Bump GlassKit to `^1.52.1`.
+- **One language and a long name:** where the name is a single word of more than 172 px with its logo, a phone 320 px wide has no room for the theme switch. The test "Schmale Telefone" finds it.
+- **Leave out** the new pages (`scene`, `photo`, `workshop`, `parts`), `tests/scenes.spec.ts`, `tests/site.spec.ts`, `scripts/assemble-site.mjs` and `scripts/site-cards.mjs`. `home` and `noindex`, new props of `BaseLayout`, are only for a second start page.
+- **Still on GlassKit's orange?** The first block of `brand.css` shows how white text on it becomes readable. It is a visible change, so ask first.
+- **If a site would gain from another look,** SKILL.md §8 is the way. Say so in one sentence when you report the update, and leave the choice to the user.
+
+### Template state at 1.12.0
+
+Astro 5 · GlassKit ^1.52.1 · 25 sections in three looks, `calm` is the start page, `photo`, `scene` and the second example `workshop` next to it · photos by day and by night as the ground of glass · LUMEN in a deeper orange · product page and docs like those of the family · 166 tests.
+
+---
+
 ## [1.11.0] – 2026-12-30
 
 GlassKit 1.52. No page changes: 9,664 elements in 24 views have the same computed styles as before, and all 24 pictures are equal to the pixel.

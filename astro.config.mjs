@@ -19,6 +19,8 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
+      // Arbeitsseite der Produktseite, in abgeleiteten Projekten gibt es sie nicht
+      filter: (page) => !page.endsWith('/parts/'),
       i18n: { defaultLocale: 'de', locales: { de: 'de', en: 'en' } },
     }),
   ],

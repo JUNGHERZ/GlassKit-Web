@@ -1,0 +1,91 @@
+---
+/**
+ * Ein Blatt Papier, gebaut statt fotografiert. Alle Maße hängen an seiner
+ * Breite, es ist als Kachel dasselbe wie groß auf dem Tisch. Schmuck, deshalb
+ * liest ein Screenreader es nicht vor. `mark` setzt Marker um die Stellen, die
+ * LUMEN erkennt (FeatureScene).
+ */
+import salt from '../../assets/photos/cover-salt-air.webp';
+import { pathLang } from '../../data/site';
+
+export type PaperKind = 'strom' | 'miete' | 'bon' | 'impfung' | 'bild' | 'zeugnis' | 'karte' | 'garantie';
+interface Props { kind: PaperKind; class?: string }
+const { kind, class: own } = Astro.props;
+/** Beide Sprachen nebeneinander: Es ist Schmuck, kein Text der Seite. */
+const t = (de: string, en: string) => (pathLang(Astro.url.pathname) === 'en' ? en : de);
+---
+<div class:list={['glw-paper', `glw-paper--${kind}`, own]} aria-hidden="true">
+  {kind === 'strom' && (
+    <div>
+      <b class="glw-paper__logo"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-7z" /></svg><mark data-m="1">Stadtwerke Auental</mark></b>
+      <p class="glw-paper__to">{t('Familie Wolf', 'The Wolf family')}<br />Lindenweg 4<br />12345 Auental</p>
+      <p class="glw-paper__date">{t('14. Dezember 2026', '14 December 2026')}</p>
+      <h4>{t('Ihre Stromrechnung', 'Your electricity bill')}</h4>
+      <p>{t('Guten Tag Frau Wolf, in diesem Jahr haben Sie 2.310 Kilowattstunden verbraucht, 140 weniger als im Jahr davor.', 'Dear Ms Wolf, this year you used 2,310 kilowatt hours, 140 less than the year before.')}</p>
+      <table><tbody>
+        <tr><td>{t('Grundpreis', 'Standing charge')}</td><td>{t('118,80 €', '€118.80')}</td></tr>
+        <tr><td>{t('Verbrauch, 2.310 kWh', 'Used, 2,310 kWh')}</td><td>{t('739,20 €', '€739.20')}</td></tr>
+        <tr><td>{t('Schon bezahlt', 'Already paid')}</td><td>{t('−773,80 €', '−€773.80')}</td></tr>
+        <tr><th>{t('Noch offen', 'Still due')}</th><th><mark data-m="3">{t('84,20 €', '€84.20')}</mark></th></tr>
+      </tbody></table>
+      <p>{t('Bitte überweisen Sie bis zum ', 'Please pay by ')}<mark data-m="2">{t('14. Januar 2027', '14 January 2027')}</mark>.</p>
+      <p><mark data-m="4">{t('Zählerstand', 'Meter reading')}</mark> {t('am 30. November: 48.213', 'on 30 November: 48,213')}</p>
+      <i class="glw-paper__lines" style="--n: 3"></i>
+    </div>
+  )}
+  {kind === 'miete' && (
+    <div>
+      <h4>{t('Mietvertrag', 'Tenancy')}</h4>
+      <p>{t('über die Wohnung im Lindenweg 4, zweiter Stock links, drei Zimmer, Balkon zum Hof', 'for the flat at Lindenweg 4, second floor on the left, three rooms, balcony to the yard')}</p>
+      <i class="glw-paper__lines" style="--n: 9"></i>
+      <p><b>{t('§ 7 Kaution', '§ 7 Deposit')}</b></p>
+      <i class="glw-paper__lines" style="--n: 6"></i>
+      <div class="glw-paper__signs">
+        <span><svg viewBox="0 0 90 30"><path d="M4 22c8-20 14-20 12-4s8-16 14-12-4 16 4 12 6-14 14-12 0 14 8 10 10-8 26-10" /></svg>{t('Vermieterin', 'Landlady')}</span>
+        <span><svg viewBox="0 0 90 30"><path d="M4 12c6 16 8 12 12 0s6 14 12 2 6 12 14 4 10-14 14-4 10 4 28-6" /></svg>{t('Mieter', 'Tenant')}</span>
+      </div>
+    </div>
+  )}
+  {kind === 'bon' && (
+    <div>
+      <b>{t('FAHRRAD KRAUSE', 'KRAUSE CYCLES')}</b><small>Am Bahnhof 2, Auental</small>
+      <table><tbody>
+        <tr><td>{t('Damenrad 28"', 'Bicycle 28"')}</td><td>649,00</td></tr><tr><td>{t('Schloss', 'Lock')}</td><td>59,00</td></tr><tr><td>{t('Klingel, laut', 'Bell, loud')}</td><td>12,90</td></tr>
+        <tr><th>{t('SUMME', 'TOTAL')}</th><th>720,90</th></tr>
+      </tbody></table>
+      <i class="glw-paper__bars"></i><small>{t('Danke und gute Fahrt', 'Thank you, ride well')}</small>
+    </div>
+  )}
+  {kind === 'impfung' && (
+    <div><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" /><circle cx="12" cy="12" r="10" /></svg><h4>{t('Impfpass', 'Vaccination')}</h4><p>Mia Wolf</p><i class="glw-paper__lines" style="--n: 2"></i></div>
+  )}
+  {kind === 'bild' && (
+    <svg viewBox="0 0 210 297">
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+        <g stroke="#f2b01e"><circle cx="162" cy="52" r="20" /><path d="M162 18v-9M162 95v-9M128 52h-9M205 52h-9M138 28l-7-7M186 76l7 7M186 28l7-7M138 76l-7 7" /></g>
+        <path stroke="#d8432b" d="M46 168l48-42 48 42" /><path stroke="#a4562a" d="M56 164v62h76v-62M84 226v-34h20v34" /><path stroke="#3b7dd8" d="M64 178h12v12H64zM112 178h12v12h-12z" />
+        <path stroke="#3f9a45" d="M8 230c40-6 80 4 120-2s52 0 76-2M170 226v-40M170 188c-22 0-24-34-4-36 6-18 34-10 30 8 14 8 2 30-26 28" />
+        <path stroke="#8648c4" d="M26 212v-18M26 194c-8-2-8-16 2-16s10 14-2 16M18 202h16M26 212l-6 14M26 212l7 14" />
+      </g>
+      <text x="22" y="272" font-size="26" font-weight="700" fill="#d8432b">MIA</text>
+    </svg>
+  )}
+  {kind === 'zeugnis' && (
+    <div>
+      <h4>{t('Zeugnis', 'Report')}</h4><p>Mia Wolf, {t('Klasse 3b', 'class 3b')}</p>
+      <table><tbody>{[[t('Lesen', 'Reading'), t('gut', 'good')], [t('Rechnen', 'Maths'), t('sehr gut', 'very good')], [t('Sport', 'Sports'), t('sehr gut', 'very good')], [t('Ordnung', 'Tidiness'), t('ausbaufähig', 'to be continued')]].map(([subject, mark]) => <tr><td>{subject}</td><td>{mark}</td></tr>)}</tbody></table>
+      <i class="glw-paper__lines" style="--n: 5"></i><i class="glw-paper__seal"></i>
+    </div>
+  )}
+  {kind === 'karte' && (
+    <Fragment><img src={salt.src} width={salt.width} height={salt.height} alt="" loading="lazy" decoding="async" /><b>{t('Grüße von der See', 'Greetings from the sea')}</b></Fragment>
+  )}
+  {kind === 'garantie' && (
+    <div>
+      <h4>{t('Garantie', 'Warranty')}</h4><p>{t('Waschmaschine, 5 Jahre', 'Washing machine, 5 years')}</p>
+      <i class="glw-paper__lines" style="--n: 4"></i>
+      <table><tbody><tr><td>{t('Gekauft am', 'Bought on')}</td><td>{t('3. März 2025', '3 March 2025')}</td></tr><tr><td>{t('Gerät', 'Model')}</td><td>WM 7400</td></tr></tbody></table>
+      <i class="glw-paper__lines" style="--n: 6"></i><i class="glw-paper__bars"></i>
+    </div>
+  )}
+</div>
