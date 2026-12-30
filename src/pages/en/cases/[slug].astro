@@ -1,0 +1,20 @@
+---
+/** EN: eine Referenz, dieselben Dateinamen wie im Deutschen. */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CasePage from '../../../components/CasePage.astro';
+import Grow from '../../../components/scene/Grow.astro';
+import Wall from '../../../components/Wall.astro';
+import { siteName } from '../../../data/site';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('cases', (one) => one.id.startsWith('en/'));
+  return cases.map((entry) => ({ params: { slug: entry.id.split('/')[1] }, props: { entry } }));
+}
+const { entry } = Astro.props;
+---
+<BaseLayout title={`${entry.data.title} – ${siteName}`} description={entry.data.description}>
+  <Grow slot="head" page />
+  <Wall />
+  <CasePage entry={entry} />
+</BaseLayout>

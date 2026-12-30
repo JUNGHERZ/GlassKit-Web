@@ -7,23 +7,25 @@ import FeatureScene from '../../components/en/FeatureScene.astro';
 import BentoPick from '../../components/en/BentoPick.astro';
 import ShowcaseScene from '../../components/en/ShowcaseScene.astro';
 import StatsScene from '../../components/en/StatsScene.astro';
-import Cases from '../../components/en/Cases.astro';
+import CasesPhoto from '../../components/en/CasesPhoto.astro';
+import Grow from '../../components/scene/Grow.astro';
 import PricingPick from '../../components/en/PricingPick.astro';
-import Team from '../../components/en/Team.astro';
+import TeamPhoto from '../../components/en/TeamPhoto.astro';
 import Faq from '../../components/en/Faq.astro';
 import ContactPick from '../../components/en/ContactPick.astro';
 import Looks from '../../components/lumen/Looks.astro';
 ---
 <BaseLayout home="photo/" title="LUMEN with a photo" description="The demo of GlassKit Web in the look photo: glass over a place, everything to tap.">
+  <Grow slot="head" />
   <Wall />
   <HeroPhoto />
   <FeatureScene play="click" />
   <StatsScene />
   <BentoPick />
   <ShowcaseScene play="click" />
-  <Cases />
+  <CasesPhoto />
   <PricingPick />
-  <Team />
+  <TeamPhoto />
   <Faq />
   <ContactPick />
   <Looks />

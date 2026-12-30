@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 /**
  * Smoke-Tests — laufen im CI vor jedem Deploy (Job "test" in deploy.yml).
@@ -35,6 +35,8 @@ const pages = [
   { path: 'en/scene/', name: 'EN-Fassung Bühne' },
   { path: 'en/photo/', name: 'EN-Fassung Foto' },
   { path: 'en/workshop/', name: 'EN-Betrieb' },
+  { path: 'cases/stadtwerke/', name: 'Referenz' },
+  { path: 'en/cases/kanzlei/', name: 'EN-Referenz' },
 ];
 
 for (const p of pages) {
@@ -86,8 +88,8 @@ test('Navigation: Startseite → Blog → Artikel → Anker von Unterseite', asy
   await page.locator('.glw-nav a', { hasText: 'Blog' }).click();
   await expect(page).toHaveURL(/\/blog\/$/);
 
-  await page.locator('.glw-post-card h2 a').first().click();
-  await expect(page.locator('.glw-article h1')).toBeVisible();
+  await page.locator('.glw-postlist h2 a').first().click();
+  await expect(page.locator('main h1')).toBeVisible();
   await expect(page.locator('.glw-prose--article')).toBeVisible();
 
   // Anker-Link von der Unterseite zurück auf den One-Pager (muss base-sicher sein)
@@ -229,6 +231,11 @@ test('Linien-Icons und Zierzeichen folgen --gl-color-primary-text, Verlaufsschri
   await expect(page.locator('.glass-btn--primary').first()).not.toHaveCSS('background-image', /rgb\(1, 2, 3\)/);
 });
 
+/** LUMENs Artikel haben alle ein Foto. Die Karte ohne eines bleibt Teil der Vorlage, hier kommt sie dazu. */
+const plainPost = (page: Page) => page.locator('.glw-postlist').evaluate((list) => {
+  list.insertAdjacentHTML('beforeend', '<article class="glass-card glw-post-card"><p>Ohne Foto</p><a class="glw-post-card__more" href="#top">Weiterlesen</a></article>');
+});
+
 test('Akzent als Schrift folgt --gl-color-primary-on-glass, auf Karten wie auf der Seite', async ({ page }) => {
   // Auf Karten seit GlassKit 1.35, seit 1.48 auch auf der Seite: Wo die Aurora am hellsten ist, las
   // sich das Orange selbst nur mit 3,1:1. Zeichen, die nicht gelesen werden, behalten die Markenfarbe
@@ -241,6 +248,7 @@ test('Akzent als Schrift folgt --gl-color-primary-on-glass, auf Karten wie auf d
   await expect(page.locator('.glw-quote__mark').first()).not.toHaveCSS('color', 'rgb(1, 2, 3)');
 
   await page.goto('blog/');
+  await plainPost(page);
   await page.addStyleTag({ content: glass });
   await expect(page.locator('.glw-post-card__more').first()).toHaveCSS('color', 'rgb(1, 2, 3)');
 });
@@ -426,6 +434,7 @@ test('Gedämpfter Text auf Glas folgt --gl-color-text-muted-on-glass, auf der Se
   await expect(page.locator('.glw-footer__claim').first()).not.toHaveCSS('color', 'rgb(1, 2, 3)');
   for (const [path, sel] of [['blog/', '.glw-post-card p'], ['impressum/', '.glw-prose p']]) {
     await page.goto(path);
+    if (path === 'blog/') await plainPost(page);
     await page.addStyleTag({ content: tone });
     await expect(page.locator(sel).first(), path).toHaveCSS('color', 'rgb(1, 2, 3)');
   }

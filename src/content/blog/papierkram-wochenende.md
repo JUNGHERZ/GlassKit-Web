@@ -3,6 +3,7 @@ title: 'Zehn Jahre Papierkram an einem Wochenende digitalisieren'
 description: 'Eine realistische Anleitung: Wie du ein volles Regal Ordner in zwei Tagen in ein durchsuchbares Archiv verwandelst – ohne dabei durchzudrehen.'
 pubDate: 2026-06-12
 author: 'Sofia Berger'
+cover: '../../assets/photos/cover-fairy-lights.webp'
 ---
 
 Ein Regalmeter Ordner sind ungefähr 5.000 Blatt Papier. Klingt nach einem Monat Arbeit – ist aber mit der richtigen Reihenfolge ein Wochenende. So sind wir (und viele unserer Nutzer:innen) vorgegangen.

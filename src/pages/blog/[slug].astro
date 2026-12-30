@@ -1,5 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import '../../styles/scene.css';
+import '../../styles/grow.css';
+import Grow from '../../components/scene/Grow.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { siteName, href } from '../../data/site';
 
@@ -13,12 +17,26 @@ const { Content } = await render(post);
 const date = post.data.pubDate.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <BaseLayout title={`${post.data.title} – ${siteName}`} description={post.data.description} translated={false}>
-  <article class="glw-section glw-page">
+  <Grow slot="head" page />
+  {/* Mit Foto ist der Kopf die Karte aus der Übersicht, nur größer. */}
+  {post.data.cover && (
+    <header class="glw-grown">
+      <div class="glw-plate glw-on-photo" id="grown">
+        <Image src={post.data.cover} alt="" loading="eager" fetchpriority="high" />
+        <div class="glw-plate__say glw-pane"><p class="glw-plate__meta">{date} · {post.data.author}</p><h1>{post.data.title}</h1></div>
+      </div>
+    </header>
+  )}
+  <article class:list={['glw-section', !post.data.cover && 'glw-page']}>
     <div class="glw-container">
       <div class="glw-article">
-        <span class="glw-eyebrow">Blog</span>
-        <h1 class="glw-h2">{post.data.title}</h1>
-        <p class="glw-article__meta">{date} · {post.data.author}</p>
+        {!post.data.cover && (
+          <>
+            <span class="glw-eyebrow">Blog</span>
+            <h1 class="glw-h2">{post.data.title}</h1>
+            <p class="glw-article__meta">{date} · {post.data.author}</p>
+          </>
+        )}
 
         <div class="glass-prose glw-prose glw-prose--article">
           <Content />

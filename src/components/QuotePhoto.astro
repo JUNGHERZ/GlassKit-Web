@@ -1,0 +1,43 @@
+---
+/**
+ * Stimmen vor einem Foto über die ganze Breite. Jede steht auf ihrer Glasscheibe, und
+ * die Scheiben ziehen über das Bild, wenn man wischt, scrollt oder die Pfeiltasten
+ * nimmt (CSS Scroll Snap). Mit einer einzigen Stimme steht sie ruhig in der Mitte.
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/scene.css';
+import '../styles/scene-voices.css';
+import Ground from './scene/Ground.astro';
+import forestDay from '../assets/photos/forest-day.webp';
+import forestNight from '../assets/photos/forest-night.webp';
+
+type Voice = { say: string; name: string; role: string };
+interface Props { id?: string; label?: string; b2c?: Voice[]; b2b?: Voice[] | null; day?: ImageMetadata; night?: ImageMetadata; focus?: string }
+const {
+  id = 'stimmen', label = 'Stimmen', day = forestDay, night = forestNight, focus = '50% 40%',
+  b2c = [
+    { say: 'Meine Frau hat gefragt, wo die Ordner sind. Ich habe gesagt: weg. Sie hat geweint. Vor Freude, glaube ich.', name: 'Jonas Wolf', role: 'Auental' },
+    { say: 'Ich habe zehn Jahre Papier an einem Wochenende fotografiert. Am Montag wusste ich nicht, wohin mit mir.', name: 'Lena Martens', role: 'Fotografin, Leipzig' },
+    { say: 'Die Garantie der Waschmaschine lief noch drei Tage. LUMEN wusste das. Ich nicht.', name: 'Ayla Wirth', role: 'Bremen' },
+  ],
+  b2b = [
+    { say: 'Aus drei Tagen wurden vier Stunden. Der Wagen für die Post steht jetzt im Foyer, mit Blumen.', name: 'Dr. Anna Weber', role: 'Leiterin IT, Stadtwerke Auental' },
+    { say: 'Im Audit ging es um einen Beleg von 2019. Neun Sekunden. Der Prüfer hat sich zurückgelehnt.', name: 'Henrik Brandt', role: 'Brandt & Söhne' },
+    { say: 'Nach einer Woche hat die Abteilung vergessen, dass es das Programm gibt. Mehr kann Software nicht erreichen.', name: 'Murat Aydin', role: 'KURO Studio' },
+  ],
+} = Astro.props;
+const sides = [['b2c', b2c], ...(b2b ? [['b2b', b2b]] : [])] as ['b2c' | 'b2b', Voice[]][];
+---
+<section class="glw-voices glw-on-photo glw-way" id={id}>
+  <Ground day={day} night={night} focus={focus} />
+  {sides.map(([who, voices]) => (
+    <div class:list={['glw-voices__row', b2b && `only-${who}`]} role="region" aria-label={label} tabindex={voices.length > 1 ? 0 : undefined}>
+      {voices.map(({ say, name, role }) => (
+        <figure class="glw-pane"><blockquote>{say}</blockquote><figcaption><b>{name}</b><span>{role}</span></figcaption></figure>
+      ))}
+    </div>
+  ))}
+</section>
+<script>
+  import '../scripts/scene.js';
+</script>

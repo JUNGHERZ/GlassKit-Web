@@ -1,13 +1,13 @@
 <h1 align="center">🧊 GlassKit Web</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.13.0-orange?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.14.0-orange?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/Astro-5-ff5d01?style=flat-square&logo=astro&logoColor=white" alt="Astro 5">
-  <img src="https://img.shields.io/badge/sections-29-green?style=flat-square" alt="29 Sections">
+  <img src="https://img.shields.io/badge/sections-33-green?style=flat-square" alt="33 Sections">
   <img src="https://img.shields.io/badge/looks-3-bd5510?style=flat-square" alt="3 Looks">
   <img src="https://img.shields.io/badge/i18n-DE%20%2F%20EN-7ec8e3?style=flat-square" alt="i18n DE/EN">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square" alt="License">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.13.0-f5a623?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.14.0-f5a623?style=flat-square" alt="Changelog"></a>
   <a href="https://github.com/JUNGHERZ/GlassKit-Web/generate"><img src="https://img.shields.io/badge/template-use_this-44cc11?style=flat-square&logo=github&logoColor=white" alt="Use this template"></a>
 </p>
 
@@ -71,7 +71,7 @@ The same content in three looks. None is the better one, it depends on the site.
 | In one line | Cards on a quiet ground, one thought after the other | A place as the ground, glass on top, everything to tap | Scrolling tells the story, the product shows itself |
 | Suits | Law firms, authorities, expert topics, many subpages | Crafts, practices, restaurants, services | Apps, devices, processes one can demonstrate |
 | Needs | Nothing | Good photos of its own, by day and by night | The photos, and a story in three to five acts |
-| Weighs, compressed | 63 KB | 325 KB | 295 KB |
+| Weighs, compressed | 63 KB | 420 KB | 293 KB |
 | Live | [Demo](https://glasskit-web.jungherz.com/demo/) | [Demo](https://glasskit-web.jungherz.com/demo/photo/), [a workshop](https://glasskit-web.jungherz.com/demo/workshop/) | [Demo](https://glasskit-web.jungherz.com/demo/scene/) |
 
 **Which one?** The first yes decides: People come for one piece of information, or
@@ -218,7 +218,7 @@ to the diagrams too; patterns and rules are in SKILL.md (§2b).
 ## 📝 Blog (opt-in)
 
 Articles live as Markdown in `src/content/blog/` (frontmatter: title,
-description, pubDate, author) — overview at `/blog/`, RSS at `/rss.xml`, linked
+description, pubDate, author, and a `cover` if there is a photo) — overview at `/blog/`, RSS at `/rss.xml`, linked
 in the header nav and footer. **Only keep it active for projects that will
 actually publish**; the removal steps are in SKILL.md.
 
@@ -226,6 +226,8 @@ Page transitions (e.g. home → article) use native **cross-document view
 transitions** (`@view-transition`, CSS-only): a smooth transition in supporting
 browsers, normal navigation everywhere else, disabled with
 `prefers-reduced-motion`.
+Cards with a photo grow into their page and fold back on the way back, in the blog as
+in the references (`src/content/cases/`, one folder per language).
 
 ## 🌍 Multilingual (opt-in)
 

@@ -1,0 +1,44 @@
+---
+/**
+ * Referenzen mit Foto: Jede Karte ist ein Bild mit einer Glasscheibe darauf, und wer
+ * sie antippt, sieht sie in ihre Seite wachsen (scene/Grow.astro auf beiden Seiten).
+ * Die erste hat die Hauptrolle.
+ *
+ * Inhalte kommen aus der Sammlung `cases` (src/content/cases/<sprache>/*.md). Die
+ * Seite mit dieser Sektion braucht <Grow slot="head" />.
+ */
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import '../styles/scene.css';
+import '../styles/grow.css';
+import '../styles/scene-cases.css';
+import Pair from './scene/Pair.astro';
+import { defaultLang, href, pathLang } from '../data/site';
+
+type Words = string | [string, string];
+interface Props { id?: string; head?: Words; lead?: Words }
+const {
+  id = 'referenzen',
+  head = 'Drei, die ihr Papier los sind.',
+  lead = 'Mit Uhr und Zähler nachgemessen. Tipp eine an, dahinter steht, wie es ging.',
+} = Astro.props;
+const lang = pathLang(Astro.url.pathname);
+const cases = (await getCollection('cases', (one) => one.id.startsWith(`${lang}/`))).sort((a, b) => a.data.order - b.data.order);
+const to = (one: string) => href(`${lang === defaultLang ? '' : `/${lang}`}/cases/${one.split('/')[1]}/`);
+---
+<section class="glw-cases" id={id}>
+  <div class="glw-container">
+    <header class="glw-cases__head"><h2 class="glw-title"><Pair of={head} /></h2><p><Pair of={lead} /></p></header>
+    <div class="glw-cases__grid">
+      {cases.map((one) => (
+        <article class="glw-plate glw-plate--card glw-on-photo" data-grow style={one.data.focus && `--focus: ${one.data.focus}`}>
+          <Image src={one.data.photo} alt="" loading="lazy" />
+          <div class="glw-plate__say glw-pane">
+            <p class="glw-cases__metric"><b>{one.data.metric}</b>{one.data.label}</p>
+            <h3><a href={to(one.id)}>{one.data.client}</a></h3>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

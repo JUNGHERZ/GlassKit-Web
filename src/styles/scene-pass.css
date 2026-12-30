@@ -1,0 +1,29 @@
+/* ============================================================
+   Logos unter der Linse (LogoPass.astro)
+   ============================================================ */
+.glw-pass { --lens: clamp(210px, 23vw, 300px); --high: 112px; position: relative; padding: clamp(44px, 8vh, 84px) 0; overflow-x: clip; }
+.glw-pass__label { margin: 0 0 18px; font-size: 17px; font-weight: 560; letter-spacing: -0.01em; text-align: center; color: var(--gl-color-text-muted); }
+.glw-pass__strip { container-type: inline-size; position: relative; display: grid; align-items: center; height: var(--high); }
+/* Unter der Linse ist die leise Reihe ausgespart: Wer durch eine Lupe schaut, sieht dort nur das Große. */
+.glw-pass__far { --edge: calc(var(--lens) / 2 - 10px); --fade: linear-gradient(90deg, transparent, #000 14% calc(50% - var(--edge)), transparent 0 calc(50% + var(--edge)), #000 0 86%, transparent); opacity: 0.5; overflow: clip; -webkit-mask: var(--fade); mask: var(--fade); }
+.glw-pass__track { display: flex; width: max-content; animation: glw-pass 44s linear infinite; }
+.glw-pass__track > div { display: flex; align-items: center; }
+.glw-pass__track span { display: flex; align-items: center; margin-inline-end: clamp(44px, 6vw, 92px); font-size: clamp(22px, 2.1vw, 29px); line-height: 1.3; white-space: nowrap; color: var(--gl-color-text-heading); opacity: 1; }
+.glw-pass__track svg { height: 1.3em; width: auto; }
+@keyframes glw-pass { to { translate: -50% 0; } }
+/* Die Linse: Glas über der leisen Reihe, darin dieselbe Reihe noch einmal, größer. */
+.glw-pass__lens { position: absolute; left: 50%; top: 0; width: var(--lens); height: var(--high); margin-left: calc(var(--lens) / -2); border-radius: 99px; overflow: clip; border: 1px solid var(--gl-float-border, var(--gl-border-medium)); background: var(--gl-float-sheen, var(--gl-surface-3)); -webkit-backdrop-filter: blur(22px) var(--gl-float-dim, brightness(1)); backdrop-filter: blur(22px) var(--gl-float-dim, brightness(1)); box-shadow: var(--gl-shadow-card), var(--gl-float-rim, 0 0 transparent); }
+.glw-pass__near { position: absolute; left: calc(var(--lens) / 2 - 50cqw - 1px); top: 0; display: grid; align-items: center; width: 100cqw; height: 100%; scale: 1.34; }
+.glw-pass__stop { position: absolute; right: max(20px, (100% - 1160px) / 2 + 32px); top: 50%; display: grid; place-items: center; width: 46px; height: 46px; margin-top: -8px; border-radius: 50%; cursor: pointer; opacity: 0.001; transition: opacity 0.25s; }
+.glw-pass:hover .glw-pass__stop, .glw-pass__stop:has(:focus-visible), .glw-pass__stop:has(:checked) { opacity: 1; }
+@media (hover: none) { .glw-pass__stop { opacity: 1; } }
+.glw-pass__stop:has(:focus-visible) { outline: 2px solid var(--gl-focus-ring); outline-offset: 3px; }
+.glw-pass__stop svg { width: 20px; height: 20px; fill: none; stroke: var(--gl-color-text); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .glw-pass__stop .go { fill: var(--gl-color-text); stroke-width: 1.6; }
+.glw-pass__stop:not(:has(:checked)) .go, .glw-pass__stop:has(:checked) .hold { display: none; }
+.glw-pass:has(.glw-pass__stop :checked) .glw-pass__track { animation-play-state: paused; }
+@media (max-width: 700px) { .glw-pass { --lens: 230px; --high: 92px; } .glw-pass__stop { right: 50%; top: auto; bottom: 0; margin-right: -23px; } .glw-pass { padding-bottom: 72px; } }
+@media (prefers-reduced-motion: reduce) {
+  .glw-pass__track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; } .glw-pass__track > div + div, .glw-pass__lens, .glw-pass__stop { display: none; }
+  .glw-pass__track > div { flex-wrap: wrap; justify-content: center; gap: 14px 0; } .glw-pass__strip { height: auto; } .glw-pass__far { opacity: 0.8; -webkit-mask: none; mask: none; } .glw-pass__track span { margin-inline: 22px; }
+}
+@media print { .glw-pass__lens, .glw-pass__stop { display: none; } .glw-pass__track { animation: none; } .glw-pass__far { -webkit-mask: none; mask: none; } }

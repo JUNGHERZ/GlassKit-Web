@@ -1,0 +1,17 @@
+/* ============================================================
+   Referenzen mit Foto (CasesPhoto.astro): eine große, zwei daneben
+   ============================================================ */
+.glw-cases { padding: clamp(80px, 13vh, 140px) 0; scroll-margin-top: 0; }
+.glw-cases__head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 12px 48px; margin-bottom: clamp(24px, 4.5vh, 44px); }
+.glw-cases__head p { margin: 0; padding-bottom: 0.7em; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--gl-color-text-muted); text-wrap: pretty; }
+.glw-cases__grid { display: grid; grid-template: repeat(2, minmax(290px, 1fr)) / minmax(0, 1.42fr) minmax(0, 1fr); gap: clamp(14px, 1.6vw, 22px); }
+.glw-cases__grid > :first-child { grid-row: span 2; }
+.glw-cases__metric { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5em; margin: 0 !important; font-size: 17px; font-weight: 620; }
+.glw-cases__metric b { font-size: clamp(30px, 2.7vw, 40px); font-weight: 720; letter-spacing: -0.04em; line-height: 1.1; color: var(--gl-color-text-heading); }
+.glw-cases__grid > :first-child .glw-cases__metric b { font-size: clamp(42px, 5.2vw, 76px); }
+.glw-cases__grid h3 { font-size: 17px; font-weight: 560; letter-spacing: -0.01em; color: var(--gl-color-text); }
+@media (max-width: 860px) {
+  .glw-cases__head, .glw-cases__grid { grid-template: none; } .glw-cases__head p { padding: 0; }
+  .glw-cases .glw-container { padding-inline: 14px; } .glw-cases__head { padding-inline: 6px; }
+  .glw-cases__grid > * { min-height: min(58vw, 380px); } .glw-cases__grid > :first-child { grid-row: auto; min-height: min(104vw, 560px); }
+}

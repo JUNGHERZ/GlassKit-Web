@@ -3,6 +3,7 @@ title: 'Warum PDF/A? Das Archivformat in drei Minuten erklärt'
 description: 'LUMEN legt jeden Scan als PDF/A ab. Was hinter dem Format steckt, warum Behörden es fordern und was es von normalen PDFs unterscheidet.'
 pubDate: 2026-05-28
 author: 'Tim Krüger'
+cover: '../../assets/photos/forest-day.webp'
 ---
 
 Wer Dokumente für Jahrzehnte aufbewahrt, hat ein Problem: Software altert schneller als Papier. PDF/A ist die Antwort darauf – ein ISO-genormtes Unterformat von PDF, gebaut für genau einen Zweck: **dass die Datei in 30 Jahren noch exakt so aussieht wie heute.**

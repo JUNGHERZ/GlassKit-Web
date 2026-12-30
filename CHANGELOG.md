@@ -10,6 +10,39 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.14.0] – 2026-12-30
+
+Four more sections for the looks `photo` and `scene`, about the people around a product: customers, references, voices, the team. And cards that grow into the page behind them, in the references as in the blog.
+
+### Added
+
+- **`CasesPhoto`:** references with a photo. Tap one, and the card grows into its page; go back, and it folds into its place again. The stories lie in `src/content/cases/`, one folder per language, and have pages of their own: [a trolley with flowers](https://glasskit-web.jungherz.com/demo/cases/stadtwerke/), [a staircase](https://glasskit-web.jungherz.com/demo/cases/kanzlei/), [a box and a cat](https://glasskit-web.jungherz.com/demo/cases/fotografin/).
+- **`TeamPhoto`:** people with photos, the name plate is glass. Whoever is chosen gets more room and says a sentence, without a script. LUMEN shows its office dogs, nobody should lend their face to an example.
+- **`QuotePhoto`:** voices on panes of glass in front of a photo across the window. Swipe, scroll, or use the arrow keys ([#13](https://github.com/JUNGHERZ/GlassKit-Web/issues/13)).
+- **`LogoPass`:** customers' names pass under a lens, quiet outside, large and clear beneath the glass. Pure CSS, and so is the button that stops it.
+- **`Grow`** and `grow.js`, 32 lines, for cards of your own that grow into their page. Browser transitions do the work, the script gives the two parts one name while they are on their way. Firefox changes the page as ever.
+- **The blog knows covers.** With `cover` in its frontmatter a post has a photo, on its card and at the head of the article. Without one everything is as before.
+- **`BaseLayout` has a slot `head`** for what only one page needs there.
+
+### Changed
+
+- **LUMEN's customer is Stadtwerke Auental,** in every section. A town called Ahlen exists, and it has municipal utilities.
+- **The photos of the living room weigh almost a third less,** 88 KB instead of 126 by day.
+
+Measured on the drawn pixels, at 1440 and 390 px in both themes: every text of the new sections reads 4.5:1 or more. The way of a card into its page and back was watched frame by frame in Chrome 159. The start page weighs 420 KB with a photo, 293 KB as a stage and 63 KB calm.
+
+### For derived projects
+
+- **Nothing to do for a calm site.** `site.css`, `site.js` and the guards are unchanged. Take `SKILL.md`.
+- **A blog that wants covers** takes `src/scripts/grow.js`, `src/components/scene/Grow.astro`, `src/styles/grow.css` and `src/styles/scene.css`, the field `cover` in `src/content.config.ts`, the slot `head` in `BaseLayout.astro`, and the two pages in `src/pages/blog/`. SKILL.md §3b has the rest.
+- **For references** see SKILL.md §3b, at the end.
+
+### Template state at 1.14.0
+
+Astro 5 · GlassKit ^1.52.1 · 33 sections in three looks · references with pages of their own · the blog with covers · 201 tests · everything else as at 1.13.0.
+
+---
+
 ## [1.13.0] – 2026-12-30
 
 Four more sections for the looks `photo` and `scene`: tiles to operate, the way of a thing through its steps, a thing taken apart, and figures that show how they came about. Each has its calm counterpart as before, and none comes to an existing site by itself.

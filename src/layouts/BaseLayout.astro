@@ -81,6 +81,8 @@ const skipLabel = (code: string) => skipLabels[code] ?? skipLabels.en;
         root.setAttribute('data-path-lang', altLangs.indexOf(seg) > -1 ? seg : defaultLang);
       })();
     </script>
+    {/* Was nur eine Seite im Kopf braucht, z. B. scene/Grow.astro */}
+    <slot name="head" />
   </head>
   <body>
     {/* id="top" (Ziel der Brand-Links) muss auf dem scrollenden Inhalt liegen —

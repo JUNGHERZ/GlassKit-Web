@@ -17,8 +17,8 @@ const server = spawn(process.execPath, ['scripts/assemble-site.mjs', '--serve', 
 const up = async () => { for (let i = 0; i < 50; i += 1) { try { if ((await fetch(home)).ok) return; } catch { /* noch nicht */ } await new Promise((r) => setTimeout(r, 100)); } throw new Error('Server startet nicht'); };
 const cube = /<svg class="cube".*?<\/svg>/s.exec(readFileSync('site/index.html', 'utf8'))[0];
 const WORDS = {
-  de: ['Ganze Websites <br>aus Glas', '29 Sektionen in drei Fassungen. Astro-Vorlage, zweisprachig, hell und dunkel.', ['Ruhig', 'Mit Foto', 'Als Bühne'], ''],
-  en: ['Whole websites <br>made of glass', '29 sections in three looks. An Astro template in two languages, light and dark.', ['Calm', 'With a photo', 'As a stage'], 'en/'],
+  de: ['Ganze Websites <br>aus Glas', '33 Sektionen in drei Fassungen. Astro-Vorlage, zweisprachig, hell und dunkel.', ['Ruhig', 'Mit Foto', 'Als Bühne'], ''],
+  en: ['Whole websites <br>made of glass', '33 sections in three looks. An Astro template in two languages, light and dark.', ['Calm', 'With a photo', 'As a stage'], 'en/'],
 };
 const card = (lang, theme, wide, title) => {
   const [head, text, looks, path] = WORDS[lang];

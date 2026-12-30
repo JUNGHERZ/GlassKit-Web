@@ -1,0 +1,6 @@
+---
+/** EN-Sprachzweig von CasesPhoto.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Photo from '../CasesPhoto.astro';
+type Props = Partial<Parameters<typeof Photo>[0]>;
+---
+<Photo id="cases" head="Three who are rid of their paper." lead="Measured by clock and counter. Tap one, and behind it stands how it went." {...Astro.props} />

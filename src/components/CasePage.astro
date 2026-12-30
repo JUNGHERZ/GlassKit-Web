@@ -1,0 +1,34 @@
+---
+/** Die Seite hinter einer Referenz: der Kopf ist die Karte, größer. Für alle Sprachen. */
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import '../styles/scene.css';
+import '../styles/grow.css';
+import { defaultLang, href, pathLang } from '../data/site';
+
+interface Props { entry: CollectionEntry<'cases'> }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const lang = pathLang(Astro.url.pathname), t = (de: string, en: string) => (lang === 'en' ? en : de), root = lang === defaultLang ? '' : `/${lang}`;
+const all = (await getCollection('cases', (one) => one.id.startsWith(`${lang}/`))).sort((a, b) => a.data.order - b.data.order);
+const next = all[(all.findIndex((one) => one.id === entry.id) + 1) % all.length];
+const { client, title, metric, label, description, photo, focus } = entry.data;
+---
+<header class="glw-grown">
+  <div class="glw-plate glw-on-photo" id="grown" style={focus && `--focus: ${focus}`}>
+    <Image src={photo} alt="" loading="eager" fetchpriority="high" />
+    <div class="glw-plate__say glw-pane"><p class="glw-plate__meta">{client}</p><h1>{title}</h1><p>{description}</p></div>
+  </div>
+</header>
+<div class="glw-container glw-told">
+  <div class="glass-prose glw-prose glw-prose--article"><Content /></div>
+  <aside class="glw-told__side">
+    <p class="glw-told__fact glw-pane" style="margin: 0"><b>{metric}</b><span>{label}</span></p>
+    <article class="glw-plate glw-plate--card glw-on-photo glw-told__next" data-grow style={next.data.focus && `--focus: ${next.data.focus}`}>
+      <Image src={next.data.photo} alt="" loading="lazy" />
+      <div class="glw-plate__say glw-pane"><p class="glw-plate__meta">{t('Die Nächste', 'Next one')}</p><h2><a href={href(`${root}/cases/${next.id.split('/')[1]}/`)}>{next.data.title}</a></h2></div>
+    </article>
+  </aside>
+  <p class="glw-told__back" style="margin: 0"><a class="glass-btn glass-btn--tertiary glass-btn--auto" href={href(`${root}/photo/${t('#referenzen', '#cases')}`)}>{t('← Alle Referenzen', '← All references')}</a></p>
+</div>

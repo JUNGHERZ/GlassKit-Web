@@ -310,8 +310,8 @@ test.describe('Ohne JavaScript', () => {
 });
 
 test('Zahlen mit Beleg: Sektionen, Skriptgröße, Prüfungen und Version stimmen', async ({ page }) => {
-  // Sektionen: eine je Datei, dazu Blog und Fehlerseite. Keine Sektionen sind Zeichen, Umschalter, Wand und Gerüst.
-  const parts = readdirSync('src/components').filter((name) => name.endsWith('.astro') && !/^(BrandMark|LanguageSwitcher|Wall|Story)\./.test(name)).length + 2;
+  // Sektionen: eine je Datei, dazu Blog und Fehlerseite. Keine Sektionen sind Zeichen, Umschalter, Wand, Gerüst und die Seite hinter einer Referenz.
+  const parts = readdirSync('src/components').filter((name) => name.endsWith('.astro') && !/^(BrandMark|LanguageSwitcher|Wall|Story|CasePage)\./.test(name)).length + 2;
   // Skripte der größten Fassung, gepackt
   const scripts: Promise<Buffer>[] = [];
   page.on('response', (r) => { if (r.url().endsWith('.js')) scripts.push(r.body()); });

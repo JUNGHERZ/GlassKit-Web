@@ -64,7 +64,7 @@ two of them, show both to the user and wait for the choice.** Never decide alone
 | Suits | Law firms, authorities, expert topics, many subpages, returning visitors | Crafts, practices, restaurants, services | Apps, devices, processes one can demonstrate |
 | Leave it if | the product would explain itself if one could see it | there are only stock photos | the same people come back every week, or nobody writes the story |
 | Needs | nothing | good photos of its own: each place by day and by night, from the same spot | the photos, and a story in three to five acts (§3c) |
-| Weighs (start page, compressed) | 63 KB | 325 KB, 243 of them photos | 295 KB, 214 of them photos |
+| Weighs (start page, compressed) | 63 KB | 420 KB, 335 of them photos | 293 KB, 211 of them photos |
 
 **Three questions, the first yes decides:**
 
@@ -88,6 +88,10 @@ and against both, and what each still needs from them.
 | Steps, integrations | `<Process />`, `<Flow />` | `<ProcessScene />` | `<ProcessScene />` |
 | Showcase | `<Showcase />` | `<ShowcaseScene play="click" />` | `<ShowcaseScene />` |
 | Figures | `<Stats />` | `<StatsScene />` | `<StatsScene />` |
+| Logos | `<LogoStrip />` | `<LogoPass />` | `<LogoPass />` |
+| References | `<Cases />` | `<CasesPhoto />` | `<CasesPhoto />` |
+| Voices | `<Quote />` | `<QuotePhoto />` | `<QuotePhoto />` |
+| Team | `<Team />` | `<TeamPhoto />` | `<TeamPhoto />` |
 | Prices | `<Pricing />` | `<PricingPick />` | `<PricingPick />` |
 | Contact | `<Contact />` | `<ContactPick />` | `<ContactPick />` |
 | All others | one version, fits all three | | |
@@ -216,6 +220,10 @@ scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm
 | `ProcessScene` | Steps and integrations in one drawing: three ways in, a line with the steps, three ways out, and an object on its way | The object sticks to the middle of the window (`position: sticky`), the line is drawn as far as it has come, `chips` leave the object and land in the step. Props `b2c`, `b2b` (`null` for one audience) with `head`, `lead`, `from`, `steps`, `tags`, `to`; signs by name (`mail`, `box`, `camera`, `ruler`, …). Another object goes into the slot `sheet`, in the format of A4, and may read `--t`, which counts the steps: `oak/Sketch.astro` becomes a table that way |
 | `ShowcaseScene` | One thing taken apart into four layers, each with its name beside it | `play="scroll"` opens it as it passes, `play="click"` lets one tap a name, and its layer steps forward. Own layers in the slots `layer-1` (top) to `layer-4`; what they mean stands in `layers`. No blurred glass on a tilted layer, not every browser draws it |
 | `StatsScene` | Figures that roll up and show how they came about | `figures[]`: `value` as text, `columns` for the way there, `parts` for shares, `down` for the one that falls out, `source` where it comes from. A figure without a source is left out. Charts are GlassKit's `.glass-columns` and `.glass-distribution`, `alt` names their values |
+| `LogoPass` | Customers' names pass under a lens: quiet outside, large and clear under the glass | `names[]` as text with a `look`, or an SVG in `mark`. The two rows are one and the same and run in step; pure CSS, the button to stop it as well (WCAG 2.2.2 asks for one) |
+| `CasesPhoto` | References with a photo, the first in the leading part. A tapped card grows into its page and folds back on the way back | From the collection `cases` (below). The page needs `<Grow slot="head" />` |
+| `QuotePhoto` | Voices on panes of glass in front of one photo across the window | `b2c[]`, `b2b[]` (`null` for one audience). Several: one swipes, scrolls or uses the arrow keys (scroll snap, dots where the browser has them). One alone stands in the middle |
+| `TeamPhoto` | People with photos, the name plate is glass. Whoever is chosen gets more room and says a sentence | `people[]`. Photos square or upright from 440 px, the face in the upper third. The demo shows LUMEN's office dogs: nobody should lend their face to an example. No photos → `Team` |
 | `PricingPick` | Prices to choose from: period and plan are radio buttons, the digits roll, the choice is in the form | No script. Plans in `sets[]`, one entry per audience, or one entry for a single audience; `month` and `year` as text of the same length, so that every digit keeps its reel. The photos show one room by day, in the evening, and in the evening with the lamp on (`lamp`, may be `null`) |
 | `ContactPick` | The short form at the end of the way: the chosen plan is already there, the answer appears in the same place | Sends to `contactForm` in site.ts like `Contact`, same honeypot. One per page (its id is `contact-form`), and never together with `Contact`, both are `#kontakt`. `plans={null}` on a page without prices. A sentence names the privacy policy instead of a checkbox: an enquiry has to inform, not to ask. Where a project does need consent (newsletter, advertising), take the checkbox from `Contact` |
 | `LogoStrip` | Social proof wordmarks | Text-only, styled via `glw-wordmark--*` variants |
@@ -438,6 +446,11 @@ template's sections and for the project's own.
 - *The way of the finger.* What one has to read gets at least half a window of
   scrolling, and nothing moves faster than about twice the finger. A picture inside the
   page never scrolls along at a pace of its own: it stands still, or it plays on a click.
+- *From page to page.* `grow.js` lets a card grow into its page. Card and head of the page
+  are built alike, a photo with a pane of glass (`.glw-plate`), so one name for both
+  will do. Mark the card with `data-grow`, the head with `id="grown"`, and put
+  `<Grow slot="head" />` in the page with the cards, `<Grow slot="head" page />` in the
+  one behind. The names are there only while it runs. Firefox changes the page as ever.
 - *The calm version comes first.* A stage plays only under `.js` and
   `@media screen and (prefers-reduced-motion: no-preference)`. What stands outside
   is what people see without JavaScript, with reduced motion and on paper: write it
@@ -626,14 +639,26 @@ object comes to mind, the content is a list, and a list belongs in `Features`.
 **Blog (opt-in):** posts are Markdown files in `src/content/blog/` rendered through
 `glass-prose glw-prose glw-prose--article` — GlassKit's prose rules underneath, the
 article modifier on top (larger headings, primary list markers, hover-only link
-underlines, serif pull-quote, bordered code). Only ship it for clients who will actually publish. To REMOVE
-the blog: delete `src/content/`, `src/content.config.ts`, `src/pages/blog/`,
+underlines, serif pull-quote, bordered code). With a `cover` in its frontmatter a post
+has a photo: its card in the overview grows into the head of the article (§3 Scenes,
+*From page to page*). Without one it is a card with text, as before. Only ship the
+blog for clients who will actually publish. To REMOVE it: delete `src/content/blog/`
+and its collection in `src/content.config.ts`, `src/pages/blog/`,
 `src/pages/rss.xml.ts`, the RSS `<link>` in BaseLayout, the three "Blog" links
 (desktop nav + mobile panel in SiteHeader, product column in SiteFooter), the blog
 block in `src/pages/llms.txt.ts` (getCollection import + posts section + the
 `/blog/` entry in `mainPages[]`), and the blog entries in `tests/smoke.spec.ts`
 (blog paths in the `pages` list, the navigation test's blog steps, the RSS and
 `## Blog-Artikel` assertions).
+
+**References (opt-in):** each is a Markdown file per language with the same name,
+`src/content/cases/de/kanzlei.md` and `en/kanzlei.md`: `client`, `title`, `metric`,
+`label`, `description`, `photo`, `focus`, `order`, then the story in 100 to 200 words:
+before, what has changed, after, with one figure and how it was measured.
+`CasesPhoto` shows the cards, `CasePage` the pages under `/cases/`. To REMOVE them:
+`src/content/cases/` and its collection, `src/pages/cases/` (and in `en/`),
+`CasesPhoto.astro`, `CasePage.astro`, `scene-cases.css`, and the two paths in
+`tests/smoke.spec.ts`. `grow.css` and `Grow.astro` stay as long as the blog has covers.
 
 ## 4. Rules
 
@@ -708,7 +733,8 @@ Server-side: always re-check the `botcheck` field (client check alone is bypassa
      `home="…"` and without `<Looks />`. Delete the other pages, then what nothing
      imports any more: for `calm` that is `Wall`, `HeroScene`, `HeroPhoto`, `Story`,
      `FeatureScene`, `BentoPick`, `ProcessScene`, `ShowcaseScene`, `StatsScene`,
-     `PricingPick`, `ContactPick` (each also in `en/`), `components/scene/`,
+     `LogoPass`, `CasesPhoto`, `CasePage`, `QuotePhoto`, `TeamPhoto`,
+     `PricingPick`, `ContactPick` (each also in `en/`), the references (§3b, end), `components/scene/`,
      `components/lumen/`, `components/oak/`, `oak.css`, `scene*.css`, `lumen*.css`,
      `looks.css`, `scene.js`, `contact-pick.js`, `assets/photos/` and
      `tests/scenes.spec.ts`. `HeroScene` imports LUMEN's app for its empty slot: drop
@@ -1010,7 +1036,8 @@ of the update, and it goes section by section.
    | everything | `src/styles/scene.css`, `src/scripts/scene.js`, `src/components/scene/Ground.astro`, `src/components/Wall.astro` |
    | `HeroPhoto` | `src/components/HeroPhoto.astro`, `src/styles/scene-photo.css` |
    | `HeroScene` | `src/components/HeroScene.astro`, `src/styles/scene-hero.css`; drop its import of `LumenApp`, the project's product goes into the slot `device` |
-   | tiles, a way, layers, figures | `BentoPick.astro` with `scene-tiles.css` · `ProcessScene.astro` with `scene-path.css` · `ShowcaseScene.astro` with `scene-apart.css` · `StatsScene.astro` with `scene-figures.css`; all of them `src/components/scene/Pair.astro`. They show LUMEN's papers (`lumen/Paper.astro`, `lumen.css`) until the project puts its own thing there |
+   | tiles, a way, layers, figures | `BentoPick.astro` with `scene-tiles.css` · `ProcessScene.astro` with `scene-path.css` · `ShowcaseScene.astro` with `scene-apart.css` · `StatsScene.astro` with `scene-figures.css` · `LogoPass.astro` with `scene-pass.css` · `QuotePhoto.astro` with `scene-voices.css` · `TeamPhoto.astro` with `scene-crew.css` and `grow.css`; all of them `src/components/scene/Pair.astro`. They show LUMEN's papers (`lumen/Paper.astro`, `lumen.css`) until the project puts its own thing there |
+   | cards that grow into their page | `src/scripts/grow.js`, `src/components/scene/Grow.astro`, `src/styles/grow.css`, the slot `head` in BaseLayout; for references `CasesPhoto.astro`, `CasePage.astro`, `scene-cases.css`, `src/pages/cases/` and the collection |
    | a story | `src/components/Story.astro`, `src/styles/scene-story.css`; read `FeatureScene.astro` and `lumen-story.css` with `git show`, as an example (§3c) |
    | `PricingPick`, `ContactPick` | both components, `src/styles/scene-pricing.css`, `src/scripts/contact-pick.js`; `ContactPick` reads `contactForm` from the project's site.ts |
    | tests | `tests/scenes.spec.ts`, keep what fits the sections taken |

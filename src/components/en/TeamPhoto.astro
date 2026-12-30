@@ -1,0 +1,17 @@
+---
+/** EN-Sprachzweig von TeamPhoto.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Photo from '../TeamPhoto.astro';
+import emma from '../../assets/photos/dog-emma.webp';
+import kibu from '../../assets/photos/dog-kibu.webp';
+import olina from '../../assets/photos/dog-olina.webp';
+import pina from '../../assets/photos/dog-pina.webp';
+import theo from '../../assets/photos/dog-theo.webp';
+type Props = Partial<Parameters<typeof Photo>[0]>;
+---
+<Photo head="Who really runs the place." lead="Six people build LUMEN. These five make sure they go outside now and then." more="More about" people={[
+  { photo: emma, name: 'Emma', role: 'Reception', say: 'Knows every step in the corridor. And every paper bag.' },
+  { photo: olina, name: 'Olina', role: 'Data protection', say: 'One ear is always up.' },
+  { photo: kibu, name: 'Kibu', role: 'Quality', say: 'Checks everything twice. Above all sandwiches.' },
+  { photo: pina, name: 'Pina', role: 'Customer happiness', say: 'Greets you as if you had been away for three weeks.' },
+  { photo: theo, name: 'Theo', role: 'Archive', say: 'Eleven years on the job. Still knows where everything is.' },
+]} {...Astro.props} />

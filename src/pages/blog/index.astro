@@ -1,5 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import '../../styles/scene.css';
+import '../../styles/grow.css';
+import Grow from '../../components/scene/Grow.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { siteName, href } from '../../data/site';
 
@@ -9,6 +13,7 @@ const posts = (await getCollection('blog')).sort(
 const fmt = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <BaseLayout title={`Blog – ${siteName}`} description="Praxis-Wissen rund um papierloses Arbeiten, Archivierung und Dokumenten-Workflows." translated={false}>
+  <Grow slot="head" />
   <section class="glw-section glw-page">
     <div class="glw-container">
       <div class="glw-center">
@@ -17,8 +22,17 @@ const fmt = (d: Date) => d.toLocaleDateString('de-DE', { day: 'numeric', month: 
         <p class="glw-lead">Anleitungen und Hintergründe aus der Praxis – etwa einmal im Monat neu.</p>
       </div>
 
-      <div class="glw-postlist">
-        {posts.map((post) => (
+      <div class:list={['glw-postlist', posts.some((post) => post.data.cover) && 'glw-postlist--plates']}>
+        {posts.map((post) => post.data.cover ? (
+          <article class="glw-plate glw-plate--card glw-on-photo" data-grow>
+            <Image src={post.data.cover} alt="" loading="lazy" />
+            <div class="glw-plate__say glw-pane">
+              <p class="glw-plate__meta">{fmt(post.data.pubDate)} · {post.data.author}</p>
+              <h2><a href={href(`/blog/${post.id}/`)}>{post.data.title}</a></h2>
+              <p class="glw-plate__more">{post.data.description}</p>
+            </div>
+          </article>
+        ) : (
           <article class="glass-card glw-post-card">
             <span class="glw-post-card__meta">{fmt(post.data.pubDate)} · {post.data.author}</span>
             <h2><a href={href(`/blog/${post.id}/`)}>{post.data.title}</a></h2>

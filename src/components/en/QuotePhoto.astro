@@ -1,0 +1,14 @@
+---
+/** EN-Sprachzweig von QuotePhoto.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Photo from '../QuotePhoto.astro';
+type Props = Partial<Parameters<typeof Photo>[0]>;
+---
+<Photo id="voices" label="Voices" b2c={[
+  { say: 'My wife asked where the folders were. I said: gone. She cried. For joy, I think.', name: 'Jonas Wolf', role: 'Auental' },
+  { say: 'I photographed ten years of paper in one weekend. On Monday I did not know what to do with myself.', name: 'Lena Martens', role: 'Photographer, Leipzig' },
+  { say: 'The warranty of the washing machine had three days left. LUMEN knew that. I did not.', name: 'Ayla Wirth', role: 'Bremen' },
+]} b2b={[
+  { say: 'Three days became four hours. The trolley for the post stands in the foyer now, with flowers on it.', name: 'Dr Anna Weber', role: 'Head of IT, Stadtwerke Auental' },
+  { say: 'The audit was about a receipt from 2019. Nine seconds. The auditor leaned back.', name: 'Henrik Brandt', role: 'Brandt & Söhne' },
+  { say: 'After a week the department had forgotten that there was a program. Software cannot achieve more than that.', name: 'Murat Aydin', role: 'KURO Studio' },
+]} {...Astro.props} />

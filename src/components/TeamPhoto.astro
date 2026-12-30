@@ -1,0 +1,49 @@
+---
+/**
+ * Das Team mit Fotos, das Namensschild ist Glas. Wen man antippt oder ansieht, der
+ * bekommt mehr Platz und sagt einen Satz; am Telefon wischt man durch. Ohne Skript.
+ *
+ * Fotos: hochkant oder quadratisch, ab 440 px, das Gesicht im oberen Drittel. Die
+ * hier sind die Bürohunde von LUMEN, weil es LUMEN nicht gibt und niemand für ein
+ * Beispiel sein Gesicht hergeben soll.
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import '../styles/scene.css';
+import '../styles/grow.css';
+import '../styles/scene-crew.css';
+import Pair from './scene/Pair.astro';
+import emma from '../assets/photos/dog-emma.webp';
+import kibu from '../assets/photos/dog-kibu.webp';
+import olina from '../assets/photos/dog-olina.webp';
+import pina from '../assets/photos/dog-pina.webp';
+import theo from '../assets/photos/dog-theo.webp';
+
+type Words = string | [string, string];
+interface Props { id?: string; head?: Words; lead?: Words; more?: string; people?: { photo: ImageMetadata; name: string; role: Words; say: Words }[] }
+const {
+  id = 'team',
+  head = 'Wer hier wirklich das Sagen hat.',
+  lead = ['LUMEN wird von sechs Menschen gebaut. Die fünf hier passen auf, dass sie zwischendurch vor die Tür gehen.', 'LUMEN wird von sechs Menschen gebaut. Die fünf hier passen auf, dass sie zwischendurch vor die Tür gehen.'],
+  more = 'Mehr über',
+  people = [
+    { photo: emma, name: 'Emma', role: 'Empfang', say: 'Kennt jeden Schritt im Flur. Und jede Tüte.' },
+    { photo: olina, name: 'Olina', role: 'Datenschutz', say: 'Ein Ohr ist immer oben.' },
+    { photo: kibu, name: 'Kibu', role: 'Qualität', say: 'Prüft alles zweimal. Vor allem Brötchen.' },
+    { photo: pina, name: 'Pina', role: 'Kundenglück', say: ['Freut sich über dich, als wärst du drei Wochen weg gewesen.', 'Freut sich über Sie, als wären Sie drei Wochen weg gewesen.'] },
+    { photo: theo, name: 'Theo', role: 'Archiv', say: 'Seit elf Jahren dabei. Weiß noch, wo alles liegt.' },
+  ],
+} = Astro.props;
+---
+<section class="glw-crew" id={id}>
+  <div class="glw-container"><header class="glw-crew__head"><h2 class="glw-title"><Pair of={head} /></h2><p><Pair of={lead} /></p></header></div>
+  <div class="glw-crew__row">
+    {people.map(({ photo, name, role, say }, i) => (
+      <article class="glw-plate glw-crew__one glw-on-photo">
+        <Image src={photo} alt="" loading="lazy" />
+        <label><input class="glw-hidden" type="radio" name={`${id}-one`} checked={i === 1} aria-label={`${more} ${name}`} /></label>
+        <div class="glw-plate__say glw-pane"><h3>{name}</h3><p class="glw-plate__meta"><Pair of={role} /></p><div class="glw-crew__say"><p><Pair of={say} /></p></div></div>
+      </article>
+    ))}
+  </div>
+</section>

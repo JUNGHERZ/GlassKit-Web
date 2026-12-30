@@ -3,6 +3,7 @@ title: 'Digitaler Posteingang im Unternehmen: fünf Schritte zur Einführung'
 description: 'Vom Poststempel zum Workflow: Wie mittelständische Teams ihren Posteingang digitalisieren, ohne die Fachabteilungen zu überfordern.'
 pubDate: 2026-07-01
 author: 'David Roth'
+cover: '../../assets/photos/thumb-door.webp'
 ---
 
 Die meisten Digitalisierungsprojekte scheitern nicht an der Technik, sondern an der Reihenfolge. Nach Dutzenden Einführungen bei Kunden hat sich dieser Fahrplan bewährt.

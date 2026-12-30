@@ -1,0 +1,6 @@
+---
+/** EN-Sprachzweig von LogoPass.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Pass from '../LogoPass.astro';
+type Props = Partial<Parameters<typeof Pass>[0]>;
+---
+<Pass label="In use at" stop="Stop the moving names" {...Astro.props} />

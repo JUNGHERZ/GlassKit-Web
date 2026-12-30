@@ -243,6 +243,88 @@ test.describe('Kacheln, ohne JavaScript', () => {
   });
 });
 
+test('Referenzen und Blog: Karte und Seitenkopf bekommen denselben Namen, und nur unterwegs', async ({ page }) => {
+  // Die Übergänge selbst zeichnet kopfloses Chrome nicht zuverlässig. Hier geht es um das Skript: wer wann einen Namen hat.
+  const travel = (type: 'pageswap' | 'pagereveal', url: string) => page.evaluate(async ([type, url]) => {
+    let done = () => {};
+    const finished = new Promise<void>((r) => { done = r; }), named = () => [...document.querySelectorAll<HTMLElement>('*')].filter((el) => el.style.viewTransitionName).map((el) => `${el.id || el.querySelector('a')?.getAttribute('href')} ${el.style.viewTransitionName}`);
+    if (type === 'pagereveal') Object.defineProperty(navigation, 'activation', { configurable: true, value: { from: { url } } });
+    dispatchEvent(Object.assign(new Event(type), { viewTransition: { finished }, activation: { entry: { url } } }));
+    const during = named();
+    done(); await finished; await new Promise((r) => setTimeout(r));
+    return { during, after: named() };
+  }, [type, new URL(url, page.url()).href] as const);
+
+  for (const [list, target] of [['photo/', 'cases/kanzlei/'], ['en/photo/', 'en/cases/kanzlei/'], ['blog/', 'blog/pdfa-erklaert/']]) {
+    await page.goto(list);
+    const base = new URL('.', page.url()).pathname.replace(/(en\/)?(photo|blog)\/$/, '');
+    const card = { during: [`${base}${target} glw-card`], after: [] };
+    expect(await travel('pageswap', base + target), `${list}: hinein`).toEqual(card);
+    expect(await travel('pagereveal', base + target), `${list}: zurück`).toEqual(card);
+    expect((await travel('pageswap', `${base}impressum/`)).during, 'woanders hin wächst nichts').toEqual([]);
+    await page.goto(target);
+    const head = { during: ['grown glw-card'], after: [] };
+    expect(await travel('pagereveal', base + list), `${target}: angekommen`).toEqual(head);
+    expect(await travel('pageswap', base + list), `${target}: verlassen`).toEqual(head);
+  }
+});
+
+test('Referenzen: Jede Karte führt auf ihre Seite, und die auf die nächste', async ({ page }) => {
+  for (const list of ['photo/', 'en/photo/']) {
+    await page.goto(list);
+    const links = await page.locator('.glw-cases a').evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
+    expect(links).toHaveLength(3);
+    for (const link of links) {
+      const res = await page.goto(link);
+      expect(res?.status()).toBe(200);
+      await expect(page.locator('#grown h1')).toBeVisible();
+      const next = await page.locator('.glw-told__next a').getAttribute('href');
+      expect(links.some((one) => one.endsWith(next!)) && !link.endsWith(next!), `${link} → ${next}`).toBe(true);
+    }
+  }
+});
+
+test('Logos: Unter der Linse läuft dieselbe Reihe im selben Takt, und sie lässt sich anhalten', async ({ page }) => {
+  await page.goto('scene/');
+  await page.locator('.glw-pass').scrollIntoViewIfNeeded();
+  const drift = () => page.evaluate(() => {
+    const strip = document.querySelector('.glw-pass__strip')!.getBoundingClientRect(), middle = strip.left + strip.width / 2;
+    const [far, near] = ['.glw-pass__far', '.glw-pass__near'].map((s) => [...document.querySelectorAll(`${s} span`)].map((el) => { const { left, width } = el.getBoundingClientRect(); return left + width / 2 - middle; }));
+    // Die Linse vergrößert um 1,34: Was draußen im Abstand x liegt, liegt darin bei 1,34 x.
+    return Math.max(...far.map((x, i) => Math.abs(x * 1.34 - near[i])));
+  });
+  for (let i = 0; i < 3; i += 1) { expect(await drift()).toBeLessThan(6); await page.waitForTimeout(150); }
+  await page.locator('.glw-pass__stop input').focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('.glw-pass__track').first()).toHaveCSS('animation-play-state', 'paused');
+  await expect(page.locator('.glw-pass__track').last()).toHaveCSS('animation-play-state', 'paused');
+});
+
+test('Stimmen: Die Pfeiltasten ziehen die nächste Scheibe in die Mitte', async ({ page }) => {
+  for (const audience of ['b2c', 'b2b'] as const) {
+    await page.goto('scene/');
+    await page.locator(`[data-audience-btn="${audience}"]`).click();
+    const row = page.locator(`.glw-voices__row.only-${audience}`);
+    await row.scrollIntoViewIfNeeded();
+    const middle = () => row.locator('figure').evaluateAll((all) => all.findIndex((el) => { const { left, width } = el.getBoundingClientRect(); return Math.abs(left + width / 2 - innerWidth / 2) < 30; }));
+    expect(await middle()).toBe(0);
+    await row.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(middle).toBe(1);
+  }
+});
+
+test('Team: Wer gewählt ist, bekommt Platz und sagt seinen Satz', async ({ page }) => {
+  await page.goto('photo/');
+  const crew = page.locator('.glw-crew__one'), phone = page.viewportSize()!.width < 860;
+  await crew.nth(4).locator('input').focus();
+  await page.keyboard.press('Space');
+  await expect(crew.nth(4).locator('.glw-crew__say')).toHaveCSS('opacity', '1');
+  await expect(crew.nth(0).locator('.glw-crew__say')).toHaveCSS('opacity', phone ? '1' : '0');
+  const width = (i: number) => crew.nth(i).evaluate((el) => el.getBoundingClientRect().width);
+  if (!phone) await expect.poll(async () => (await width(4)) / (await width(0))).toBeGreaterThan(1.7);
+});
+
 test('Eigene Angaben kommen auch im englischen Zweig an', async ({ page }) => {
   await page.goto('en/workshop/');
   await expect(page.locator('#contact h2').first()).toHaveText('Come by.');
@@ -305,7 +387,7 @@ test.describe('Die Bühne steht still und ist vollständig', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const path of ['photo/', 'workshop/', 'scene/']) {
       await page.goto(path);
-      await expect.poll(() => unread(page, ', .glw-acts--pick li:not(:has(:checked)), .glw-apart--pick li:not(:has(:checked))'), { message: path }).toEqual([]);
+      await expect.poll(() => unread(page, ', .glw-acts--pick li:not(:has(:checked)), .glw-apart--pick li:not(:has(:checked)), .glw-crew__one:not(:has(:checked))'), { message: path }).toEqual([]);
     }
     for (const scene of await page.locator('.glw-scene').all()) expect((await scene.boundingBox())!.height).toBeLessThan(page.viewportSize()!.height * 2.4);
   });

@@ -1,0 +1,12 @@
+---
+/**
+ * Karten, die in ihre Seite wachsen (scripts/grow.js). Gehört in den Kopf beider
+ * Seiten: <Grow slot="head" /> auf der mit den Karten, <Grow slot="head" page /> auf
+ * der dahinter. Dort wartet der Browser mit dem ersten Bild, bis #grown gelesen ist.
+ */
+import code from '../../scripts/grow.js?raw';
+interface Props { page?: boolean }
+const { page = false } = Astro.props;
+---
+{page && <link rel="expect" href="#grown" blocking="render" />}
+<script is:inline set:html={code} />
