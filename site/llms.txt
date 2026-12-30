@@ -1,7 +1,7 @@
 # GlassKit Web
 
 > Production-ready Astro template in the GlassKit design language (glassmorphism):
-> 25 sections in three looks (calm, with a photo, as a stage), one codebase for B2C
+> 29 sections in three looks (calm, with a photo, as a stage), one codebase for B2C
 > and B2B audiences, bilingual (DE/EN), SEO, no-JS fallbacks and a Playwright suite
 > included. Built by Jungherz GmbH, MIT-licensed.
 
@@ -18,7 +18,7 @@
 - [Live demo, calm](https://glasskit-web.jungherz.com/demo/): the LUMEN demo site built from the template (German; English under /demo/en/), serves its own llms.txt at /demo/llms.txt
 - [The same start page with a photo](https://glasskit-web.jungherz.com/demo/photo/): glass over a place, everything to tap, no script needed (English: /demo/en/photo/)
 - [The same start page as a stage](https://glasskit-web.jungherz.com/demo/scene/): scrolling tells the story (English: /demo/en/scene/)
-- [A business without an app](https://glasskit-web.jungherz.com/demo/workshop/): a joiner's workshop made of the same parts (English: /demo/en/workshop/)
+- [A business without an app](https://glasskit-web.jungherz.com/demo/workshop/): a joiner's workshop made of the same parts, where a sketch becomes a table on its way through the page (English: /demo/en/workshop/)
 
 ## Family
 

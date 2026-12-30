@@ -101,6 +101,9 @@
   .glass-bg:has(.glw-wall) { --gl-pane-dim: initial !important; --gl-pane-dim-deep: initial !important; }
 }
 
+/* Die große, enge Überschrift der Szenen. Sie braucht unten Luft, sonst schneidet Safari das g ab. */
+.glw-title { margin: 0; padding-bottom: 0.12em; font-size: clamp(32px, 4.3vw, 62px); font-weight: 720; letter-spacing: -0.038em; line-height: 1.04; color: var(--gl-color-text-heading); text-wrap: balance; }
+
 /* Eine Glasfläche der Szenen, gebaut wie GlassKits Karte. */
 .glw-pane {
   background: var(--gl-surface-2);
@@ -137,6 +140,16 @@
   /* Die Leiste macht Platz, solange eine Geschichte läuft (scene.js). */
   .js .glw-header { transition: background 0.3s ease, translate 0.5s cubic-bezier(0.3, 0.9, 0.25, 1); }
   .js.glw-playing .glw-header:not(:focus-within, :has([open])) { translate: 0 -110%; }
+}
+
+/* Ohne festzukleben: .glw-way zählt ebenfalls --p, aber die Sektion läuft ganz
+   normal vorbei. 0, wenn ihre Oberkante in der Mitte des Fensters ankommt, 1, wenn
+   die Unterkante dort durch ist. Wo nichts spielt, steht --p am Ende: fertig. */
+.glw-way { --p: var(--still, 1); }
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .js .glw-way { animation: glw-scene linear both; animation-timeline: view(block 50% 50%); }
+  }
 }
 
 /* ---- 3. Licht an der Kante -----------------------------------
@@ -200,6 +213,8 @@
 .glw-drop label { position: relative; display: grid; place-items: center; min-height: 42px; padding: 0 22px; border-radius: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--gl-color-text); cursor: pointer; transition: color 0.3s; }
 .glw-drop label:has(input:checked) { color: var(--gl-color-text-on-light); }
 .glw-drop input, .glw-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Mit der Tastatur angesprungen, soll keine Auswahl unter der festen Leiste landen. */
+:is(.glw-drop, .glw-tile, .glw-acts, .glw-apart, .glw-tier) :is(label, input, .glw-hidden) { scroll-margin-block: 120px; }
 .glw-drop label:has(input:focus-visible) { outline: 2px solid var(--gl-focus-ring); outline-offset: 2px; }
 
 /* ---- 6. Rollende Ziffern -------------------------------------

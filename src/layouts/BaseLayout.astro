@@ -101,8 +101,10 @@ const skipLabel = (code: string) => skipLabels[code] ?? skipLabels.en;
       {/* Header/Footer je Sprachzweig (Nav-Labels sind Copy). Eine weitere
           Sprache bekommt hier einen weiteren Zweig — siehe SKILL.md §3b.
           Nicht übersetzte Seiten (404, eine Datei für alle Pfade): beide
-          Zweige rendern, sichtbar per data-path-lang (CSS .glw-i18n--*). */}
-      {translated === false && languages.length > 1 ? (
+          Zweige rendern, sichtbar per data-path-lang (CSS .glw-i18n--*).
+          Eine Seite mit eigenem Kopf oder Fuß füllt die Slots "header" und
+          "footer" (Beispiel: workshop.astro), sonst gelten die der Website. */}
+      <slot name="header">{translated === false && languages.length > 1 ? (
         <>
           <div class="glw-i18n glw-i18n--de"><SiteHeader translated={false} /></div>
           <div class="glw-i18n glw-i18n--en" lang="en"><SiteHeaderEn translated={false} /></div>
@@ -111,14 +113,14 @@ const skipLabel = (code: string) => skipLabels[code] ?? skipLabels.en;
         <SiteHeaderEn translated={translated} home={home} />
       ) : (
         <SiteHeader translated={translated} home={home} />
-      )}
+      )}</slot>
       {/* Das einzige <main> der Seite: Seiten und Komponenten setzen kein
           eigenes. tabindex="-1", damit der Skip-Link den Fokus wirklich hierher
           setzt; Header und Footer bleiben außerhalb (eigene Landmarks). */}
       <main id="main" tabindex="-1">
         <slot />
       </main>
-      {translated === false && languages.length > 1 ? (
+      <slot name="footer">{translated === false && languages.length > 1 ? (
         <>
           <div class="glw-i18n glw-i18n--de"><SiteFooter /></div>
           <div class="glw-i18n glw-i18n--en" lang="en"><SiteFooterEn /></div>
@@ -127,7 +129,7 @@ const skipLabel = (code: string) => skipLabels[code] ?? skipLabels.en;
         <SiteFooterEn home={home} />
       ) : (
         <SiteFooter home={home} />
-      )}
+      )}</slot>
     </div>
     <script>
       import '../scripts/site.js';

@@ -178,6 +178,16 @@ test('Header-CTA: ein Link je Zielgruppe, unter 900 px im Menü statt im Header'
   }
 });
 
+test('Kopf und Fuß: Jeder Anker auf dieser Seite hat ein Ziel', async ({ page }) => {
+  for (const { path } of pages.filter(({ path }) => /^(en\/)?(\w+\/)?$/.test(path) && !/blog|impressum|datenschutz/.test(path))) {
+    await page.goto(path);
+    const dead = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('.glw-header a, .glw-footer a, main a')]
+      .filter((a) => a.hash && a.pathname === location.pathname && !document.getElementById(decodeURIComponent(a.hash.slice(1))))
+      .map((a) => `${a.hash} (${a.textContent!.trim()})`));
+    expect(dead, path || 'Startseite').toEqual([]);
+  }
+});
+
 test('Schmale Telefone: Kopfzeile und Buttons bleiben im Bild', async ({ page }) => {
   // .glass-bg schneidet ab, was übersteht: Kein Scrollbalken verrät es, und zuerst fehlte der Menü-Knopf
   for (const width of [320, 360]) {

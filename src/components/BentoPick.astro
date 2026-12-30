@@ -1,0 +1,101 @@
+---
+/**
+ * Kacheln zum Bedienen über einem gemeinsamen Foto. Jede führt eine Sache vor, und
+ * zwar mit dem Finger des Besuchers: aufräumen, suchen, erinnern, teilen. Alles aus
+ * Kontrollkästchen und Radioknöpfen, ohne eine Zeile Skript.
+ *
+ * Die Kacheln gehören LUMEN. Für ein eigenes Produkt nimmt man das Gerüst: eine
+ * Kachel, eine Handlung, eine Antwort, die man sieht. Texte als Prop `words`, je
+ * einer für alle oder [privat, geschäftlich].
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/scene.css';
+import '../styles/scene-tiles.css';
+import Ground from './scene/Ground.astro';
+import Pair from './scene/Pair.astro';
+import Paper, { type PaperKind } from './lumen/Paper.astro';
+import cafeDay from '../assets/photos/cafe-day.webp';
+import cafeNight from '../assets/photos/cafe-night.webp';
+
+type Words = string | [string, string];
+interface Props {
+  id?: string; day?: ImageMetadata; night?: ImageMetadata; focus?: string;
+  words?: {
+    head: Words;
+    tidy: { title: Words; before: Words; after: Words; go: Words; back: Words; folders: [Words, Words, Words, Words] };
+    find: { title: Words; text: Words; how: string; hit: string; asks: [string, string, string] };
+    remind: { title: Words; how: string; when: [string, string, string]; says: [Words, Words, Words]; due: Words; month: string };
+    share: { title: Words; toggle: Words; open: Words; shut: Words };
+  };
+}
+const {
+  id = 'werkzeuge', day = cafeDay, night = cafeNight, focus = '60% 50%',
+  words = {
+    head: ['Papierkram, während der Kaffee läuft.', 'Ablage, während der Kaffee läuft.'],
+    tidy: { title: 'Aufräumen', before: ['Acht Blätter, so wie sie aus der Tasche kamen.', 'Die Post vom Montag, so wie sie kam.'], after: ['Vier Ordner. Niemand hat sich gebückt.', 'Vier Ablagen. Niemand musste fragen, wohin.'], go: 'Einmal aufräumen', back: 'Wieder durcheinander', folders: [['Wohnung', 'Objekte'], ['Gekauft', 'Belege'], ['Mia', 'Personal'], ['Fürs Herz', 'Kundenpost']] },
+    find: { title: 'Suchen', text: ['Tipp an, woran du dich erinnerst. Wie die Datei heißt, ist egal.', 'Tippen Sie an, woran Sie sich erinnern. Wie die Datei heißt, ist egal.'], how: 'Woran erinnerst du dich?', hit: '1 Treffer', asks: ['Kaution', 'Zählerstand', 'die See'] },
+    remind: { title: 'Erinnern', how: 'Wann erinnern?', when: ['Am Tag', '3 Tage vorher', '1 Woche vorher'], says: ['Mutig.', ['Der Klassiker.', 'Der Klassiker, mit Skonto.'], ['Vorbildlich. Deine Eltern wären stolz.', 'Vorbildlich. Die Buchhaltung schickt Blumen.']], due: 'fällig', month: 'Januar' },
+    share: { title: 'Teilen', toggle: 'Link gilt', open: ['Das Steuerbüro sieht genau dieses Blatt.', 'Die Prüferin sieht genau diesen Beleg.'], shut: ['Das Steuerbüro sieht Milchglas und bleibt freundlich.', 'Die Prüferin sieht Milchglas und bleibt freundlich.'] },
+  },
+} = Astro.props;
+const { head, tidy, find, remind, share } = words;
+/** Links und oben in Prozent, Winkel, dann Ordner und Reihe */
+const pile: [PaperKind, number, number, number, number, number][] = [
+  ['miete', 2, 5, -14, 0, 0], ['garantie', 58, 2, 11, 1, 1], ['zeugnis', 28, 20, 6, 2, 0], ['bon', 74, 26, -9, 1, 0],
+  ['karte', 12, 40, 15, 3, 1], ['impfung', 48, 44, -18, 2, 1], ['strom', 35, 3, -5, 0, 1], ['bild', 65, 44, 8, 3, 0],
+];
+const found: PaperKind[] = ['miete', 'strom', 'karte'];
+const days = Array.from({ length: 11 }, (_, i) => i + 5), bell = [14, 11, 7];
+---
+<section class="glw-tiles glw-on-photo" id={id}>
+  <Ground day={day} night={night} focus={focus} />
+  <div class="glw-container">
+    <header class="glw-hush"><h2 class="glw-title"><Pair of={head} /></h2></header>
+    <div class="glw-tiles__grid">
+
+      <article class="glw-tile glw-tile--tidy glw-pane glw-shine">
+        <div class="glw-tidy" aria-hidden="true">
+          {tidy.folders.map((name, i) => <b style={`--col: ${i}`}><Pair of={name} /></b>)}
+          {pile.map(([kind, x, y, r, col, row], n) => <span style={`--x: ${x}; --y: ${y}; --r: ${r}deg; --col: ${col}; --row: ${row}; --n: ${n}`}><Paper kind={kind} /></span>)}
+        </div>
+        <div class="glw-tile__say">
+          <h3><Pair of={tidy.title} /></h3>
+          <p class="is-off"><Pair of={tidy.before} /></p><p class="is-on"><Pair of={tidy.after} /></p>
+        </div>
+        <label class="glass-btn glass-btn--primary glass-btn--auto glw-tile__go"><input class="glw-hidden" type="checkbox" /><span class="is-off"><Pair of={tidy.go} /></span><span class="is-on"><Pair of={tidy.back} /></span></label>
+      </article>
+
+      <article class="glw-tile glw-tile--find glw-pane glw-shine">
+        <div class="glw-tile__say"><h3><Pair of={find.title} /></h3><p><Pair of={find.text} /></p></div>
+        <fieldset class="glw-asks"><legend class="glw-hidden">{find.how}</legend>{find.asks.map((ask, i) => <label><input class="glw-hidden" type="radio" name={`${id}-ask`} checked={i === 0} />{ask}</label>)}</fieldset>
+        <div class="glw-find" aria-hidden="true">
+          {found.map((kind) => <span><Paper kind={kind} /></span>)}
+          <p><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>{find.asks.map((ask) => <b>{ask}</b>)}<small>{find.hit}</small></p>
+        </div>
+      </article>
+
+      <article class="glw-tile glw-tile--remind glw-pane glw-shine">
+        <div class="glw-tile__say"><h3><Pair of={remind.title} /></h3>{remind.says.map((say) => <p><Pair of={say} /></p>)}</div>
+        <div class="glw-days" aria-hidden="true">
+          <i style="--n: 9" class="is-due"></i><i class="glw-days__bell"><svg viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15ZM10 21h4" /></svg></i>
+          {days.map((one) => <span>{one}</span>)}
+          <small><Pair of={remind.due} /></small><small>{remind.month}</small>
+        </div>
+        <fieldset class="glw-drop" style="--n: 3"><legend class="glw-hidden">{remind.how}</legend>{remind.when.map((when, i) => <label><input type="radio" name={`${id}-when`} checked={i === 1} data-bell={bell[i]} />{when}</label>)}</fieldset>
+      </article>
+
+      <article class="glw-tile glw-tile--share glw-pane glw-shine">
+        <div class="glw-share" aria-hidden="true"><Paper kind="strom" /><i></i></div>
+        <div class="glw-tile__say">
+          <h3><Pair of={share.title} /></h3>
+          <p class="is-on"><Pair of={share.open} /></p><p class="is-off"><Pair of={share.shut} /></p>
+          <code>lumen.example/x7f3</code>
+          <label class="glass-toggle"><input type="checkbox" class="glass-toggle__input" checked /><span class="glass-toggle__track"><span class="glass-toggle__thumb"></span></span><span class="glass-toggle__label"><Pair of={share.toggle} /></span></label>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/scene.js';
+</script>

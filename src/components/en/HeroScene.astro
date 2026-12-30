@@ -1,15 +1,18 @@
 ---
 /** EN-Sprachzweig von HeroScene.astro: nur die Copy, das Gerüst ist dasselbe. */
 import Scene from '../HeroScene.astro';
+type Props = Partial<Parameters<typeof Scene>[0]>;
 ---
-<Scene audience={{ label: 'Choose your audience', b2c: 'Private', b2b: 'Business' }}>
-  <h1 class="only-b2c">The paper <br />can go.</h1>
-  <h1 class="only-b2b">Your post <br />sorts itself.</h1>
-  <p class="only-b2c">LUMEN reads your post, gives it a name and puts it away. You will find everything again, even the warranty of the washing machine.</p>
-  <p class="only-b2b">LUMEN Business reads every invoice that comes in, gets it approved and files it in your DMS. From ELO to SharePoint.</p>
-  <div class="glw-cta-row">
-    <a class="glass-btn glass-btn--primary glass-btn--auto only-b2c" href="#pricing">Start for free</a>
-    <a class="glass-btn glass-btn--primary glass-btn--auto only-b2b" href="#contact">Book a demo</a>
-    <a class="glass-btn glass-btn--tertiary glass-btn--auto" href="#features">How it works</a>
-  </div>
+<Scene audience={{ label: 'Choose your audience', b2c: 'Private', b2b: 'Business' }} {...Astro.props}>
+  <slot>
+    <h1 class="only-b2c">The paper <br />can go.</h1>
+    <h1 class="only-b2b">Your post <br />sorts itself.</h1>
+    <p class="only-b2c">LUMEN reads your post, gives it a name and puts it away. You will find everything again, even the warranty of the washing machine.</p>
+    <p class="only-b2b">LUMEN Business reads every invoice that comes in, gets it approved and files it in your DMS. From ELO to SharePoint.</p>
+    <div class="glw-cta-row">
+      <a class="glass-btn glass-btn--primary glass-btn--auto only-b2c" href="#pricing">Start for free</a>
+      <a class="glass-btn glass-btn--primary glass-btn--auto only-b2b" href="#contact">Book a demo</a>
+      <a class="glass-btn glass-btn--tertiary glass-btn--auto" href="#features">How it works</a>
+    </div>
+  </slot>
 </Scene>

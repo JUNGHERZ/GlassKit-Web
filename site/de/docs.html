@@ -41,7 +41,7 @@
 <aside class="docs-sidebar" id="docs-nav" popover aria-label="Inhalt">
   <div class="docs-sidebar__title"><a href="./"><svg class="cube" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cube-1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f3fb"/><stop offset="1" stop-color="#7cc6e6"/></linearGradient><linearGradient id="cube-2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd0ea"/><stop offset="1" stop-color="#3f96c4"/></linearGradient></defs><path d="M16 3 28 9.5 16 16 4 9.5Z" fill="#eefaff"/><path d="M4 9.5 16 16v13L4 22.5Z" fill="url(#cube-1)"/><path d="M28 9.5 16 16v13l12-6.5Z" fill="url(#cube-2)"/><path d="M7.5 13.5v5.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>GlassKit Web</a></div>
   <div class="docs-sidebar__subtitle">Ganze Websites aus Glas.</div>
-  <div class="docs-sidebar__version">v1.12.1</div>
+  <div class="docs-sidebar__version">v1.13.0</div>
 <button type="button" class="find" aria-label="Doku durchsuchen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>Suchen</span><kbd>⌘K</kbd></button>
 
   <div class="docs-sidebar__group">
@@ -110,6 +110,10 @@ npm test         <span class="cmt"># Playwright-Smoke-Suite (baut + previewt sel
       <tr><td>Grund</td><td>von GlassKit</td><td><code>&lt;Wall /&gt;</code></td><td><code>&lt;Wall /&gt;</code></td></tr>
       <tr><td>Hero</td><td><code>&lt;Hero /&gt;</code>, <code>&lt;HeroEditorial /&gt;</code></td><td><code>&lt;HeroPhoto /&gt;</code></td><td><code>&lt;HeroScene /&gt;</code></td></tr>
       <tr><td>Funktionen</td><td><code>&lt;Features /&gt;</code></td><td><code>&lt;FeatureScene play="click" /&gt;</code></td><td><code>&lt;FeatureScene /&gt;</code></td></tr>
+      <tr><td>Kacheln</td><td><code>&lt;Bento /&gt;</code></td><td><code>&lt;BentoPick /&gt;</code></td><td><code>&lt;BentoPick /&gt;</code></td></tr>
+      <tr><td>Ablauf, Anbindungen</td><td><code>&lt;Process /&gt;</code>, <code>&lt;Flow /&gt;</code></td><td><code>&lt;ProcessScene /&gt;</code></td><td><code>&lt;ProcessScene /&gt;</code></td></tr>
+      <tr><td>Schaufenster</td><td><code>&lt;Showcase /&gt;</code></td><td><code>&lt;ShowcaseScene play="click" /&gt;</code></td><td><code>&lt;ShowcaseScene /&gt;</code></td></tr>
+      <tr><td>Zahlen</td><td><code>&lt;Stats /&gt;</code></td><td><code>&lt;StatsScene /&gt;</code></td><td><code>&lt;StatsScene /&gt;</code></td></tr>
       <tr><td>Preise</td><td><code>&lt;Pricing /&gt;</code></td><td><code>&lt;PricingPick /&gt;</code></td><td><code>&lt;PricingPick /&gt;</code></td></tr>
       <tr><td>Kontakt</td><td><code>&lt;Contact /&gt;</code></td><td><code>&lt;ContactPick /&gt;</code></td><td><code>&lt;ContactPick /&gt;</code></td></tr>
       <tr><td>Alle anderen</td><td colspan="3">gibt es in einer Fassung, sie passt zu allen dreien</td></tr>
@@ -158,6 +162,10 @@ npm test         <span class="cmt"># Playwright-Smoke-Suite (baut + previewt sel
       <tr><td>HeroPhoto</td><td>Ein Foto über das ganze Fenster, eine Glasscheibe darauf. Für Betriebe ohne App</td><td><a href="../demo/photo/">ansehen</a></td></tr>
       <tr><td>FeatureScene</td><td>Fünf Punkte links, rechts führt sich der aktive vor. Mit <code>play="click"</code> zum Antippen</td><td><a href="../demo/scene/#features">ansehen</a></td></tr>
       <tr><td>Story</td><td>Das Gerüst dahinter, für eine eigene Geschichte</td><td><a href="#story">ansehen</a></td></tr>
+      <tr><td>BentoPick</td><td>Vier Kacheln zum Bedienen über einem gemeinsamen Foto: aufräumen, suchen, erinnern, teilen. Ohne Skript</td><td><a href="../demo/photo/#werkzeuge">ansehen</a></td></tr>
+      <tr><td>ProcessScene</td><td>Ablauf und Anbindungen in einer Zeichnung, mit einem Gegenstand unterwegs. Der eigene kommt in den Slot <code>sheet</code></td><td><a href="../demo/workshop/#weg">ansehen</a></td></tr>
+      <tr><td>ShowcaseScene</td><td>Eine Sache in vier Schichten zerlegt, beim Scrollen oder zum Antippen</td><td><a href="../demo/scene/#showcase">ansehen</a></td></tr>
+      <tr><td>StatsScene</td><td>Zahlen, die hochrollen, mit einer kleinen Grafik ihres Wegs und ihrer Quelle</td><td><a href="../demo/scene/#zahlen">ansehen</a></td></tr>
       <tr><td>PricingPick</td><td>Monat oder Jahr als Tropfen, rollende Beträge, der gewählte Tarif hebt sich. Ohne Skript</td><td><a href="../demo/scene/#preise">ansehen</a></td></tr>
       <tr><td>ContactPick</td><td>Kurzes Formular, in dem der gewählte Tarif schon steht. Die Antwort kommt an derselben Stelle</td><td><a href="../demo/scene/#kontakt">ansehen</a></td></tr>
       <tr><td>Wall</td><td>Das ruhige Foto hinter der ganzen Seite, für Foto und Bühne</td><td><a href="../demo/photo/">ansehen</a></td></tr>

@@ -1,0 +1,79 @@
+/* ============================================================
+   Der Weg eines Blatts (ProcessScene.astro)
+
+   Die Linie ist so weit gezeichnet, wie die Mitte des Fensters gekommen ist, und
+   genau dort steht das Blatt. --t zählt die Schritte: beim ersten ist es 0,5.
+   ============================================================ */
+.glw-path { --sheet: 208px; --ink: color-mix(in srgb, var(--gl-color-text) 34%, transparent); padding: clamp(80px, 13vh, 140px) 0; scroll-margin-top: 0; }
+.glw-path__head { display: grid; justify-items: center; gap: 6px; margin-bottom: clamp(36px, 7vh, 72px); text-align: center; }
+.glw-path__lead { margin: 0; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.5; color: var(--gl-color-text-muted); }
+
+/* ---- Eingänge oben, Ziele unten ---- */
+.glw-path__ends { position: relative; container-type: inline-size; }
+.glw-path__wires { display: block; width: 100%; height: auto; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.glw-path__wires .is-drawn { stroke: var(--gl-color-primary); stroke-width: 3.5; stroke-dasharray: 1 1.2; stroke-dashoffset: calc(1.01 - var(--p) * 1.01); }
+.glw-path__ends ul { margin: 0; padding: 0; list-style: none; }
+.glw-path__ends li { position: absolute; left: var(--x); top: 13.3%; display: flex; align-items: center; gap: 11px; min-height: 54px; padding: 0 22px 0 16px; border-radius: 99px; translate: -50% -50%; font-size: 17px; font-weight: 640; white-space: nowrap; color: var(--gl-color-text-heading); }
+.glw-path__ends--out li { top: 86.7%; }
+.glw-path svg:not(.glw-path__wires, .glw-paper svg) { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--gl-color-primary-on-glass, var(--gl-color-primary-text)); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Linie, Blatt, Schritte ---- */
+.glw-path__body { --t: calc(var(--p) * var(--steps)); position: relative; }
+.glw-path__line { position: absolute; left: var(--rail, 50%); inset-block: 0; width: 2px; margin-left: -1px; background: var(--ink); }
+.glw-path__line--drawn { width: 3.5px; margin-left: -1.75px; border-radius: 4px; background: var(--gl-color-primary); transform-origin: 0 0; scale: 1 var(--p); }
+.glw-path__rail { position: absolute; z-index: 1; left: calc(var(--rail, 50%) - var(--sheet) / 2); width: var(--sheet); inset-block: calc(var(--sheet) * -0.7071); pointer-events: none; }
+.glw-path__sheet { --k: clamp(0, (var(--t) - 0.35) / 0.6, 1); position: sticky; top: calc(50vh - var(--sheet) * 0.7071); rotate: calc((1 - var(--k)) * -9deg); filter: drop-shadow(0 26px 34px rgba(20, 14, 8, 0.34)); }
+.glw-path ol { margin: 0; padding: 0; list-style: none; }
+.glw-path__body li { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--sheet) + 128px) minmax(0, 1fr); align-items: center; min-height: clamp(330px, 58vh, 560px); position: relative; --on: clamp(0, (var(--t) - var(--i) - 0.12) / 0.2, 1); }
+.glw-path__step { position: relative; box-sizing: border-box; padding: clamp(22px, 2.2vw, 30px); border-radius: 30px; }
+.glw-path__body li:nth-child(even) .glw-path__step { grid-column: 3; }
+.glw-path__step h3 { margin: 0; font-size: clamp(24px, 2.3vw, 32px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.14; color: var(--gl-color-text-heading); }
+.glw-path__step p { margin: 8px 0 0; font-size: 17px; line-height: 1.5; color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted)); text-wrap: pretty; }
+/* Der Abzweig vom Blatt zum Schritt */
+.glw-path__step::after { content: ''; position: absolute; top: 50%; left: 100%; width: calc(var(--sheet) / 2 + 64px); height: 3px; margin-top: -1.5px; background: var(--gl-color-primary); transform-origin: 100% 50%; scale: var(--on) 1; z-index: -1; }
+.glw-path__body li:nth-child(even) .glw-path__step::after { left: auto; right: 100%; transform-origin: 0 50%; }
+
+/* Was das Blatt hergibt, löst sich und landet im Schritt. */
+.glw-path .glw-path__chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.glw-path__chips span {
+  --k: clamp(0, (var(--t) - var(--i) - 0.24 - var(--n) * 0.07) / 0.2, 1); --e: calc(var(--k) * (2 - var(--k)));
+  padding: 7px 13px; border-radius: 99px; font-size: 15px; font-weight: 640; line-height: 1.3; white-space: nowrap; color: var(--gl-color-text);
+  background: color-mix(in srgb, var(--gl-color-primary) 20%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--gl-color-primary) 70%, transparent);
+  translate: calc((1 - var(--e)) * var(--far, 300px)) 0; scale: calc(0.55 + 0.45 * var(--e)); opacity: clamp(0, var(--k) * 6, 1);
+}
+.glw-path__body li:nth-child(even) { --far: -300px; }
+
+/* Und was unterwegs an ihm hängen bleibt: Marker, dann zwei Schilder */
+.glw-path__sheet mark { z-index: 0; isolation: isolate; }
+.glw-path__sheet mark::before { --at: 9; content: ''; position: absolute; inset: -0.12em -0.3em; z-index: -1; border-radius: 0.3em; background: #ffc35c; transform-origin: 0 50%; scale: clamp(0, (var(--t) - var(--at)) / 0.12, 1) 1; }
+.glw-path__sheet mark[data-m="1"]::before { --at: 1.12; } .glw-path__sheet mark[data-m="3"]::before { --at: 1.2; } .glw-path__sheet mark[data-m="2"]::before { --at: 1.28; }
+.glw-path__tags span {
+  --k: clamp(0, (var(--t) - 2.3 - var(--n)) / 0.22, 1); --e: calc(var(--k) * (2 - var(--k)));
+  position: absolute; right: -34px; bottom: 34px; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 11px; border-radius: 99px; font-size: 15px; white-space: nowrap;
+  translate: calc((1 - var(--e)) * 46px) 0; opacity: clamp(0, var(--k) * 5, 1);
+}
+.glw-path__tags span:last-child { right: auto; left: -34px; bottom: 92px; translate: calc((1 - var(--e)) * -46px) 0; }
+
+/* ---- Telefon: Die Linie rückt an den Rand, das Blatt wird klein ---- */
+@media (max-width: 860px) {
+  .glw-path { --sheet: 96px; --rail: 48px; }
+  .glw-path__wires { display: none; }
+  .glw-path__ends { --from: 0; padding: 0 0 26px 48px; }
+  .glw-path__ends--out { padding: 26px 0 0 48px; }
+  .glw-path__ends::before, .glw-path__ends::after { content: ''; position: absolute; left: 48px; inset-block: 27px 0; width: 2px; margin-left: -1px; background: var(--ink); }
+  .glw-path__ends::after { width: 3.5px; margin-left: -1.75px; background: var(--gl-color-primary); transform-origin: 0 0; scale: 1 var(--p); }
+  .glw-path__ends--out::before, .glw-path__ends--out::after { inset-block: 0 27px; }
+  .glw-path__ends ul { display: grid; justify-items: start; gap: 10px; }
+  .glw-path__ends li { position: relative; left: auto; top: auto; margin-left: 40px; translate: none; }
+  .glw-path__ends li::before { content: ''; position: absolute; right: 100%; top: 50%; width: 40px; height: 2px; margin-top: -1px; background: var(--ink); }
+  .glw-path__body li { grid-template-columns: 96px minmax(0, 1fr); column-gap: 20px; min-height: clamp(280px, 50svh, 420px); }
+  .glw-path__body li .glw-path__step, .glw-path__body li:nth-child(even) .glw-path__step { grid-column: 2; }
+  .glw-path__body li .glw-path__step::after, .glw-path__body li:nth-child(even) .glw-path__step::after { left: auto; right: 100%; width: 68px; transform-origin: 0 50%; }
+  .glw-path__body li, .glw-path__body li:nth-child(even) { --far: -150px; }
+  .glw-path__step { padding: 18px; border-radius: 26px; }
+  .glw-path .glw-path__chips { gap: 6px; } .glw-path__chips span { padding: 5px 10px; font-size: 14px; }
+  .glw-path__tags span { right: -12px; bottom: 12px; width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .glw-path__tags span:last-child { left: -12px; bottom: 56px; } .glw-path__tags b { display: none; }
+  .glw-path__tags svg { width: 20px !important; height: 20px !important; }
+}
+@media print { .glw-path__sheet { position: static; } .glw-path__body li { min-height: 230px; break-inside: avoid; } }

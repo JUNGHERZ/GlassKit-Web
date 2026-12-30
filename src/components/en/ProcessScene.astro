@@ -1,0 +1,31 @@
+---
+/** EN-Sprachzweig von ProcessScene.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Path from '../ProcessScene.astro';
+type Side = NonNullable<Parameters<typeof Path>[0]['b2c']>;
+const b2c: Side = {
+  head: 'The way of a sheet', lead: 'It has four stops ahead. You have one.',
+  from: [['mail', 'Email'], ['box', 'Letterbox'], ['camera', 'Camera']],
+  steps: [
+    { title: 'It arrives.', text: 'From your mail, your phone, or the box by the door. The envelope you still have to open yourself.' },
+    { title: 'It is read.', text: 'Sender, amount, due date. That takes about as long as this sentence.', chips: ['Stadtwerke Auental', '€84.20', '14 January'] },
+    { title: 'It finds its place.', text: 'There was no such folder yet? Now there is.', chips: ['Home', 'Power', '2026'] },
+    { title: 'It speaks up.', text: 'Three days before it is due. Until then you hear nothing from us.', chips: ['11 January, 9 am'] },
+  ],
+  tags: [['folder', 'Power 2026'], ['bell', '11 January']],
+  to: [['folder', 'Your archive'], ['people', 'The family'], ['ledger', 'The accountant']],
+};
+const b2b: Side = {
+  head: 'The way of an invoice', lead: 'Four stops, and it does not linger at any of them.',
+  from: [['mail', 'Mailbox'], ['scan', 'Scanner'], ['camera', 'App']],
+  steps: [
+    { title: 'It arrives.', text: 'From the mailbox, the scanner or the app. Mr Krause’s fax as well.' },
+    { title: 'It is read.', text: 'Where LUMEN is not sure it asks. It does not guess.', chips: ['Stadtwerke Auental', '€84.20', 'Cost centre 4100'] },
+    { title: 'It is approved.', text: 'Two people, two ticks, one log. On holidays the deputy takes over.', chips: ['M. Kern, 10:12', 'J. Sommer, 10:40'] },
+    { title: 'It lies in the DMS.', text: 'Filed so that no audit can object. On a Friday afternoon as well.', chips: ['ELO', 'Invoices / 2026'] },
+  ],
+  tags: [['check', 'Approved'], ['folder', 'In the DMS']],
+  to: [['folder', 'ELO, SharePoint'], ['ledger', 'Accounting'], ['search', 'Search for all']],
+};
+type Props = Partial<Parameters<typeof Path>[0]>;
+---
+<Path id="process" b2c={b2c} b2b={b2b} {...Astro.props} />

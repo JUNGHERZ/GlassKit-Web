@@ -10,6 +10,41 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.13.0] – 2026-12-30
+
+Four more sections for the looks `photo` and `scene`: tiles to operate, the way of a thing through its steps, a thing taken apart, and figures that show how they came about. Each has its calm counterpart as before, and none comes to an existing site by itself.
+
+### Added
+
+- **`BentoPick`:** four tiles over one photo, and each does something: tidy up a pile of paper, search for what one remembers, choose when to be reminded, take a link back. The photo stands still while the glass passes over it. Checkboxes and radio buttons, no script.
+- **`ProcessScene`:** steps and integrations in one drawing. Three ways lead into a line, the steps hang on it, three ways lead out, and a sheet of paper is on its way through all of them. It stays in the middle of the window with `position: sticky`, so the movement needs neither a script nor a timeline. Another object goes into the slot `sheet`: in the [joiner's workshop](https://glasskit-web.jungherz.com/demo/workshop/) a sketch becomes a table.
+- **`ShowcaseScene`:** one sheet, four layers, what one sees, what the search finds, what is kept, and the noise that is left for the server. By scrolling, or to tap.
+- **`StatsScene`:** figures that roll up, with GlassKit's small charts of the way there, and with their source.
+- **`.glw-way`** in `scene.css`: progress from 0 to 1 for a section that passes as any other, without sticking. Firefox is served by the crank in `scene.js`, as for the stages.
+- **`Pair`:** one text for two audiences, `<Pair of={['for you', 'for your firm']} />`.
+- **`BaseLayout` has slots for a header and a footer of its own,** for a page that belongs to another brand. Without them everything is as before. The workshop has both now.
+- **SKILL.md:** the new sections, `.glw-way`, how much way a finger needs for what one has to read, and the advice to pick among sections that tell the same thing.
+- **18 more tests,** among them one that follows every anchor of the header, the footer and the start pages to its target.
+
+### Fixed
+
+- **The English workshop asked for a plan.** Its form showed LUMEN's text and photo, because the wrappers in the English branch did not pass on what a page gives them. All of them do now.
+
+Measured on the drawn pixels, at 1440 and 390 px in both themes: every text of the new sections reads 4.5:1 or more, and at night every pane stands out from its ground by a colour difference (CIEDE2000) of 5 or more. The start page weighs 325 KB with a photo and 295 KB as a stage, the calm one still 63 KB. The largest look has 4 KB of script.
+
+### For derived projects
+
+- **Nothing to do for a calm site.** `site.css`, `site.js` and the guards are unchanged. Take `SKILL.md`.
+- **Sites that use sections of `photo` or `scene`** take `src/styles/scene.css` and `src/scripts/scene.js`. With an English branch, add `{...Astro.props}` at the end of the wrappers in `src/components/en/`, as in the template.
+- **`BaseLayout.astro`:** two `<slot>`s around header and footer, only needed for a page of another brand.
+- The test "Kopf und Fuß: Jeder Anker auf dieser Seite hat ein Ziel" is worth taking for every site.
+
+### Template state at 1.13.0
+
+Astro 5 · GlassKit ^1.52.1 · 29 sections in three looks · 187 tests · everything else as at 1.12.1.
+
+---
+
 ## [1.12.1] – 2026-12-30
 
 The product page, after the first look at it on a real screen. In the template itself one small thing changes.

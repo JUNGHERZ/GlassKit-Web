@@ -8,14 +8,17 @@ const scenes = [...document.querySelectorAll('.glw-scene')];
 
 /* ---- Die Kurbel für Browser ohne Scroll-Zeitleiste (Firefox) ---- */
 const turns = !CSS.supports('animation-timeline: scroll()') && !calm.matches;
+const ways = turns ? [...document.querySelectorAll('.glw-way')] : [];
+const share = (v) => Math.min(1, Math.max(0, v));
 const onScroll = () => {
   let playing = false;
   for (const scene of scenes) {
     const { top, bottom, height } = scene.getBoundingClientRect();
-    if (turns) scene.querySelector('.glw-scene__view').style.setProperty('--p', Math.min(1, Math.max(0, -top / (height - innerHeight))));
+    if (turns) scene.querySelector('.glw-scene__view').style.setProperty('--p', share(-top / (height - innerHeight)));
     /* Solange eine Geschichte läuft, macht die Leiste Platz. */
     if (top < -8 && bottom > innerHeight * 0.8) playing = true;
   }
+  for (const way of ways) { const { top, height } = way.getBoundingClientRect(); way.style.setProperty('--p', share((innerHeight / 2 - top) / height)); }
   root.classList.toggle('glw-playing', playing);
 };
 addEventListener('scroll', onScroll, { passive: true });

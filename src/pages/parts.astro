@@ -4,6 +4,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Wall from '../components/Wall.astro';
 import Bento from '../components/Bento.astro';
+import BentoPick from '../components/BentoPick.astro';
 import Cases from '../components/Cases.astro';
 import Contact from '../components/Contact.astro';
 import ContactPick from '../components/ContactPick.astro';
@@ -19,9 +20,12 @@ import LogoStrip from '../components/LogoStrip.astro';
 import Pricing from '../components/Pricing.astro';
 import PricingPick from '../components/PricingPick.astro';
 import Process from '../components/Process.astro';
+import ProcessScene from '../components/ProcessScene.astro';
 import Quote from '../components/Quote.astro';
 import Showcase from '../components/Showcase.astro';
+import ShowcaseScene from '../components/ShowcaseScene.astro';
 import Stats from '../components/Stats.astro';
+import StatsScene from '../components/StatsScene.astro';
 import Team from '../components/Team.astro';
 ---
 <BaseLayout home="parts/" noindex>
@@ -34,10 +38,15 @@ import Team from '../components/Team.astro';
   <div data-part="FeaturePick"><FeatureScene play="click" /></div>
   <div data-part="FeatureScene"><FeatureScene /></div>
   <div data-part="Bento"><Bento /></div>
+  <div data-part="BentoPick"><BentoPick /></div>
   <div data-part="Process"><Process /></div>
+  <div data-part="ProcessScene"><ProcessScene /></div>
   <div data-part="Flow"><Flow /></div>
   <div data-part="Showcase"><Showcase /></div>
+  <div data-part="ShowcasePick"><ShowcaseScene play="click" /></div>
+  <div data-part="ShowcaseScene"><ShowcaseScene /></div>
   <div data-part="Stats"><Stats /></div>
+  <div data-part="StatsScene"><StatsScene /></div>
   <div data-part="Cases"><Cases /></div>
   <div data-part="Pricing"><Pricing /></div>
   <div data-part="PricingPick"><PricingPick /></div>

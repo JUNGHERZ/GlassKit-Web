@@ -2,7 +2,6 @@
 /** EN-Sprachzweig von FeatureScene.astro: nur die Copy, die Geschichte ist dieselbe. */
 import Scene from '../FeatureScene.astro';
 
-interface Props { play?: 'scroll' | 'click' }
 const acts = [
   { id: 'scan', title: 'Put it down, done.', text: 'LUMEN finds the edges and sets the sheet straight. Even if it lies askew on the kitchen table. Especially then.', at: 0.94 },
   { id: 'read', title: 'It reads along.', text: 'Sender, amount, due date: they make the name, and the folder comes with it.', at: 1.9 },
@@ -11,5 +10,6 @@ const acts = [
   { id: 'share', title: 'Give it, and keep it.', text: 'A link for your accountant, with an expiry date. After that the link is gone. The sheet stays with you.', at: 4.62 },
 ];
 const words = { known: 'Recognised', from: 'From', due: 'Due', date: '14 January 2027', sum: 'Amount', amount: '€84.20', folders: ['Car', 'Home', 'Tax'], search: 'Meter reading', others: 'Everyone else', link: 'Link for the accountant', days: 'days left' };
+type Props = Partial<Parameters<typeof Scene>[0]>;
 ---
-<Scene play={Astro.props.play} head="What happens to your paper" acts={acts} words={words} />
+<Scene head="What happens to your paper" acts={acts} words={words} {...Astro.props} />

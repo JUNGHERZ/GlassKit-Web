@@ -330,11 +330,11 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
     { id: 'hero', name: 'Hero', calm: ['Hero'], photo: ['HeroPhoto'], scene: ['HeroScene'] },
     { id: 'logos', name: L('Logos', 'Logos'), ...same('LogoStrip') },
     { id: 'features', name: L('Features', 'Funktionen'), calm: ['Features'], photo: ['FeatureScene', ' play="click"', 'FeaturePick'], scene: ['FeatureScene'] },
-    { id: 'bento', name: L('Tiles', 'Kacheln'), ...same('Bento') },
-    { id: 'process', name: L('Steps', 'Ablauf'), ...same('Process') },
+    { id: 'bento', name: L('Tiles', 'Kacheln'), calm: ['Bento'], photo: ['BentoPick'], scene: ['BentoPick'] },
+    { id: 'process', name: L('Steps', 'Ablauf'), calm: ['Process'], photo: ['ProcessScene'], scene: ['ProcessScene'] },
     { id: 'flow', name: L('Flow', 'Flussbild'), ...same('Flow') },
-    { id: 'showcase', name: L('Showcase', 'Schaufenster'), ...same('Showcase') },
-    { id: 'stats', name: L('Figures', 'Zahlen'), ...same('Stats') },
+    { id: 'showcase', name: L('Showcase', 'Schaufenster'), calm: ['Showcase'], photo: ['ShowcaseScene', ' play="click"', 'ShowcasePick'], scene: ['ShowcaseScene'] },
+    { id: 'stats', name: L('Figures', 'Zahlen'), calm: ['Stats'], photo: ['StatsScene'], scene: ['StatsScene'] },
     { id: 'cases', name: L('References', 'Referenzen'), ...same('Cases') },
     { id: 'pricing', name: L('Prices', 'Preise'), calm: ['Pricing'], photo: ['PricingPick'], scene: ['PricingPick'] },
     { id: 'quote', name: L('Quote', 'Zitat'), ...same('Quote') },
@@ -343,7 +343,7 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
     { id: 'contact', name: L('Contact', 'Kontakt'), calm: ['Contact'], photo: ['ContactPick'], scene: ['ContactPick'] },
     { id: 'cta', name: L('Last call', 'Schlusswort'), ...same('CtaBanner') },
   ];
-  const START = { calm: ['hero', 'logos', 'features', 'process', 'pricing', 'faq', 'contact'], photo: ['hero', 'features', 'cases', 'pricing', 'faq', 'contact'], scene: ['hero', 'features', 'pricing', 'contact'] };
+  const START = { calm: ['hero', 'logos', 'features', 'process', 'pricing', 'faq', 'contact'], photo: ['hero', 'features', 'bento', 'pricing', 'faq', 'contact'], scene: ['hero', 'features', 'pricing', 'contact'] };
   const COLORS = [[null, '#bd5510', L('Orange', 'Orange')], [['#6fb2ff', '#1f5fc4'], '#1f5fc4', L('Blue', 'Blau')], [['#a78bfa', '#6a3dc8'], '#6a3dc8', L('Violet', 'Violett')], [['#5fcf9e', '#0f7350'], '#0f7350', L('Green', 'Grün')], [['#ff9ec4', '#b02a66'], '#b02a66', L('Pink', 'Pink')]];
   const state = { look: 'scene', order: PARTS.map(({ id }) => id), on: new Set(START.scene), brand: 0, own: null, device: narrow.matches ? 'phone' : 'desk', file: 'index' };
   const byId = Object.fromEntries(PARTS.map(part => [part.id, part]));

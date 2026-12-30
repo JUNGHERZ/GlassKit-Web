@@ -4,11 +4,16 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Wall from '../components/Wall.astro';
 import HeroPhoto from '../components/HeroPhoto.astro';
+import ProcessScene from '../components/ProcessScene.astro';
+import OakFooter from '../components/oak/OakFooter.astro';
+import OakHeader from '../components/oak/OakHeader.astro';
+import Sketch from '../components/oak/Sketch.astro';
 import ContactPick from '../components/ContactPick.astro';
 import oakDay from '../assets/photos/oak-day.webp';
 import oakNight from '../assets/photos/oak-night.webp';
 ---
 <BaseLayout home="workshop/" title="Eichbaum, Tischlerei" description="Ein zweites Beispiel von GlassKit Web: ein Betrieb ohne App.">
+  <OakHeader slot="header" />
   <Wall />
   <HeroPhoto day={oakDay} night={oakNight} focus="62% 50%">
     <h1>Tische, die man vererbt.</h1>
@@ -19,8 +24,21 @@ import oakNight from '../assets/photos/oak-night.webp';
     </div>
     <p slot="note" class="glw-shop__open glw-pane"><span class="glw-shop__day"><i></i>Heute bis 17 Uhr geöffnet</span><span class="glw-shop__night"><i></i>Morgen ab 7 Uhr wieder da</span></p>
   </HeroPhoto>
+  <ProcessScene id="weg" b2b={null} b2c={{
+    head: 'Der Weg eines Tischs', lead: 'Er dauert drei Monate. Danach hat er es nicht mehr eilig.',
+    from: [['ruler', 'Dein Maß'], ['camera', 'Dein Raum'], ['pencil', 'Eine Skizze']],
+    steps: [
+      { title: 'Erst wird geredet.', text: 'Wie viele sitzen daran, und wer kippelt? Kaffee ist da.' },
+      { title: 'Dann wartet das Holz.', text: 'Zwei Jahre an der Luft, vier Wochen in der Kammer. Wir warten mit.', chips: ['Eiche', 'aus Auental', '8 % Feuchte'] },
+      { title: 'Dann kommt der Hobel.', text: 'Bis die Fläche im Streiflicht nichts mehr verrät.', chips: ['240 × 95 cm', '4 cm stark'] },
+      { title: 'Zum Schluss Öl.', text: 'Drei Schichten, von Hand. Rotwein haben wir geübt.', chips: ['dreimal geölt'] },
+    ],
+    tags: [['ruler', '240 × 95'], ['drop', 'Geölt']],
+    to: [['home', 'Zu dir'], ['folder', 'Die Skizze zu uns'], ['people', 'Später zu den Enkeln']],
+  }}><Sketch slot="sheet" name="Tisch für acht" wide="240 cm" /></ProcessScene>
   <ContactPick plans={null} day={oakDay} night={oakNight} focus="30% 60%"
     b2c={{ title: 'Komm vorbei.', send: 'Termin anfragen', note: 'Bring die Maße mit, wenn du sie hast. Wenn nicht, haben wir einen Zollstock.', thanks: 'Wir rufen an, sobald die Säge still ist.' }} />
+  <OakFooter slot="footer" />
 </BaseLayout>
 
 <style is:global>

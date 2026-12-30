@@ -2,6 +2,7 @@
 /** EN-Sprachzweig von ContactPick.astro: nur die Copy, das Gerüst ist dasselbe. */
 import Pick from '../ContactPick.astro';
 import { href } from '../../data/site';
+type Props = Partial<Parameters<typeof Pick>[0]>;
 ---
 <Pick
   id="contact"
@@ -11,4 +12,5 @@ import { href } from '../../data/site';
   b2c={{ title: 'Then let us begin.', send: 'Create the account', note: 'An address will do. We ask for the rest when it is needed.', thanks: 'The link to your account is on its way. It is the last post you have to look after yourself.' }}
   b2b={{ title: 'Then let us talk.', send: 'Ask for a call', note: 'We get back to you on the same working day. By phone, not by fax.', thanks: 'We get back to you on the same working day. Until then you may leave the pile where it is.' }}
   words={{ none: 'No plan picked yet', month: ', monthly', year: ', yearly', change: 'change', mail: 'Email', firm: 'Company', firmHint: 'Example Ltd', answer: 'You have got mail.', demo: 'This is a demo, nothing has been sent.', failed: 'That did not go through. Please try again.', privacy: 'What happens with it is in the ', privacyLink: 'privacy policy' }}
+  {...Astro.props}
 />

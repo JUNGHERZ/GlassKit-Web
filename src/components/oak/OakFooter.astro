@@ -1,0 +1,13 @@
+---
+/** Fuß der Tischlerei Eichbaum. */
+import { href, pathLang } from '../../data/site';
+const en = pathLang(Astro.url.pathname) === 'en', t = (de: string, english: string) => (en ? english : de), at = (path: string) => href(`${en ? '/en' : ''}${path}`);
+---
+<footer class="glw-footer">
+  <div class="glw-container">
+    <div class="glw-footer__bottom" style="margin-top: 0; padding-top: 0; border: 0">
+      <span>{t('Eichbaum gibt es nicht, die Tische leider auch nicht. Ein Beispiel von GlassKit Web.', 'There is no Eichbaum, and sadly no tables either. An example of GlassKit Web.')}</span>
+      <span><a href={at('/')}>{t('Zur Demo', 'To the demo')}</a> · <a href={at('/impressum/')}>{t('Impressum', 'Imprint')}</a> · <a href={at('/datenschutz/')}>{t('Datenschutz', 'Privacy')}</a></span>
+    </div>
+  </div>
+</footer>

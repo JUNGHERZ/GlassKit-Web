@@ -1,0 +1,79 @@
+---
+/**
+ * Auseinandergenommen: Ein Blatt zeigt, woraus es bei LUMEN besteht. Vier Schichten
+ * liegen aufeinander und heben sich voneinander ab, während die Sektion durchs
+ * Fenster zieht (.glw-way). Neben jeder steht ihr Name, eine Linie führt hin.
+ *
+ * play="scroll": Alle Namen mit ihrem Satz (Fassung „Bühne“).
+ * play="click":  Man tippt einen Namen an, seine Schicht tritt vor, die anderen
+ *                zurück. Ohne Skript, aus Radioknöpfen (Fassung „Foto“).
+ *
+ * Eigene Schichten: Slots "layer-1" (oben) bis "layer-4" (unten), im Format A4. Sie
+ * sind Schmuck, was sie bedeuten, steht in `layers`. Glas mit Weichzeichner geht in
+ * gekippten Flächen nicht in jedem Browser, hier ist die obere nur durchscheinend.
+ */
+import '../styles/scene.css';
+import '../styles/scene-apart.css';
+import Pair from './scene/Pair.astro';
+import Paper from './lumen/Paper.astro';
+import { pathLang } from '../data/site';
+
+/** Ein Text für alle, oder [privat, geschäftlich] */
+type Words = string | [string, string];
+interface Props {
+  id?: string; play?: 'scroll' | 'click';
+  head?: Words; lead?: Words;
+  /** Von oben nach unten: Name und Satz */
+  layers?: { name: Words; text: Words }[];
+}
+const {
+  id = 'showcase', play = 'scroll',
+  head = ['Ein Blatt, vier Schichten.', 'Ein Beleg, vier Schichten.'],
+  lead = ['Von außen eine Stromrechnung. Innen hat jeder etwas anderes davon.', 'Von außen eine Rechnung. Innen hat jede Abteilung etwas anderes davon.'],
+  layers = [
+    { name: ['Was du siehst', 'Was Ihr Team sieht'], text: ['Drei Felder und ein Knopf. Mehr braucht eine Stromrechnung nicht.', 'Drei Felder und eine Freigabe. Mehr braucht eine Rechnung nicht.'] },
+    { name: ['Was du findest', 'Was die Suche findet'], text: ['Jedes Wort, auch das Kleingedruckte. Leider.', 'Jedes Wort, auch das Kleingedruckte. Das freut nur die Revision.'] },
+    { name: ['Was du behältst', 'Was Sie aufbewahren'], text: ['Das Blatt, so wie es war. Mit Kaffeefleck.', 'Das Original, unverändert. Mit Kaffeefleck und Zeitstempel.'] },
+    { name: 'Was wir sehen', text: ['Das hier. Ohne deinen Schlüssel ist es nur Rauschen.', 'Das hier. Ohne Ihren Schlüssel ist es nur Rauschen.'] },
+  ],
+} = Astro.props;
+const pick = play === 'click';
+const t = (de: string, en: string) => (pathLang(Astro.url.pathname) === 'en' ? en : de);
+/** Rauschen, das bei jedem Bau dasselbe ist */
+let seed = 7;
+const noise = Array.from({ length: 27 }, () => Array.from({ length: 6 }, () => { seed = (seed * 48271) % 2147483647; return seed.toString(16).padStart(8, '0').slice(-4); }).join(' ')).join('\n');
+const words = t('Stadtwerke Auental Guten Tag Frau Wolf in diesem Jahr haben Sie 2.310 Kilowattstunden verbraucht 140 weniger als im Jahr davor Grundpreis 118,80 Verbrauch 739,20 schon bezahlt 773,80 noch offen 84,20 bitte überweisen Sie bis zum 14. Januar 2027 *Zählerstand* am 30. November 48.213 Fragen beantworten wir gern werktags von acht bis fünf',
+  'Stadtwerke Auental Dear Ms Wolf this year you used 2,310 kilowatt hours 140 less than the year before standing charge 118.80 used 739.20 already paid 773.80 still due 84.20 please pay by 14 January 2027 *Meter* reading on 30 November 48,213 we answer questions on weekdays from eight to five and are glad to').split(' ');
+---
+<section class:list={['glw-apart', pick && 'glw-apart--pick']} id={id}>
+  <div class="glw-container">
+    <header class="glw-apart__head">
+      <h2 class="glw-title"><Pair of={head} /></h2>
+      <p><Pair of={lead} /></p>
+    </header>
+
+    <div class="glw-apart__in glw-way">
+      <div class="glw-apart__stack" aria-hidden="true">
+        <div class="glw-apart__layer glw-apart__layer--fields" style="--i: 0"><slot name="layer-1">
+          <span class="glass-badge glass-badge--success">{t('Von selbst abgelegt', 'Filed by itself')}</span>
+          <dl>{[[t('Von', 'From'), 'Stadtwerke Auental'], [t('Betrag', 'Amount'), t('84,20 €', '€84.20')], [t('Fällig', 'Due'), t('14. Januar 2027', '14 January 2027')]].map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          <span class="glw-apart__go"><Pair of={[t('Überweisen', 'Pay'), t('Freigeben', 'Approve')]} /></span>
+        </slot></div>
+        <div class="glw-apart__layer glw-apart__layer--words" style="--i: 1"><slot name="layer-2"><p>{words.map((word) => (word.startsWith('*') ? <mark>{word.replaceAll('*', '')}</mark> : <i>{word}</i>))}</p></slot></div>
+        <div class="glw-apart__layer glw-apart__layer--sheet" style="--i: 2"><slot name="layer-3"><Paper kind="strom" /><svg viewBox="0 0 100 100"><path d="M50 8a42 42 0 1 1-13 2" /><path d="M46 13a37 37 0 1 0 14 1" /></svg></slot></div>
+        <div class="glw-apart__layer glw-apart__layer--noise" style="--i: 3"><slot name="layer-4"><pre>{noise}</pre></slot></div>
+      </div>
+      <ol class="glw-apart__names">
+        {layers.map(({ name, text }, i) => (
+          <li style={`--i: ${i}`}>
+            {pick ? <label><input class="glw-hidden" type="radio" name={`${id}-layer`} checked={i === 0} /><h3><Pair of={name} /></h3></label> : <h3><Pair of={name} /></h3>}
+            <div><p><Pair of={text} /></p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/scene.js';
+</script>

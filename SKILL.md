@@ -64,7 +64,7 @@ two of them, show both to the user and wait for the choice.** Never decide alone
 | Suits | Law firms, authorities, expert topics, many subpages, returning visitors | Crafts, practices, restaurants, services | Apps, devices, processes one can demonstrate |
 | Leave it if | the product would explain itself if one could see it | there are only stock photos | the same people come back every week, or nobody writes the story |
 | Needs | nothing | good photos of its own: each place by day and by night, from the same spot | the photos, and a story in three to five acts (§3c) |
-| Weighs (start page, compressed) | 63 KB | 290 KB, 214 of them photos | 290 KB, 214 of them photos |
+| Weighs (start page, compressed) | 63 KB | 325 KB, 243 of them photos | 295 KB, 214 of them photos |
 
 **Three questions, the first yes decides:**
 
@@ -84,9 +84,18 @@ and against both, and what each still needs from them.
 | Ground of the page | `.glass-bg`, nothing to do | `<Wall />` first in the page | `<Wall />` first in the page |
 | Hero | `<Hero />`, `<HeroEditorial />` | `<HeroPhoto />` | `<HeroScene />` |
 | Features | `<Features />` | `<FeatureScene play="click" />` | `<FeatureScene />` |
+| Tiles | `<Bento />` | `<BentoPick />` | `<BentoPick />` |
+| Steps, integrations | `<Process />`, `<Flow />` | `<ProcessScene />` | `<ProcessScene />` |
+| Showcase | `<Showcase />` | `<ShowcaseScene play="click" />` | `<ShowcaseScene />` |
+| Figures | `<Stats />` | `<StatsScene />` | `<StatsScene />` |
 | Prices | `<Pricing />` | `<PricingPick />` | `<PricingPick />` |
 | Contact | `<Contact />` | `<ContactPick />` | `<ContactPick />` |
 | All others | one version, fits all three | | |
+
+**Pick, do not collect.** Several of these sections can tell the same thing: LUMEN's
+story, the way of a sheet and its four layers all speak of one electricity bill. Take
+the one that shows it best and leave the others out. The demo does the same: the
+stage has story, layers and figures, the photo page the tiles, the workshop the way.
 
 **Mixing is allowed.** Every section can be exchanged on its own, now or later. Two
 stages per page at most, one is mostly enough: a page that only wants to be
@@ -128,10 +137,15 @@ src/pages/*.astro       File routing. index.astro composes the one-pager.
 src/components/Wall.astro, scene/Ground.astro
                         A photo by day and by night, behind the whole page or behind
                         one section. Looks `photo` and `scene` only (§3 Scenes).
+src/components/scene/Pair.astro
+                        One text, two audiences: `<Pair of={['for you', 'for your firm']} />`.
+                        A plain string stands without a switch.
 src/components/Story.astro  The frame of a story in acts (§3c). FeatureScene.astro is
                         a finished one: LUMEN's.
 src/components/lumen/   What belongs to the demo's product: its app, its papers, the
                         switch between the three looks. Replace per project.
+src/components/oak/     The second example, a joiner's workshop: header and footer of
+                        its own, a sketch that becomes a table. Goes with workshop.astro.
 src/styles/scene*.css   Styles of `photo` and `scene`: scene.css the parts every
                         section can use, scene-<section>.css one section each,
                         lumen*.css and looks.css the demo. Every section imports
@@ -198,6 +212,10 @@ scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm
 | `HeroScene` | Hero as a stage: the product rises on a device and grows with the scrolling until one stands in it | For products with an interface. Copy between the tags, the product in the slot `device`, built as large as the window, because there it ends. Page and device share one photo (`day`, `night`, `focus`, `flip`), that is why the frame vanishes. `audience={null}` drops the switch. Without a product of its own the slot shows LUMEN's app |
 | `HeroPhoto` | Hero of one photo and one pane of glass | For a business with a place or a craft. Copy between the tags; the slot `note` is a small sign, `.glw-shop__day` and `.glw-shop__night` in it hold what is true by day and by night (open, closed). `focus` places the photo, `--focus-phone` on the phone |
 | `FeatureScene` on `Story` | The features as a story in acts: the points on one side, on the other one picture that acts them out | `play="scroll"` (look `scene`) or `play="click"` (look `photo`: radio buttons, no script). FeatureScene is LUMEN's story and an example, a project writes its own on `Story.astro` (§3c) |
+| `BentoPick` | Tiles to operate, over one photo they share: tidy up, search, remind, share | Checkboxes and radio buttons, no script. The photo stands still while the glass passes over it. The four tiles are LUMEN's; for another product keep the frame and the rule: one tile, one thing to do, one answer one can see. Texts in `words`, each for all or as `[b2c, b2b]` |
+| `ProcessScene` | Steps and integrations in one drawing: three ways in, a line with the steps, three ways out, and an object on its way | The object sticks to the middle of the window (`position: sticky`), the line is drawn as far as it has come, `chips` leave the object and land in the step. Props `b2c`, `b2b` (`null` for one audience) with `head`, `lead`, `from`, `steps`, `tags`, `to`; signs by name (`mail`, `box`, `camera`, `ruler`, …). Another object goes into the slot `sheet`, in the format of A4, and may read `--t`, which counts the steps: `oak/Sketch.astro` becomes a table that way |
+| `ShowcaseScene` | One thing taken apart into four layers, each with its name beside it | `play="scroll"` opens it as it passes, `play="click"` lets one tap a name, and its layer steps forward. Own layers in the slots `layer-1` (top) to `layer-4`; what they mean stands in `layers`. No blurred glass on a tilted layer, not every browser draws it |
+| `StatsScene` | Figures that roll up and show how they came about | `figures[]`: `value` as text, `columns` for the way there, `parts` for shares, `down` for the one that falls out, `source` where it comes from. A figure without a source is left out. Charts are GlassKit's `.glass-columns` and `.glass-distribution`, `alt` names their values |
 | `PricingPick` | Prices to choose from: period and plan are radio buttons, the digits roll, the choice is in the form | No script. Plans in `sets[]`, one entry per audience, or one entry for a single audience; `month` and `year` as text of the same length, so that every digit keeps its reel. The photos show one room by day, in the evening, and in the evening with the lamp on (`lamp`, may be `null`) |
 | `ContactPick` | The short form at the end of the way: the chosen plan is already there, the answer appears in the same place | Sends to `contactForm` in site.ts like `Contact`, same honeypot. One per page (its id is `contact-form`), and never together with `Contact`, both are `#kontakt`. `plans={null}` on a page without prices. A sentence names the privacy policy instead of a checkbox: an enquiry has to inform, not to ask. Where a project does need consent (newsletter, advertising), take the checkbox from `Contact` |
 | `LogoStrip` | Social proof wordmarks | Text-only, styled via `glw-wordmark--*` variants |
@@ -412,6 +430,14 @@ template's sections and for the project's own.
   `--k: clamp(0, (var(--p) - 0.3) / 0.2, 1)`, from 0 to 1 between 0.3 and 0.5, and
   soft at both ends with `calc(var(--k) * var(--k) * (3 - 2 * var(--k)))`. CSS counts
   alone in Chrome, Edge and Safari, in Firefox scene.js turns the crank.
+- *Without sticking.* `.glw-way` counts `--p` as well, but the section passes as any
+  other: 0 when its upper edge reaches the middle of the window, 1 when the lower one
+  has. Where nothing plays `--p` stands at 1 (or at `--still`): everything drawn, open,
+  counted. Prefer it to a stage, it takes no way from the visitor. What only has to stay
+  in sight needs no counting at all, `position: sticky` does that (`ProcessScene`).
+- *The way of the finger.* What one has to read gets at least half a window of
+  scrolling, and nothing moves faster than about twice the finger. A picture inside the
+  page never scrolls along at a pace of its own: it stands still, or it plays on a click.
 - *The calm version comes first.* A stage plays only under `.js` and
   `@media screen and (prefers-reduced-motion: no-preference)`. What stands outside
   is what people see without JavaScript, with reduced motion and on paper: write it
@@ -429,7 +455,8 @@ template's sections and for the project's own.
 - *Browsers.* Large tight headlines need air below, or Safari cuts the g
   (`padding-bottom: 0.14em`). Glass in CSS columns is not drawn in Safari.
   `overflow: clip`, not `hidden`, around something that sticks. Heights on the phone
-  in `svh`, a stage in `lvh`.
+  in `svh`, a stage in `lvh`. `cqh` is 0 in a box whose height comes from flex: give
+  it a height and calculate with that.
 - *Measure on the drawn pixels.* What a photo does to text no token tells: 4.5:1 or
   more in both themes, at the worst spot, in every act.
 
@@ -627,7 +654,8 @@ block in `src/pages/llms.txt.ts` (getCollection import + posts section + the
 - When GlassKit ships a component the glw layer already has, build on it the same way: markup carries both classes (`glass-x glw-x`), site.css keeps only the deviations, and the pair goes into `PAIRS` in `scripts/check-markup.mjs` — derived projects merge site.css but keep their own markup (§7), and the guard tells them where the base class is missing. Adopt only without regression; measure narrow viewports first (§2c names the cases that stay separate and why).
 - Stacking: since GlassKit 1.15.1 `.glass-bg` is one isolated stacking context and its children (header, sections, footer) no longer form their own — every `z-index` on the page competes with every other. The header sits at 50 (mobile panel and language menu live inside it). Keep section content below 50, avoid negative `z-index` (it now resolves against `.glass-bg` and its aurora decoration), and give anything that must cover the header (cookie banner, overlay) a deliberate ≥ 100.
 - New sections: `glw-` prefix, follow the section skeleton. Their CSS is global: in site.css for what every page needs, in a file of its own that the section imports (as `scene-*.css` do) for what only some pages show.
-- Every page goes through BaseLayout, which brings the skip link and the one `<main>`. Pages start their markup at `<section>`; never wrap content in a second `<main>`, never move header or footer into it.
+- A thin wrapper in a language branch passes on what a page gives it: `{...Astro.props}` last, its own copy inside `<slot>`. Otherwise the page's texts are lost there without a word.
+- Every page goes through BaseLayout, which brings the skip link and the one `<main>`. A page with a header or a footer of its own fills the slots `header` and `footer` (`workshop.astro`). Pages start their markup at `<section>`; never wrap content in a second `<main>`, never move header or footer into it.
 - Headings are the page's outline, for screen readers the way through it: one visible `<h1>`, `<h2>` for the headline of a section, `<h3>` for the cards in it, and no level skipped on the way down. Choose the level by the outline, never by the size it brings. The footer follows every page, whatever that ends on, so its column titles are `<h2 class="glw-footer__title">`. The smoke suite reads the order of every page, `npm run check:markup` that of the footer.
 - Pass per-page `title`, `description` (and optional `ogImage`) via BaseLayout props — canonical, OG/Twitter meta and sitemap come for free.
 - Keep decorative UI (`Hero` device panel, `Showcase` window) `aria-hidden` and non-interactive (spans styled as buttons, not real `<button>`).
@@ -679,8 +707,9 @@ Server-side: always re-check the `botcheck` field (client check alone is bypassa
    - The chosen page becomes `index.astro` (in every language branch) without
      `home="…"` and without `<Looks />`. Delete the other pages, then what nothing
      imports any more: for `calm` that is `Wall`, `HeroScene`, `HeroPhoto`, `Story`,
-     `FeatureScene`, `PricingPick`, `ContactPick` (each also in `en/`),
-     `components/scene/`, `components/lumen/`, `scene*.css`, `lumen*.css`,
+     `FeatureScene`, `BentoPick`, `ProcessScene`, `ShowcaseScene`, `StatsScene`,
+     `PricingPick`, `ContactPick` (each also in `en/`), `components/scene/`,
+     `components/lumen/`, `components/oak/`, `oak.css`, `scene*.css`, `lumen*.css`,
      `looks.css`, `scene.js`, `contact-pick.js`, `assets/photos/` and
      `tests/scenes.spec.ts`. `HeroScene` imports LUMEN's app for its empty slot: drop
      that import once the project shows its own product. The template keeps it all,
@@ -981,6 +1010,7 @@ of the update, and it goes section by section.
    | everything | `src/styles/scene.css`, `src/scripts/scene.js`, `src/components/scene/Ground.astro`, `src/components/Wall.astro` |
    | `HeroPhoto` | `src/components/HeroPhoto.astro`, `src/styles/scene-photo.css` |
    | `HeroScene` | `src/components/HeroScene.astro`, `src/styles/scene-hero.css`; drop its import of `LumenApp`, the project's product goes into the slot `device` |
+   | tiles, a way, layers, figures | `BentoPick.astro` with `scene-tiles.css` · `ProcessScene.astro` with `scene-path.css` · `ShowcaseScene.astro` with `scene-apart.css` · `StatsScene.astro` with `scene-figures.css`; all of them `src/components/scene/Pair.astro`. They show LUMEN's papers (`lumen/Paper.astro`, `lumen.css`) until the project puts its own thing there |
    | a story | `src/components/Story.astro`, `src/styles/scene-story.css`; read `FeatureScene.astro` and `lumen-story.css` with `git show`, as an example (§3c) |
    | `PricingPick`, `ContactPick` | both components, `src/styles/scene-pricing.css`, `src/scripts/contact-pick.js`; `ContactPick` reads `contactForm` from the project's site.ts |
    | tests | `tests/scenes.spec.ts`, keep what fits the sections taken |

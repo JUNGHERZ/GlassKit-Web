@@ -1,0 +1,122 @@
+---
+/**
+ * Prozess und Fluss in einer Zeichnung: Drei Eingänge laufen in eine Linie, an ihr
+ * hängen die Schritte, unten verzweigt sie sich zu den Zielen. Unterwegs ist ein
+ * Blatt. Es bleibt in der Mitte des Fensters stehen (position: sticky), während die
+ * Seite vorbeizieht, dafür braucht es weder Skript noch Zeitleiste. Nur was dabei
+ * mit ihm geschieht und wie weit die Linie gezeichnet ist, hängt an --p (.glw-way).
+ *
+ * Texte als Props, je Zielgruppe eine Seite; `b2b` weglassen, wenn es nur eine gibt.
+ * `chips` lösen sich vom Blatt und landen im Schritt. Eigener Gegenstand statt des
+ * Blatts: Slot "sheet", im Seitenverhältnis A4.
+ *
+ * Ohne JavaScript, mit reduzierter Bewegung und auf Papier ist alles gezeichnet.
+ */
+import '../styles/scene.css';
+import '../styles/scene-path.css';
+import Paper from './lumen/Paper.astro';
+
+type Sign = keyof typeof SIGNS;
+type Side = { head: string; lead: string; from: [Sign, string][]; steps: { title: string; text: string; chips?: string[] }[]; tags: [Sign, string][]; to: [Sign, string][] };
+interface Props { id?: string; b2c?: Side; b2b?: Side | null }
+
+const SIGNS = {
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',
+  box: '<path d="M4 20V9.5a4.5 4.5 0 0 1 9 0V20zM8.5 5H16a4 4 0 0 1 4 4v11h-7M7 11.5h3"/>',
+  camera: '<path d="M4 8.5h3L8.6 6h6.8L17 8.5h3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.2"/>',
+  scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/>',
+  folder: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H9l2 2.5h6.5A2.5 2.5 0 0 1 20 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5Z"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15ZM10 21h4"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  office: '<path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h7A1.5 1.5 0 0 1 15 5.5V20M15 10h3.5a1.5 1.5 0 0 1 1.5 1.5V20M3 20h18M8.5 8h3M8.5 12h3M8.5 16h3"/>',
+  people: '<circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.7-4.7 5.5-4.7s4.9 1.7 5.5 4.7"/><circle cx="17" cy="10" r="2.3"/><path d="M16 14.6c2.4.1 4 1.5 4.5 3.9"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  ledger: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+  ruler: '<path d="m3.5 15.5 12-12 5 5-12 12ZM7 12l2 2M10 9l2.6 2.6M13 6l2 2"/>',
+  pencil: '<path d="m4 20 1-4.5L16 4.5l3.5 3.5L8.5 19ZM13.8 6.7l3.5 3.5"/>',
+  home: '<path d="M4 11 12 4l8 7v7.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5Z"/><path d="M9.5 20v-6h5v6"/>',
+  drop: '<path d="M12 3.5c3.6 4.3 5.6 7.4 5.6 10.2a5.6 5.6 0 0 1-11.2 0c0-2.8 2-5.9 5.6-10.2Z"/>',
+} as const;
+
+const {
+  id = 'prozess',
+  b2c = {
+    head: 'Der Weg eines Blatts', lead: 'Es hat vier Stationen vor sich. Du hast eine.',
+    from: [['mail', 'E-Mail'], ['box', 'Briefkasten'], ['camera', 'Kamera']],
+    steps: [
+      { title: 'Es kommt an.', text: 'Aus der Mail, vom Handy, aus dem Kasten unten an der Tür. Den Umschlag musst du noch selbst aufmachen.' },
+      { title: 'Es wird gelesen.', text: 'Absender, Betrag, Frist. Das dauert ungefähr so lange wie dieser Satz.', chips: ['Stadtwerke Auental', '84,20 €', '14. Januar'] },
+      { title: 'Es findet seinen Platz.', text: 'Den Ordner gab es noch nicht? Jetzt gibt es ihn.', chips: ['Wohnung', 'Strom', '2026'] },
+      { title: 'Es meldet sich.', text: 'Drei Tage vor der Frist. Bis dahin hörst du nichts von uns.', chips: ['11. Januar, 9 Uhr'] },
+    ],
+    tags: [['folder', 'Strom 2026'], ['bell', '11. Januar']],
+    to: [['folder', 'Dein Archiv'], ['people', 'Die Familie'], ['ledger', 'Das Steuerbüro']],
+  },
+  b2b = {
+    head: 'Der Weg einer Rechnung', lead: 'Vier Stationen, und an keiner bleibt sie liegen.',
+    from: [['mail', 'Postfach'], ['scan', 'Scan-Strecke'], ['camera', 'App']],
+    steps: [
+      { title: 'Sie kommt an.', text: 'Aus dem Postfach, von der Scan-Strecke, aus der App. Auch das Fax von Herrn Krause.' },
+      { title: 'Sie wird gelesen.', text: 'Was unsicher ist, wird gefragt und nicht geraten.', chips: ['Stadtwerke Auental', '84,20 €', 'Kostenstelle 4100'] },
+      { title: 'Sie wird freigegeben.', text: 'Zwei Personen, zwei Haken, ein Protokoll. Im Urlaub übernimmt die Vertretung.', chips: ['M. Kern, 10:12', 'J. Sommer, 10:40'] },
+      { title: 'Sie liegt im DMS.', text: 'Revisionssicher abgelegt. Auch am Freitagnachmittag.', chips: ['ELO', 'Rechnungen / 2026'] },
+    ],
+    tags: [['check', 'Freigegeben'], ['folder', 'Im DMS']],
+    to: [['folder', 'ELO, SharePoint'], ['ledger', 'Buchhaltung'], ['search', 'Suche für alle']],
+  },
+} = Astro.props;
+const sides = [['b2c', b2c], ...(b2b ? [['b2b', b2b]] : [])] as ['b2c' | 'b2b', Side][];
+/** Bei nur einer Zielgruppe bleibt der Text ohne Schalter. */
+const only = (who: string) => (b2b ? `only-${who}` : undefined);
+const count = b2c.steps.length, X = [17, 50, 83];
+---
+<section class="glw-path" id={id}>
+  <div class="glw-container">
+    <header class="glw-path__head">
+      {sides.map(([who, side]) => <h2 class:list={['glw-title', only(who)]}>{side.head}</h2>)}
+      {sides.map(([who, side]) => <p class:list={['glw-path__lead', only(who)]}>{side.lead}</p>)}
+    </header>
+
+    <div class="glw-path__ends glw-way">
+      <svg class="glw-path__wires" viewBox="0 0 1096 300" aria-hidden="true">
+        {[false, true].map((drawn) => ['M186 40C186 170 548 90 548 300', 'M548 40V300', 'M910 40C910 170 548 90 548 300'].map((d) => <path class={drawn ? 'is-drawn' : undefined} pathLength="1" d={d} />))}
+      </svg>
+      {sides.map(([who, side]) => <ul class={only(who)}>{side.from.map(([sign, name], i) => <li class="glw-pane" style={`--x: ${X[i]}%`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={SIGNS[sign]} />{name}</li>)}</ul>)}
+    </div>
+
+    <div class="glw-path__body glw-way" style={`--steps: ${count}`}>
+      <i class="glw-path__line"></i><i class="glw-path__line glw-path__line--drawn"></i>
+      <div class="glw-path__rail" aria-hidden="true">
+        <div class="glw-path__sheet">
+          <slot name="sheet"><Paper kind="strom" /></slot>
+          {sides.map(([who, side]) => <div class:list={['glw-path__tags', only(who)]}>{side.tags.map(([sign, name], i) => <span class="glw-pane" style={`--n: ${i}`}><svg viewBox="0 0 24 24" set:html={SIGNS[sign]} /><b>{name}</b></span>)}</div>)}
+        </div>
+      </div>
+      <ol>
+        {b2c.steps.map((_, i) => (
+          <li style={`--i: ${i}`}>
+            <div class="glw-path__step glw-pane">
+              {sides.map(([who, side]) => (
+                <div class={only(who)}>
+                  <h3>{side.steps[i].title}</h3>
+                  <p>{side.steps[i].text}</p>
+                  {side.steps[i].chips && <p class="glw-path__chips">{side.steps[i].chips!.map((chip, n) => <span style={`--n: ${n}`}>{chip}</span>)}</p>}
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="glw-path__ends glw-path__ends--out glw-way">
+      <svg class="glw-path__wires" viewBox="0 0 1096 300" aria-hidden="true">
+        {[false, true].map((drawn) => ['M548 0C548 210 186 130 186 260', 'M548 0V260', 'M548 0C548 210 910 130 910 260'].map((d) => <path class={drawn ? 'is-drawn' : undefined} pathLength="1" d={d} />))}
+      </svg>
+      {sides.map(([who, side]) => <ul class={only(who)}>{side.to.map(([sign, name], i) => <li class="glw-pane" style={`--x: ${X[i]}%`}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={SIGNS[sign]} />{name}</li>)}</ul>)}
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/scene.js';
+</script>

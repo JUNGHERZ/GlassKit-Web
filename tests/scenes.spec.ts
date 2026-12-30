@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Die Fassungen „Foto“ und „Bühne“ (SKILL.md §0b): Hero, Geschichte, Preise,
@@ -138,6 +138,118 @@ test('Formular: Ein Fehler des Servers lässt alles stehen, ein Bot kommt nicht 
   expect(calls).toBe(0);
 });
 
+/** Stellt die Mitte des Fensters auf k zwischen Ober- (0) und Unterkante (1), wie .glw-way zählt. */
+const passBy = async (page: Page, selector: string, k: number) => {
+  await page.evaluate(([selector, k]) => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    const { top, height } = document.querySelector(selector as string)!.getBoundingClientRect();
+    scrollTo(0, top + scrollY + height * (k as number) - innerHeight / 2);
+  }, [selector, k] as const);
+  await page.waitForTimeout(80);
+};
+
+for (const crank of [false, true]) {
+  test(`Weg: Das Blatt bleibt in der Mitte, die Linie reicht genau bis zu ihm${crank ? ', auch ohne Scroll-Zeitleiste (Firefox)' : ''}`, async ({ page }) => {
+    if (crank) await page.addInitScript(() => {
+      const real = CSS.supports.bind(CSS);
+      CSS.supports = ((...args: [string]) => (String(args[0]).startsWith('animation-timeline') ? false : real(...args))) as typeof CSS.supports;
+      addEventListener('DOMContentLoaded', () => { document.head.append(Object.assign(document.createElement('style'), { textContent: '.glw-way{animation:none!important}' })); });
+    });
+    await page.goto('workshop/');
+    for (const k of [0.1, 0.5, 0.9, 0.3]) {
+      await passBy(page, '.glw-path__body', k);
+      await expect.poll(() => progress(page, '.glw-path__body'), { message: `Fortschritt bei ${k}` }).toBeCloseTo(k, 1);
+      const [sheet, line] = await page.evaluate(() => ['.glw-path__sheet', '.glw-path__line--drawn'].map((s) => { const { top, bottom } = document.querySelector(s)!.getBoundingClientRect(); return { top, bottom }; }));
+      const middle = page.viewportSize()!.height / 2;
+      expect(Math.abs((sheet.top + sheet.bottom) / 2 - middle), `Blatt bei ${k}`).toBeLessThan(26);
+      expect(Math.abs(line.bottom - middle), `Linie bei ${k}`).toBeLessThan(8);
+    }
+  });
+}
+
+test('Weg: Was das Blatt hergibt, landet im Schritt und bleibt dort', async ({ page }) => {
+  await page.goto('en/workshop/');
+  const chips = () => page.locator('.glw-path__body li').nth(1).locator('.glw-path__chips span').evaluateAll((all) => all.map((el) => Number(getComputedStyle(el).opacity)));
+  await passBy(page, '.glw-path__body', 0.2);
+  await expect.poll(chips).toEqual([0, 0, 0]);
+  await passBy(page, '.glw-path__body', 0.48);
+  await expect.poll(chips).toEqual([1, 1, 1]);
+  await passBy(page, '.glw-path__body', 0.2);
+  await expect.poll(chips, { message: 'rückwärts auch' }).toEqual([0, 0, 0]);
+});
+
+test('Schichten: Sie heben sich beim Vorbeiziehen voneinander ab', async ({ page }) => {
+  await page.goto('scene/');
+  const gap = () => page.locator('.glw-apart__layer').evaluateAll((all) => { const y = all.map((el) => { const { top, bottom } = el.getBoundingClientRect(); return (top + bottom) / 2; }); return y[1] - y[0]; });
+  await passBy(page, '.glw-apart__in', 0);
+  await expect.poll(gap).toBeLessThan(12);
+  await passBy(page, '.glw-apart__in', 0.55);
+  await expect.poll(gap).toBeGreaterThan(60);
+});
+
+test('Zahlen: Am Ende steht auf jeder Walze die richtige Ziffer, vorgelesen wird der ganze Wert', async ({ page }) => {
+  for (const [path, values] of [['scene/', ['7', '12', '99,98', '4,9']], ['en/photo/', ['7', '12', '99.98', '4.9']]] as const) {
+    await page.goto(path);
+    await passBy(page, '.glw-figures__pane', 0);
+    await expect.poll(() => page.locator('.glw-figures .glw-reel').first().evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--to')) * Number(getComputedStyle(el.closest('.glw-way')!).getPropertyValue('--p')))).toBeLessThan(0.5);
+    await passBy(page, '.glw-figures__pane', 0.6);
+    const shown = () => page.locator('.glw-figures__value').evaluateAll((all) => all.map((el) => [...el.querySelectorAll('.glw-reels > *')].map((one) => {
+      if (!one.classList.contains('glw-reel')) return one.textContent;
+      const row = parseFloat(getComputedStyle(one).height), at = getComputedStyle(one, '::before').translate.split(' ')[1] ?? '0';
+      return String(Math.round(-parseFloat(at) / row));
+    }).join('')));
+    await expect.poll(shown, { message: path }).toEqual([...values]);
+    await expect(page.locator('.glw-figures__value .glw-hidden').nth(2)).toContainText(values[2]);
+    for (const chart of await page.locator('.glw-figures__chart').all()) await expect(chart).toHaveAttribute('aria-label', /\d/);
+  }
+});
+
+test.describe('Kacheln, ohne JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('aufräumen, suchen, erinnern und teilen antworten', async ({ page }) => {
+    for (const [path, id, found, bell] of [['photo/', '#werkzeuge', 'Zählerstand', 'Vorbildlich'], ['en/photo/', '#tools', 'Meter reading', 'Exemplary']]) {
+      await page.goto(path);
+      const tile = (name: string) => page.locator(`${id} .glw-tile--${name}`);
+      // Mit der Tastatur: So muss kein Knopf frei von Leiste und Umschalter liegen, und sie muss ohnehin gehen.
+      const press = async (input: Locator) => { await input.focus(); await page.keyboard.press('Space'); };
+      await press(tile('find').locator('label', { hasText: found }).locator('input'));
+      await expect(tile('find').locator('.glw-find > p b:visible')).toHaveText(found);
+
+      const sheet = tile('tidy').locator('.glw-tidy > span').first();
+      await expect(sheet).not.toHaveCSS('rotate', '0deg');
+      await press(tile('tidy').locator('label input'));
+      await expect(sheet).toHaveCSS('rotate', '0deg');
+      await expect(tile('tidy').locator('p.is-on')).toBeVisible();
+      await expect(tile('tidy').locator('p.is-off')).toBeHidden();
+
+      await press(tile('remind').locator('.glw-drop input').nth(2));
+      await expect(tile('remind').locator('p', { hasText: bell })).toBeVisible();
+
+      const milk = tile('share').locator('.glw-share > i');
+      await expect(milk).toHaveCSS('translate', '-102%');
+      await press(tile('share').locator('.glass-toggle input'));
+      await expect(milk).toHaveCSS('translate', /^(0px|none)$/);
+    }
+  });
+  test('Schichten: Die gewählte tritt vor, ihr Satz steht da', async ({ page }) => {
+    await page.goto('photo/');
+    const names = page.locator('#showcase li'), layers = page.locator('#showcase .glw-apart__layer');
+    for (const i of [2, 3, 0]) {
+      await names.nth(i).locator('label').click();
+      await expect(names.nth(i).locator('p')).toBeVisible();
+      await expect(layers.nth(i)).toHaveCSS('opacity', '1');
+      await expect(layers.nth((i + 1) % 4)).not.toHaveCSS('opacity', '1');
+    }
+  });
+});
+
+test('Eigene Angaben kommen auch im englischen Zweig an', async ({ page }) => {
+  await page.goto('en/workshop/');
+  await expect(page.locator('#contact h2').first()).toHaveText('Come by.');
+  await expect(page.locator('#contact')).not.toContainText('plan');
+  await expect(page.locator('.glw-header .glw-brand')).toContainText('Eichbaum');
+});
+
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`Fotos, ${colorScheme}`, () => {
     test.use({ colorScheme });
@@ -179,26 +291,31 @@ test('Kein Querscrollen, von 320 bis 1920 Pixel', async ({ page }) => {
   }
 });
 
-/** Alles, was gelesen werden soll, hat Platz und Deckkraft. */
-const unread = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('main :is(h1, h2, h3, p, dt, dd)')].filter((el) => {
-  if (!el.textContent!.trim() || el.closest('.only-b2b, [hidden], [aria-hidden="true"], .glw-hidden, .glw-choice, .glass-accordion__panel')) return false;
+/** Alles, was gelesen werden soll, hat Platz und Deckkraft. `chosen` nimmt Auswahllisten aus: Dort steht nur, was gewählt ist. */
+const unread = (page: Page, chosen = '') => page.evaluate((chosen) => [...document.querySelectorAll<HTMLElement>('main :is(h1, h2, h3, p, dt, dd)')].filter((el) => {
+  if (!el.textContent!.trim() || el.closest('.only-b2b, [hidden], [aria-hidden="true"], .glw-hidden, .glw-choice, .glass-accordion__panel, .glw-tile' + chosen)) return false;
   let opacity = 1;
   for (let x: HTMLElement | null = el; x; x = x.parentElement) opacity *= Number(getComputedStyle(x).opacity);
   const { width, height } = el.getBoundingClientRect();
   return opacity < 0.5 || !width || !height || getComputedStyle(el).visibility === 'hidden';
-}).map((el) => `${el.tagName} ${el.textContent!.trim().slice(0, 40)}`));
+}).map((el) => `${el.tagName} ${el.textContent!.trim().slice(0, 40)}`), chosen);
 
 test.describe('Die Bühne steht still und ist vollständig', () => {
   test('mit reduzierter Bewegung', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('scene/');
-    await expect.poll(() => unread(page)).toEqual([]);
+    for (const path of ['photo/', 'workshop/', 'scene/']) {
+      await page.goto(path);
+      await expect.poll(() => unread(page, ', .glw-acts--pick li:not(:has(:checked)), .glw-apart--pick li:not(:has(:checked))'), { message: path }).toEqual([]);
+    }
     for (const scene of await page.locator('.glw-scene').all()) expect((await scene.boundingBox())!.height).toBeLessThan(page.viewportSize()!.height * 2.4);
   });
   test('auf Papier', async ({ page }) => {
-    await page.goto('scene/');
-    await page.emulateMedia({ media: 'print' });
-    await expect.poll(() => unread(page)).toEqual([]);
+    for (const path of ['scene/', 'photo/', 'workshop/']) {
+      await page.goto(path);
+      await page.emulateMedia({ media: 'print' });
+      await expect.poll(() => unread(page), { message: path }).toEqual([]);
+      await page.emulateMedia({ media: 'screen' });
+    }
   });
   test.describe('ohne JavaScript', () => {
     test.use({ javaScriptEnabled: false });

@@ -1,0 +1,26 @@
+---
+/**
+ * Die Zeichnung der Tischlerei Eichbaum: das eigene Blatt für ProcessScene (Slot
+ * "sheet"). Erst Bleistift, dann Holz, dann Maße, dann Öl. Sie liest --t vom Weg,
+ * 0 bis 1 der erste Schritt, 1 bis 2 der zweite, und rechnet sich daraus.
+ */
+import '../../styles/lumen.css';
+import '../../styles/oak.css';
+interface Props { name: string; wide: string }
+const { name, wide } = Astro.props;
+const planks = [0, 1, 2, 3];
+---
+<div class="glw-paper glw-sketch" aria-hidden="true">
+  <b>{name}</b>
+  <svg viewBox="0 0 210 200">
+    <g class="glw-sketch__wood">
+      <path class="leg" d="M36 98l-10 78h10l14-74zM174 98l10 78h-10l-14-74zM66 92l-3 60h8l5-58zM144 92l3 60h-8l-5-58z" />
+      {planks.map((n) => <path class="plank" style={`--n: ${n}`} d={`M${46 - n * 9.5} ${56 + n * 10.5}H${164 + n * 9.5}L${164 + n * 9.5 + 9.5} ${66.5 + n * 10.5}H${46 - n * 9.5 - 9.5}Z`} />)}
+      <path class="edge" d="M8 98h194v8H8z" />
+      <path class="grain" d="M30 74c40-4 70 4 150-1M22 84c50 5 90-5 166 2M52 62c30 3 60-2 104 1M16 94c60-3 120 3 178-1" />
+    </g>
+    <path class="glw-sketch__line" pathLength="1" d="M46 56H164L202 98V106H8V98ZM8 98H202M36 106L26 176H36L48 106M174 106L184 176H174L162 106M66 106L63 152H71L75 106M144 106L147 152H139L135 106" />
+    <g class="glw-sketch__size"><path d="M8 30H202M8 24V36M202 24V36" /><path d="M202 118V176M196 118H208M196 176H208" /></g>
+  </svg>
+  <p>{wide}</p>
+</div>

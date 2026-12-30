@@ -15,5 +15,6 @@ const sets: PlanSet[] = [
   ] },
 ];
 const words = { how: 'How would you like to pay?', month: 'Monthly', year: 'Yearly', choose: 'Choose a plan', pick: 'Pick it', picked: 'Picked', on: 'Continue', custom: 'On request' };
+type Props = Partial<Parameters<typeof Pick>[0]>;
 ---
-<Pick id="pricing" next="#contact" sets={sets} words={words} />
+<Pick id="pricing" next="#contact" sets={sets} words={words} {...Astro.props} />

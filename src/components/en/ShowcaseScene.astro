@@ -1,0 +1,15 @@
+---
+/** EN-Sprachzweig von ShowcaseScene.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Apart from '../ShowcaseScene.astro';
+type Props = Partial<Parameters<typeof Apart>[0]>;
+---
+<Apart
+  head={['One sheet, four layers.', 'One invoice, four layers.']}
+  lead={['From outside an electricity bill. Inside, there is something in it for everyone.', 'From outside an invoice. Inside, there is something in it for every department.']}
+  layers={[
+    { name: ['What you see', 'What your team sees'], text: ['Three fields and a button. An electricity bill needs no more.', 'Three fields and an approval. An invoice needs no more.'] },
+    { name: ['What you find', 'What the search finds'], text: ['Every word, the small print too. Sorry about that.', 'Every word, the small print too. Only the auditors enjoy that.'] },
+    { name: 'What you keep', text: ['The sheet, just as it was. Coffee stain included.', 'The original, unchanged. With its coffee stain and a time stamp.'] },
+    { name: 'What we see', text: 'This. Without your key it is only noise.' },
+  ]}
+  {...Astro.props} />

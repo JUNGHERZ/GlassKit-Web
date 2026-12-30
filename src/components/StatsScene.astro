@@ -1,0 +1,58 @@
+---
+/**
+ * Zahlen, die sich zeigen: Sie rollen hoch, während die Scheibe ins Bild kommt, und
+ * darunter steht, wie es dazu kam, als kleine Grafik von GlassKit (.glass-columns,
+ * .glass-distribution). Die erste hat die Hauptrolle.
+ *
+ * `value` als Text, jede Ziffer bekommt ihre Walze. `source` ist die Herkunft: Eine
+ * Zahl ohne Beleg lässt man weg. `columns` sind die Werte über die Zeit, `parts` die
+ * Anteile, `down` der eine Wert, der aus der Reihe fällt. `alt` sagt, was zu sehen ist.
+ */
+import '../styles/scene.css';
+import '../styles/scene-figures.css';
+import Pair from './scene/Pair.astro';
+
+type Words = string | [string, string];
+type Figure = { value: string; unit: string; text: Words; source: string; alt: string; columns?: number[]; down?: number; periods?: [string, string]; parts?: number[] };
+interface Props { id?: string; head?: Words; figures?: Figure[] }
+const {
+  id = 'zahlen',
+  head = 'Vier Zahlen, alle nachgezählt.',
+  figures = [
+    { value: '7', unit: 'Sekunden', text: 'vom Foto bis in den Ordner. 2023 waren es noch 31, da konnte man zwischendurch aufstehen.', source: 'Gemessen im Betrieb, Dezember 2026', alt: 'Sekunden je Halbjahr von 2023 bis 2026: 31, 26, 19, 14, 11, 9, 8, 7', columns: [31, 26, 19, 14, 11, 9, 8, 7], periods: ['2023', '2026'] },
+    { value: '12', unit: 'Mio. Blätter', text: 'Aufeinander wären das 1.200 Meter. Der Eiffelturm hat 330.', source: 'Archivzähler, 1. Dezember 2026', alt: 'Millionen Blätter je Halbjahr: 0,4, 1,1, 2,3, 3,9, 5,8, 7,9, 9,9, 12', columns: [0.4, 1.1, 2.3, 3.9, 5.8, 7.9, 9.9, 12] },
+    { value: '99,98', unit: '%', text: 'erreichbar. Am 3. November fehlten 26 Minuten, wir haben uns entschuldigt.', source: 'Betriebsprotokoll, letzte 90 Tage', alt: '90 Tage, an einem davon eine Störung von 26 Minuten', columns: Array(45).fill(1), down: 17 },
+    { value: '4,9', unit: 'von 5', text: 'Ein Stern kam von jemandem, der eine Taschenlampe gesucht hatte.', source: '2.140 Bewertungen in zwei App-Stores', alt: 'Von 2.140 Bewertungen: fünf Sterne 1.980, vier Sterne 118, weniger 42', parts: [1980, 118, 42] },
+  ],
+} = Astro.props;
+---
+<section class="glw-figures" id={id}>
+  <div class="glw-container">
+    <h2 class="glw-title"><Pair of={head} /></h2>
+    <div class="glw-figures__pane glw-pane glw-shine glw-way">
+      {figures.map(({ value, unit, text, source, alt, columns, down, periods, parts }, at) => {
+        const top = Math.max(...(columns ?? [1]));
+        return (
+          <figure class={at ? undefined : 'is-first'} style={`--at: ${at}`}>
+            <div class="glw-figures__say">
+              <p class="glw-figures__value">
+                <span class="glw-hidden">{value} {unit}</span>
+                <b class="glw-reels" aria-hidden="true">{[...value].map((sign, i) => (/\d/.test(sign) ? <span class="glw-reel" style={`--to: ${sign}; --i: ${i}`}></span> : <span>{sign}</span>))}</b>
+                <span aria-hidden="true">{unit}</span>
+              </p>
+              <figcaption><Pair of={text} /><small>{source}</small></figcaption>
+            </div>
+            <div class="glw-figures__chart" role="img" aria-label={alt}>
+              {columns && <div class:list={['glass-columns', down !== undefined && 'is-dense']} style={`--count: ${columns.length}`}>{columns.map((v, n) => <span class:list={['glass-columns__col', (down === undefined ? n === columns.length - 1 : n === down) && 'glass-columns__col--current']} style={`--h: ${(n === down ? 38 : (v / top) * 100).toFixed(1)}%; --n: ${(n / columns.length).toFixed(3)}`}></span>)}</div>}
+              {parts && <div class="glass-distribution">{parts.map((v, n) => <span class:list={['glass-distribution__part', n === 1 && 'glass-distribution__part--2', n === 2 && 'glass-distribution__part--other']} style={`flex-grow: ${v}`}></span>)}</div>}
+              {periods && <p class="glw-figures__periods" aria-hidden="true"><span>{periods[0]}</span><span>{periods[1]}</span></p>}
+            </div>
+          </figure>
+        );
+      })}
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/scene.js';
+</script>

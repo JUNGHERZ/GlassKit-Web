@@ -4,11 +4,16 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Wall from '../../components/Wall.astro';
 import HeroPhoto from '../../components/HeroPhoto.astro';
+import ProcessScene from '../../components/ProcessScene.astro';
+import OakFooter from '../../components/oak/OakFooter.astro';
+import OakHeader from '../../components/oak/OakHeader.astro';
+import Sketch from '../../components/oak/Sketch.astro';
 import ContactPick from '../../components/en/ContactPick.astro';
 import oakDay from '../../assets/photos/oak-day.webp';
 import oakNight from '../../assets/photos/oak-night.webp';
 ---
 <BaseLayout home="workshop/" title="Eichbaum, joinery" description="A second example of GlassKit Web: a business without an app.">
+  <OakHeader slot="header" />
   <Wall />
   <HeroPhoto day={oakDay} night={oakNight} focus="62% 50%">
     <h1>Tables one hands down.</h1>
@@ -19,8 +24,21 @@ import oakNight from '../../assets/photos/oak-night.webp';
     </div>
     <p slot="note" class="glw-shop__open glw-pane"><span class="glw-shop__day"><i></i>Open until 5 pm today</span><span class="glw-shop__night"><i></i>Back tomorrow from 7 am</span></p>
   </HeroPhoto>
+  <ProcessScene id="way" b2b={null} b2c={{
+    head: 'The way of a table', lead: 'It takes three months. After that it is in no hurry.',
+    from: [['ruler', 'Your measure'], ['camera', 'Your room'], ['pencil', 'A sketch']],
+    steps: [
+      { title: 'First we talk.', text: 'How many will sit at it, and who tips their chair? There is coffee.' },
+      { title: 'Then the wood waits.', text: 'Two years in the air, four weeks in the kiln. We wait with it.', chips: ['Oak', 'from Auental', '8 % moisture'] },
+      { title: 'Then comes the plane.', text: 'Until light from the side has nothing left to show.', chips: ['240 × 95 cm', '4 cm thick'] },
+      { title: 'Oil at the end.', text: 'Three coats, by hand. We have practised with red wine.', chips: ['oiled three times'] },
+    ],
+    tags: [['ruler', '240 × 95'], ['drop', 'Oiled']],
+    to: [['home', 'To you'], ['folder', 'The sketch to us'], ['people', 'To the grandchildren']],
+  }}><Sketch slot="sheet" name="Table for eight" wide="240 cm" /></ProcessScene>
   <ContactPick plans={null} day={oakDay} night={oakNight} focus="30% 60%"
     b2c={{ title: 'Come by.', send: 'Ask for a date', note: 'Bring the measurements if you have them. If not, we have a folding rule.', thanks: 'We call you as soon as the saw is quiet.' }} />
+  <OakFooter slot="footer" />
 </BaseLayout>
 
 <style is:global>

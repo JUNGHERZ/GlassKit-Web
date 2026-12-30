@@ -1,0 +1,11 @@
+---
+/** EN-Sprachzweig von StatsScene.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Figures from '../StatsScene.astro';
+type Props = Partial<Parameters<typeof Figures>[0]>;
+---
+<Figures id="figures" head="Four figures, all of them counted twice." figures={[
+  { value: '7', unit: 'seconds', text: 'from the photo to the folder. In 2023 it took 31, enough to get up in between.', source: 'Measured in operation, December 2026', alt: 'Seconds per half-year from 2023 to 2026: 31, 26, 19, 14, 11, 9, 8, 7', columns: [31, 26, 19, 14, 11, 9, 8, 7], periods: ['2023', '2026'] },
+  { value: '12', unit: 'million sheets', text: 'On top of each other they make 1,200 metres. The Eiffel Tower has 330.', source: 'Archive counter, 1 December 2026', alt: 'Million sheets per half-year: 0.4, 1.1, 2.3, 3.9, 5.8, 7.9, 9.9, 12', columns: [0.4, 1.1, 2.3, 3.9, 5.8, 7.9, 9.9, 12] },
+  { value: '99.98', unit: '%', text: 'available. On 3 November we were gone for 26 minutes, and we apologised.', source: 'Operations log, last 90 days', alt: '90 days, one of them with an outage of 26 minutes', columns: Array(45).fill(1), down: 17 },
+  { value: '4.9', unit: 'out of 5', text: 'One star came from somebody who had been looking for a torch.', source: '2,140 ratings in two app stores', alt: 'Of 2,140 ratings: five stars 1,980, four stars 118, fewer 42', parts: [1980, 118, 42] },
+]} {...Astro.props} />

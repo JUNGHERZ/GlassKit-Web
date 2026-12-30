@@ -1,0 +1,77 @@
+/* ============================================================
+   Auseinandergenommen (ShowcaseScene.astro)
+
+   Alle Schichten sind gleich gekippt und nur senkrecht verschoben, deshalb passt
+   zu jeder die Zeile daneben: --lift ist der Abstand der Schichten und zugleich die
+   Höhe einer Zeile. --k öffnet den Stapel von 0 bis 1.
+   ============================================================ */
+.glw-apart { padding: clamp(80px, 13vh, 140px) 0; scroll-margin-top: 0; overflow-x: clip; }
+.glw-apart__head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 12px 48px; margin-bottom: clamp(20px, 4vh, 48px); }
+.glw-apart__head p { margin: 0; padding-bottom: 0.7em; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: var(--gl-color-text-muted); text-wrap: pretty; }
+.glw-apart__in {
+  --w: clamp(250px, 25vw, 330px); --lift: clamp(124px, 17vh, 156px);
+  --o: clamp(0, (var(--p) - 0.06) / 0.4, 1); --k: calc(var(--o) * var(--o) * (3 - 2 * var(--o)));
+  display: grid; grid-template-columns: calc(var(--w) * 1.72) minmax(0, 1fr); align-items: center; column-gap: clamp(60px, 7vw, 110px); min-height: calc(var(--lift) * 3 + var(--w) * 1.02);
+}
+.glw-apart__stack { position: relative; align-self: stretch; }
+.glw-apart__layer {
+  position: absolute; left: 50%; top: 50%; z-index: calc(4 - var(--i)); box-sizing: border-box; width: var(--w); height: calc(var(--w) * 1.4143); border-radius: 5px; overflow: clip;
+  translate: -50% calc(-50% + (var(--i) - 1.5) * (7px + (var(--lift) - 7px) * var(--k)));
+  transform: rotateX(56deg) rotateZ(-38deg);
+  box-shadow: -26px 34px 50px -14px rgba(20, 14, 8, calc(0.12 + 0.3 * var(--k)));
+}
+
+/* Oben die Oberfläche: durchscheinend, mit heller Kante */
+.glw-apart__layer--fields {
+  display: grid; align-content: start; gap: 12px; padding: 26px 22px; border-radius: 26px; font-size: 14px; color: #16202a;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.58)); box-shadow: inset 0 0 0 1.5px #fff, -26px 34px 50px -14px rgba(20, 14, 8, calc(0.12 + 0.3 * var(--k)));
+}
+.glw-apart__layer--fields .glass-badge { justify-self: start; color: #17603a; background: rgba(46, 160, 90, 0.2); border-color: rgba(46, 160, 90, 0.5); text-shadow: none; }
+.glw-apart__layer--fields dl { margin: 0; }
+.glw-apart__layer--fields dl div { padding-block: 11px; border-bottom: 1px solid rgba(22, 32, 42, 0.16); }
+.glw-apart__layer--fields dt { font-size: 13px; color: #4a5661; } .glw-apart__layer--fields dd { margin: 0; font-size: 18px; font-weight: 660; }
+.glw-apart__go { display: grid; place-items: center; min-height: 48px; margin-top: 10px; border-radius: 15px; font-size: 16px; font-weight: 640; color: #fff; background: var(--gl-btn-primary-bg); }
+
+/* Der Text: jedes Wort in seinem Kasten, eines davon gefunden */
+.glw-apart__layer--words { padding: 26px 22px; background: rgba(238, 244, 250, 0.93); box-shadow: inset 0 0 0 1px #fff, -26px 34px 50px -14px rgba(20, 14, 8, calc(0.12 + 0.3 * var(--k))); }
+.glw-apart__layer--words p { display: flex; flex-wrap: wrap; gap: 5px 4px; margin: 0; font-size: 12px; line-height: 1.25; color: #2b3b4b; }
+.glw-apart__layer--words i, .glw-apart__layer--words mark { padding: 1px 3px; border-radius: 3px; font-style: normal; color: inherit; background: rgba(62, 116, 180, 0.13); box-shadow: 0 0 0 0.5px rgba(62, 116, 180, 0.4); }
+.glw-apart__layer--words mark { font-weight: 700; background: #ffc35c; box-shadow: 0 0 0 3px #ffc35c; }
+
+.glw-apart__layer--sheet .glw-paper { width: 100%; height: 100%; border-radius: inherit; }
+.glw-apart__layer--sheet svg:not(.glw-paper svg) { position: absolute; right: -9%; bottom: 3%; width: 46%; fill: none; stroke: rgba(122, 74, 32, 0.34); stroke-width: 2.6; stroke-linecap: round; }
+
+.glw-apart__layer--noise { padding: 20px 16px; background: linear-gradient(160deg, #14263a, #0b1521); }
+.glw-apart__layer--noise pre { margin: 0; font: 500 calc(var(--w) * 0.0405)/1.5 ui-monospace, Menlo, Consolas, monospace; color: #7fb8cf; }
+
+/* ---- Die Namen ---- */
+.glw-apart__names { display: grid; grid-auto-rows: var(--lift); margin: 0; padding: 0; list-style: none; }
+.glw-apart__names li { position: relative; display: grid; align-content: center; }
+.glw-apart__names li::before { content: ''; position: absolute; right: calc(100% + 20px); top: 50%; width: calc(clamp(60px, 7vw, 110px) + var(--w) * 0.02 - 28px); border-top: 1.5px dashed color-mix(in srgb, var(--gl-color-text-heading) 50%, transparent); transform-origin: 0 50%; scale: clamp(0, (var(--k) - 0.55) / 0.45, 1) 1; }
+.glw-apart h3 { margin: 0; font-size: clamp(23px, 2.1vw, 30px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--gl-color-text-heading); }
+.glw-apart__names p { max-width: 27em; margin: 4px 0 0; font-size: 17px; line-height: 1.45; color: var(--gl-color-text-muted); text-wrap: pretty; }
+
+/* ---- Zum Antippen: Eine Schicht tritt vor ---- */
+.glw-apart--pick .glw-apart__names li { --on: 0; }
+.glw-apart--pick .glw-apart__names li:has(:checked) { --on: 1; }
+.glw-apart--pick label { display: block; padding-block: 8px; cursor: pointer; }
+.glw-apart--pick h3 { color: color-mix(in srgb, var(--gl-color-text-heading) calc(66% + var(--on) * 34%), transparent); transition: color 0.3s; }
+.glw-apart--pick label:hover h3 { color: var(--gl-color-text-heading); }
+.glw-apart--pick label:has(:focus-visible) { border-radius: 12px; outline: 2px solid var(--gl-focus-ring); outline-offset: 2px; }
+.glw-apart--pick .glw-apart__names p { padding-bottom: 14px; }
+.glw-apart--pick li > div { display: grid; max-height: calc(var(--on) * 6em); opacity: var(--on); overflow: clip; transition: max-height 0.45s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.3s; }
+.glw-apart--pick .glw-apart__layer { transition: margin 0.6s cubic-bezier(0.25, 1.1, 0.35, 1), opacity 0.4s; opacity: 0.34; }
+.glw-apart--pick .glw-apart__in:has(li:nth-child(1) :checked) .glw-apart__layer:nth-child(1), .glw-apart--pick .glw-apart__in:has(li:nth-child(2) :checked) .glw-apart__layer:nth-child(2),
+.glw-apart--pick .glw-apart__in:has(li:nth-child(3) :checked) .glw-apart__layer:nth-child(3), .glw-apart--pick .glw-apart__in:has(li:nth-child(4) :checked) .glw-apart__layer:nth-child(4) { margin: 14px 0 0 -34px; opacity: 1; }
+
+/* ---- Schmal: erst der Stapel, dann die Namen ---- */
+@media (max-width: 860px) {
+  .glw-apart__head { grid-template-columns: minmax(0, 1fr); } .glw-apart__head p { padding: 0; }
+  .glw-apart__in { --w: min(46vw, 230px); --lift: clamp(74px, 20vw, 110px); grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .glw-apart__stack { height: calc(var(--lift) * 3 + var(--w) * 1.04); }
+  .glw-apart__layer--fields, .glw-apart__layer--words { zoom: 0.62; width: calc(var(--w) / 0.62); height: calc(var(--w) * 1.4143 / 0.62); translate: -50% calc(-50% + (var(--i) - 1.5) * (7px + (var(--lift) - 7px) * var(--k)) / 0.62); }
+  .glw-apart__names { grid-auto-rows: auto; gap: 16px; } .glw-apart__names li::before { content: none; }
+  .glw-apart--pick .glw-apart__names { gap: 0; } .glw-apart--pick .glw-apart__names li { border-bottom: 1px solid var(--gl-border-subtle); }
+}
+@media (prefers-reduced-motion: reduce) { .glw-apart--pick .glw-apart__layer, .glw-apart--pick li > div { transition: none; } }
+@media print { .glw-apart--pick li > div { max-height: none; opacity: 1; } .glw-apart--pick .glw-apart__layer { opacity: 1; } .glw-apart__in { break-inside: avoid; } }

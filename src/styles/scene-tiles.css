@@ -1,0 +1,88 @@
+/* ============================================================
+   Kacheln zum Bedienen (BentoPick.astro): eine Kachel, eine Handlung, eine Antwort
+   ============================================================ */
+.glw-tiles { padding: clamp(90px, 15vh, 160px) 0 clamp(60px, 10vh, 110px); scroll-margin-top: 0; }
+/* Das Foto bleibt stehen, das Glas zieht darüber hinweg. */
+.glw-tiles .glw-ground img { position: sticky; inset: 0 auto auto 0; height: min(100%, 100lvh); }
+.glw-tiles .glw-ground__day { filter: brightness(1.06); }
+.glw-tiles .glw-ground__night { filter: brightness(0.76); }
+.glw-tiles header { --hush-at: 30% 50%; margin-bottom: clamp(24px, 4.5vh, 44px); }
+.glw-tiles .glw-title { max-width: 14em; }
+.glw-tiles__grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); }
+.glw-tile { position: relative; display: flex; flex-direction: column; grid-column: span 7; min-width: 0; padding: clamp(20px, 2.2vw, 30px); border-radius: 32px; }
+.glw-tile--find, .glw-tile--remind { grid-column: span 5; }
+.glw-tile h3 { margin: 0; font-size: clamp(26px, 2.3vw, 33px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.12; color: var(--gl-color-text-heading); }
+.glw-tile__say p { margin: 5px 0 0; font-size: 17px; line-height: 1.45; color: var(--gl-color-text); text-wrap: pretty; }
+.glw-tile .is-on, .glw-tile:has(input[type="checkbox"]:checked) .is-off { display: none; }
+.glw-tile:has(input[type="checkbox"]:checked) .is-on { display: revert; }
+.glw-tile label { cursor: pointer; }
+.glw-tile label:has(.glw-hidden:focus-visible) { outline: 3px solid var(--gl-focus-ring); outline-offset: 3px; }
+.glw-tiles svg:not(.glw-paper svg) { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Aufräumen: Der Haufen fällt in vier Ordner ---- */
+.glw-tidy { --h: clamp(300px, 31vw, 410px); container-type: inline-size; position: relative; height: var(--h); margin-bottom: 18px; }
+.glw-tidy > span {
+  position: absolute; left: 0; top: 0; width: min(23cqw, var(--h) * 0.42); filter: drop-shadow(0 10px 14px rgba(20, 14, 8, 0.28));
+  translate: calc(var(--x) * 1cqw) calc(var(--y) * var(--h) / 100); rotate: var(--r);
+  transition: translate 0.85s cubic-bezier(0.3, 1.15, 0.35, 1) calc(var(--n) * 45ms), rotate 0.85s cubic-bezier(0.3, 1.15, 0.35, 1) calc(var(--n) * 45ms), width 0.6s;
+}
+.glw-tidy .glw-paper { width: 100%; }
+.glw-tile:has(input:checked) .glw-tidy > span { width: min(20cqw, (var(--h) - 60px) * 0.345); translate: calc(var(--col) * 26.3cqw) calc(40px + var(--row) * (var(--h) - 40px) * 0.5); rotate: 0deg; }
+.glw-tidy > b { position: absolute; left: calc(var(--col) * 26.3%); top: 0; font-size: clamp(14px, 1.25vw, 17px); font-weight: 660; color: var(--gl-color-text-heading); opacity: 0; translate: 0 10px; transition: opacity 0.3s, translate 0.4s; }
+.glw-tile:has(input:checked) .glw-tidy > b { opacity: 1; translate: none; transition-delay: calc(0.35s + var(--col) * 0.08s); }
+.glw-tile--tidy .glw-tile__say { padding-inline-end: 230px; min-height: 5em; }
+.glw-tile__go { position: absolute; right: clamp(20px, 2.2vw, 30px); bottom: clamp(20px, 2.2vw, 30px); min-height: 52px; }
+
+/* ---- Suchen: Das richtige Blatt kommt hoch, die Stelle ist markiert ---- */
+.glw-asks { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; border: 0; }
+.glw-asks label { padding: 9px 15px; border-radius: 99px; font-size: 16px; font-weight: 620; line-height: 1.3; color: var(--gl-color-text); border: 1px solid var(--gl-border-medium); background: var(--gl-surface-1); transition: background 0.25s; }
+.glw-asks label:has(:checked) { color: var(--gl-color-text-on-light); background: var(--gl-surface-milk-strong); box-shadow: var(--gl-shadow-btn), var(--gl-inset-milk); }
+.glw-find { position: relative; flex: 1; min-height: 300px; margin: 18px calc(clamp(20px, 2.2vw, 30px) * -1) calc(clamp(20px, 2.2vw, 30px) * -1); border-radius: 0 0 32px 32px; overflow: clip; }
+.glw-find > span { position: absolute; left: 50%; top: 86px; width: min(64%, 340px); translate: -50% 130%; rotate: 5deg; filter: drop-shadow(0 -8px 26px rgba(20, 14, 8, 0.22)); transition: translate 0.7s cubic-bezier(0.3, 1.05, 0.35, 1), rotate 0.7s; }
+.glw-find .glw-paper { width: 100%; }
+.glw-tile--find:has(label:nth-of-type(1) :checked) .glw-find > span:nth-of-type(1) { translate: -50% -38%; rotate: -1.5deg; }
+.glw-tile--find:has(label:nth-of-type(2) :checked) .glw-find > span:nth-of-type(2) { translate: -50% -46%; rotate: 1deg; }
+.glw-tile--find:has(label:nth-of-type(3) :checked) .glw-find > span:nth-of-type(3) { translate: -50% 0; rotate: -1deg; }
+.glw-find .glw-paper--miete p > b, .glw-find .glw-paper--karte > b, .glw-find mark[data-m="4"] { padding: 0.1em 0.35em; margin-inline: -0.35em; border-radius: 0.3em; background: #ffc35c; color: #16202a; }
+.glw-find > p { position: absolute; z-index: 2; inset: 0 clamp(20px, 2.2vw, 30px) auto; display: flex; align-items: center; gap: 11px; min-height: 54px; margin: 0; padding: 0 18px; border-radius: 18px; color: var(--gl-color-text); border: 1px solid var(--gl-float-border, var(--gl-border-medium)); background: var(--gl-float-sheen, var(--gl-surface-3)); --bed: blur(14px) var(--gl-float-dim-deep, var(--gl-float-dim, brightness(1))) var(--over-paper, brightness(0.58)); -webkit-backdrop-filter: var(--bed); backdrop-filter: var(--bed); box-shadow: var(--gl-shadow-card), var(--gl-float-rim, 0 0 transparent); }
+.glw-find > p b { display: none; font-size: 18px; font-weight: 620; } .glw-find small { margin-inline-start: auto; font-size: 15px; }
+.glw-tile--find:has(label:nth-of-type(1) :checked) p b:nth-of-type(1), .glw-tile--find:has(label:nth-of-type(2) :checked) p b:nth-of-type(2), .glw-tile--find:has(label:nth-of-type(3) :checked) p b:nth-of-type(3) { display: inline; }
+
+/* Nachts liegt die Suchzeile über weißem Papier und dämpft es etwas mehr, am Tag nicht. */
+[data-theme="light"] .glw-find { --over-paper: brightness(1); }
+@media (prefers-color-scheme: light), print { :root:not([data-theme]) .glw-find { --over-paper: brightness(1); } }
+
+/* ---- Erinnern: Die Glocke rutscht zu ihrem Tag ---- */
+.glw-days { --at: 6; position: relative; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); align-items: center; margin: 22px 0 18px; padding: 8px 0 30px; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; color: var(--gl-color-text); }
+.glw-tile:has([data-bell="14"]:checked) .glw-days { --at: 9; } .glw-tile:has([data-bell="7"]:checked) .glw-days { --at: 2; }
+.glw-days span { grid-row: 1; z-index: 1; line-height: 44px; }
+.glw-days i { position: absolute; left: 0; top: 8px; display: grid; place-items: center; width: calc(100% / 11); height: 44px; translate: calc(var(--n, 0) * 100%) 0; font-style: normal; }
+.glw-days .is-due::before { content: ''; width: min(44px, 100% + 8px); height: 44px; border-radius: 15px; box-shadow: inset 0 0 0 2px var(--gl-color-primary); }
+.glw-days__bell { z-index: 2; translate: calc(var(--at) * 100%) -40px !important; transition: translate 0.7s cubic-bezier(0.3, 1.2, 0.35, 1); }
+.glw-days__bell::before { content: ''; position: absolute; width: 38px; height: 38px; border-radius: 50% 50% 50% 6px; rotate: -45deg; background: var(--gl-btn-primary-bg); box-shadow: 0 6px 16px rgba(20, 14, 8, 0.3); } .glw-days__bell svg { position: relative; color: #fff; }
+.glw-days small { position: absolute; left: calc(100% / 11 * 7.5); bottom: 2px; width: calc(100% / 11 * 4); font-size: 15px; font-weight: 500; }
+.glw-days small:last-child { left: calc(100% / 22 - 0.55em); width: auto; }
+.glw-tile--remind .glw-tile__say p { display: none; }
+.glw-tile--remind:has([data-bell="14"]:checked) .glw-tile__say p:nth-of-type(1), .glw-tile--remind:has([data-bell="11"]:checked) .glw-tile__say p:nth-of-type(2), .glw-tile--remind:has([data-bell="7"]:checked) .glw-tile__say p:nth-of-type(3) { display: block; }
+.glw-tile--remind .glw-days { margin-top: 56px; }
+.glw-tile--remind .glw-drop { display: grid; margin-top: auto; border-radius: 19px; background: var(--gl-nested-well, rgba(0, 0, 0, 0.06)); } .glw-tile--remind .glw-drop::before, .glw-tile--remind .glw-drop label { border-radius: 14px; } .glw-tile--remind .glw-drop label { padding: 0 8px; }
+
+/* ---- Teilen: Milchglas schiebt sich davor ---- */
+.glw-tile--share { flex-direction: row; gap: clamp(18px, 2.4vw, 34px); align-items: stretch; }
+.glw-tile--share .glw-tile__say { display: flex; flex: 1; flex-direction: column; justify-content: center; align-items: flex-start; min-width: 0; }
+.glw-share { position: relative; flex: 0 0 44%; min-height: 270px; margin: calc(clamp(20px, 2.2vw, 30px) * -1) 0 calc(clamp(20px, 2.2vw, 30px) * -1) calc(clamp(20px, 2.2vw, 30px) * -1); border-radius: 32px 0 0 32px; overflow: clip; background: color-mix(in srgb, var(--gl-color-text) 7%, transparent); }
+.glw-share .glw-paper { position: absolute; left: 14%; top: 26px; width: 72%; box-shadow: 0 18px 34px -10px rgba(20, 14, 8, 0.4); }
+.glw-share i { position: absolute; inset: 0; translate: -102% 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.34)); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); border-inline-end: 2px solid rgba(255, 255, 255, 0.85); transition: translate 0.75s cubic-bezier(0.4, 0, 0.2, 1); }
+.glw-tile--share:not(:has(:checked)) .glw-share i { translate: 0 0; }
+.glw-tile--share code { position: relative; margin: 16px 0 14px; font: 500 16px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--gl-color-primary-on-glass, var(--gl-color-primary-text)); }
+.glw-tile--share code::after { content: ''; position: absolute; left: 0; top: 52%; width: 100%; height: 2px; background: currentColor; transform-origin: 0 50%; scale: 1 1; transition: scale 0.4s; } .glw-tile--share:has(:checked) code::after { scale: 0 1; }
+
+@media (max-width: 860px) {
+  .glw-tiles__grid { grid-template-columns: minmax(0, 1fr); } .glw-tile, .glw-tile--find, .glw-tile--remind { grid-column: 1; border-radius: 28px; }
+  .glw-tiles .glw-container { padding-inline: 14px; } .glw-tiles header { padding-inline: 6px; }
+  .glw-tidy { --h: clamp(290px, 44vw, 350px); } .glw-tidy > b { font-size: 14px; }
+  .glw-tile--tidy .glw-tile__say { padding: 0; min-height: 5.6em; } .glw-tile__go { position: static; margin-top: 14px; }
+  .glw-days { font-size: 15px; } .glw-share { border-radius: 28px 0 0 28px; flex-basis: 40%; }
+  .glw-tile--remind .glw-drop label { min-height: 54px; padding: 0 4px; line-height: 1.2; text-align: center; white-space: normal; text-wrap: balance; }
+}
+@media (prefers-reduced-motion: reduce) { .glw-tidy > span, .glw-tidy > b, .glw-find > span, .glw-days__bell, .glw-share i, .glw-tile--share code::after { transition: none; } }

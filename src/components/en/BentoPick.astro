@@ -1,0 +1,14 @@
+---
+/** EN-Sprachzweig von BentoPick.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Pick from '../BentoPick.astro';
+type Words = NonNullable<Parameters<typeof Pick>[0]['words']>;
+const words: Words = {
+  head: ['Paperwork, while the coffee brews.', 'Filing, while the coffee brews.'],
+  tidy: { title: 'Tidy up', before: ['Eight sheets, just as they came out of the bag.', 'Monday’s post, just as it came.'], after: ['Four folders. Nobody had to bend down.', 'Four trays. Nobody had to ask where to.'], go: 'Tidy up once', back: 'Mess it up again', folders: [['Home', 'Premises'], ['Bought', 'Receipts'], ['Mia', 'Staff'], ['Keepsakes', 'From customers']] },
+  find: { title: 'Search', text: 'Tap what you remember. What the file is called does not matter.', how: 'What do you remember?', hit: '1 match', asks: ['Deposit', 'Meter reading', 'the sea'] },
+  remind: { title: 'Remind', how: 'When to remind?', when: ['On the day', '3 days before', '1 week before'], says: ['Brave.', ['The classic.', 'The classic, discount included.'], ['Exemplary. Your parents would be proud.', 'Exemplary. Accounting sends flowers.']], due: 'due', month: 'January' },
+  share: { title: 'Share', toggle: 'Link is valid', open: ['Your accountant sees this one sheet.', 'The auditor sees this one receipt.'], shut: ['Your accountant sees frosted glass and stays friendly.', 'The auditor sees frosted glass and stays friendly.'] },
+};
+type Props = Partial<Parameters<typeof Pick>[0]>;
+---
+<Pick id="tools" words={words} {...Astro.props} />
