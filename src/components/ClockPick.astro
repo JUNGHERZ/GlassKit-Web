@@ -1,0 +1,73 @@
+---
+/**
+ * Dreh an der Uhr: Der Tag läuft einmal ums Zifferblatt, zwölf steht oben, Mitternacht
+ * unten. Die Sonne geht links auf und rechts unter, und mit ihr der Ort dahinter. Zu
+ * jeder Zeit auf dem Rand gehört, was das Produkt dann tut.
+ *
+ * Die Zeiten sind Radioknöpfe, das geht ohne Skript. Mit Skript (clock-pick.js) lässt
+ * sich die Sonne auch ziehen. `moments`: zwei bis acht, `at` in Stunden, also 7.5 für
+ * halb acht, der Reihe nach. Texte je einer für alle oder [privat, geschäftlich].
+ * `paper` legt ein Blatt von LUMEN dazu. Eigene Bilder: Slot "moment-1", "moment-2" …
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/scene.css';
+import '../styles/scene-clock.css';
+import Pair from './scene/Pair.astro';
+import Paper, { type PaperKind } from './lumen/Paper.astro';
+import hillsDay from '../assets/photos/hills-day.webp';
+import hillsNight from '../assets/photos/hills-night.webp';
+
+type Words = string | [string, string];
+interface Props {
+  id?: string; head?: Words; lead?: Words; how?: string;
+  moments?: { at: number; title: Words; text: Words; paper?: PaperKind | [PaperKind, PaperKind] }[];
+  day?: ImageMetadata; night?: ImageMetadata; focus?: string;
+}
+const {
+  id = 'tag', head = 'Dreh an der Uhr.', how = 'Uhrzeit wählen',
+  lead = ['Ein ganz normaler Dienstag, mit LUMEN.', 'Ein ganz normaler Dienstag im Büro.'],
+  day = hillsDay, night = hillsNight, focus = '60% 50%',
+  moments = [
+    { at: 7.5, title: ['Die Post ist da.', 'Die Post ist da.'], text: ['Einmal fotografieren, während der Kaffee läuft. Der Briefkasten ist leer, der Tisch auch.', '42 Sendungen seit gestern Abend. LUMEN hat sie gelesen, bevor jemand den Kaffee aufgesetzt hat.'], paper: 'miete' },
+    { at: 10, title: ['Ein Anruf der Schule.', 'Eine Frage der Prüferin.'], text: ['Sie braucht den Impfpass. Du bist im Bus und hast ihn dabei, zusammen mit allem anderen.', 'Sie braucht einen Nachweis von 2019. Sie haben ihn, bevor sie buchstabiert hat, wie man ihn schreibt.'], paper: 'impfung' },
+    { at: 12.5, title: ['Das Fahrrad ist da.', 'Das Dienstrad ist da.'], text: ['Der Bon kommt sofort ins Archiv. In zwei Jahren fragt die Garantie danach, und nicht du.', 'Der Beleg ist gebucht, bevor es an der Ampel steht. In zwei Jahren fragt die Garantie danach.'], paper: 'bon' },
+    { at: 16, title: ['Kunst von Mia.', 'Post von einem Kunden.'], text: ['Bleibt für immer, und zwar am Kühlschrank. LUMEN hat nur eine Kopie bekommen.', 'Ein Dankeschön. LUMEN schlägt keinen Ordner vor, sondern die Pinnwand.'], paper: ['bild', 'karte'] },
+    { at: 18.5, title: ['Kurz vor der Frist.', 'Kurz vor der Frist.'], text: ['LUMEN erinnert: am Donnerstag 84,20 €. Einmal tippen, dann ist Abendbrot.', 'Eine Rechnung wartet seit Montag auf ihre Freigabe. LUMEN hat höflich nachgefragt, zweimal.'], paper: 'strom' },
+    { at: 22, title: ['Nichts zu tun.', 'Nichts zu tun.'], text: ['Kein Stapel, keine Mahnung, kein schlechtes Gewissen. Fühlt sich komisch an, geht aber vorbei.', 'Das Licht im Büro kann aus bleiben. LUMEN liest auch im Dunkeln.'] },
+  ],
+} = Astro.props;
+const time = (at: number) => `${Math.floor(at)}:${String(Math.round((at % 1) * 60)).padStart(2, '0')}`;
+---
+<section class="glw-day glw-on-photo" id={id} data-day style={moments.map(({ at }, i) => `--at-${i + 1}: ${at}`).join('; ')}>
+  <div class="glw-ground" style={`--focus: ${focus}`} aria-hidden="true">
+    <img src={day.src} width={day.width} height={day.height} alt="" loading="lazy" decoding="async" />
+    <img class="glw-day__night" src={night.src} width={night.width} height={night.height} alt="" loading="lazy" decoding="async" />
+  </div>
+  <div class="glw-container glw-day__grid">
+    <header class="glw-day__head glw-pane glw-shine">
+      <h2 class="glw-title"><Pair of={head} /></h2>
+      <p><Pair of={lead} /></p>
+    </header>
+
+    <fieldset class="glw-day__clock glw-pane glw-shine">
+      <legend class="glw-hidden">{how}</legend>
+      <span class="glw-day__ring" aria-hidden="true"></span>
+      {moments.map(({ at }, i) => <label style={`--at: ${at}`}><input class="glw-hidden" type="radio" name={`${id}-at`} value={at} checked={!i} />{time(at)}</label>)}
+      <span class="glw-day__sun" aria-hidden="true"></span>
+      <span class="glw-day__now" aria-hidden="true"><span class="glw-reels"><span class="glw-reel" style="--d: var(--h1); --i: 0"></span><span class="glw-reel" style="--d: var(--h2); --i: 1"></span><span>:</span><span class="glw-reel" style="--d: var(--m1); --i: 2"></span><span class="glw-reel" style="--d: var(--m2); --i: 3"></span></span></span>
+    </fieldset>
+
+    <ol class="glw-day__say glw-pane glw-shine">
+      {moments.map(({ at, title, text, paper }, i) => (
+        <li>
+          <div class="glw-day__text"><time>{time(at)}</time><h3><Pair of={title} /></h3><p><Pair of={text} /></p></div>
+          {Astro.slots.has(`moment-${i + 1}`) ? <div class="glw-day__thing" set:html={Astro.slots.render(`moment-${i + 1}`)} /> : paper && <div class="glw-day__thing">{typeof paper === 'string' ? <Paper kind={paper} /> : <><Paper kind={paper[0]} class="only-b2c" /><Paper kind={paper[1]} class="only-b2b" /></>}</div>}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<script>
+  import '../scripts/scene.js';
+  import '../scripts/clock-pick.js';
+</script>

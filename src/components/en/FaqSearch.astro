@@ -1,0 +1,24 @@
+---
+/** EN-Sprachzweig von FaqSearch.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Search from '../FaqSearch.astro';
+type Props = Partial<Parameters<typeof Search>[0]>;
+---
+<Search
+  contact="#contact"
+  head="Go ahead, ask."
+  lead="Type a word. We search the answers, the way we search your documents."
+  tries={{ b2c: ['basement', 'doctor', 'Grandma'], b2b: ['SharePoint', 'audit', 'basement'] }}
+  words={{ find: 'Search the questions', hint: 'Type a word', tries: 'For example', one: '1 answer', many: '# answers', none: 'Nobody has asked that yet.', ask: 'Be the first' }}
+  items={[
+    { q: ['Can LUMEN read my handwriting?', 'Does LUMEN read handwriting?'], a: 'Mostly. With a note from a doctor it prefers to ask again.', also: 'writing scrawl ocr prescription' },
+    { q: ['Where are my documents?', 'Where are our documents?'], a: ['In Germany, and encrypted before they leave your device. The key is yours alone. We had a look and saw nothing.', 'In Germany, and encrypted before they leave your premises. The key is yours alone. We had a look and saw nothing.'], also: 'server privacy gdpr safe secure cloud' },
+    { q: 'Does it work without a network?', a: 'Yes, even in the basement next to the washing machine. It catches up as soon as there is a signal.', also: 'offline internet wifi' },
+    { q: 'And the paper, afterwards?', audience: 'b2c', a: 'Most of it can go. Keep certificates, whatever a notary has signed, and the letters from Grandma.', also: 'throw away shred original' },
+    { q: 'Would my mother get along with it?', audience: 'b2c', a: 'If she can take a photo, yes. LUMEN does the naming and the sorting, and she need not call anyone. She may call anyway.', also: 'easy hard parents' },
+    { q: 'How do I get out of this again?', audience: 'b2c', a: 'At the end of any month. Before that you take everything with you, as a folder full of PDFs. After 30 days we have nothing of yours.', also: 'cancel cancellation subscription export delete' },
+    { q: 'Does it go with ELO and SharePoint?', audience: 'b2b', a: 'Yes, there are connectors. After two days every invoice is where it belongs, keywords included.', also: 'dms interface integration' },
+    { q: 'What does the auditor say?', audience: 'b2b', a: 'Mostly: “Thank you, that was quick.” Every document of an audit is filed unchanged, with its time and a log.', also: 'compliance archive tax revision' },
+    { q: 'Does LUMEN run on our premises?', audience: 'b2b', a: 'Yes, on your own servers. Even on the one in the basement nobody likes to talk about.', also: 'on-premises onpremise data centre' },
+  ]}
+  {...Astro.props}
+/>

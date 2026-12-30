@@ -1,0 +1,24 @@
+/* ============================================================
+   404 als Suchmeldung (pages/404.astro)
+
+   Ein Blatt Papier, unten in Zettel geschnitten. Der Klebestreifen ist das einzige
+   Glas daran. Einer fehlt schon: Jemand war vor dir da.
+   ============================================================ */
+.glw-lost { --sheet: #fcfbf7; --ink: #23292e; --cut: color-mix(in srgb, var(--ink) 34%, transparent); position: relative; width: min(600px, 100%); margin: clamp(8px, 3vh, 34px) auto 30px; rotate: -1.4deg; color: var(--ink); filter: drop-shadow(0 26px 34px rgba(10, 18, 26, 0.3)); }
+:root:not([data-theme="light"]) .glw-lost { --sheet: #e9e1d1; }
+.glw-lost::before { content: ''; position: absolute; z-index: 1; left: 50%; top: -17px; width: 132px; height: 36px; margin-left: -66px; rotate: 2.6deg; background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.3) 14% 86%, rgba(255, 255, 255, 0.55)); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); box-shadow: 0 1px 3px rgba(20, 18, 10, 0.25); }
+.glw-lost__sheet { display: grid; gap: 12px; justify-items: center; padding: clamp(46px, 7vw, 64px) clamp(22px, 6vw, 56px) clamp(24px, 4vw, 36px); border-radius: 4px 4px 0 0; background: linear-gradient(115deg, rgba(255, 255, 255, 0.5), transparent 40%, rgba(70, 60, 40, 0.06)) var(--sheet); text-align: center; }
+.glw-lost p { margin: 0; max-width: 24em; font-size: clamp(17px, 2vw, 19px); line-height: 1.5; text-wrap: balance; }
+.glw-lost .glw-lost__what { font-size: clamp(19px, 3vw, 24px); font-weight: 700; letter-spacing: 0.32em; margin-inline-end: -0.32em; text-transform: uppercase; }
+.glw-lost h1 { margin: 0; padding-bottom: 0.1em; font-size: clamp(50px, 11vw, 92px); font-weight: 760; letter-spacing: -0.045em; line-height: 1; color: inherit; }
+.glw-lost .glw-lost__path { max-width: 100%; padding: 7px 14px; border: 1.5px dashed var(--cut); border-radius: 6px; font: 600 15px/1.35 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+
+/* ---- Die Zettel ---- */
+.glw-lost__strips { display: flex; }
+.glw-lost__strips > * { flex: 1; min-width: 0; height: clamp(138px, 20vh, 168px); }
+.glw-lost__strips a { display: grid; place-items: center; border-radius: 0 0 3px 3px; background: linear-gradient(rgba(70, 60, 40, 0.09), transparent 16%) var(--sheet); border-top: 1.5px dashed var(--cut); border-inline: 0.75px solid var(--cut); color: inherit; font-size: clamp(17px, 2.4vw, 20px); font-weight: 680; text-decoration: none; transform-origin: 50% 0; transition: rotate 0.35s cubic-bezier(0.3, 1.5, 0.4, 1), translate 0.35s cubic-bezier(0.3, 1.5, 0.4, 1); }
+.glw-lost__strips a > span { writing-mode: vertical-rl; rotate: 180deg; }
+@media (hover: hover) { .glw-lost__strips a:hover { rotate: 3.4deg; translate: 0 3px; } }
+.glw-lost__strips a:focus-visible { z-index: 1; outline: 3px solid var(--gl-focus-ring); outline-offset: -5px; }
+.glw-lost__strips a:active { rotate: 11deg; translate: 8px 26px; }
+@media (prefers-reduced-motion: reduce) { .glw-lost__strips a { transition: none; } }

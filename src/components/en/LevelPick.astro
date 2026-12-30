@@ -1,0 +1,24 @@
+---
+/** EN-Sprachzweig von LevelPick.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Pick from '../LevelPick.astro';
+type Props = Partial<Parameters<typeof Pick>[0]>;
+---
+<Pick
+  id="levels"
+  how="Pick a level"
+  sets={[
+    { audience: 'b2c', head: 'How much may LUMEN do?', lead: 'As much as you like. You can change your mind at any time.', it: 'LUMEN does', you: 'You do', levels: [
+      { name: 'Read', say: 'LUMEN reads and gives names. The rest you do as ever, only without “Scan_0047”.' },
+      { name: 'File', say: 'LUMEN puts things away, too. You know they are there, and that will do.' },
+      { name: 'Remind', say: 'LUMEN speaks up three days before. Final notices will be something your parents tell you about.' },
+      { name: 'Fill in', say: 'LUMEN prepares everything. You press the button. And please write to Grandma yourself.' },
+    ], tasks: [{ name: 'Read what it says', from: 1 }, { name: 'Give it a name', from: 1 }, { name: 'Put it in its folder', from: 2 }, { name: 'Think of the due date', from: 3 }, { name: 'Fill in the transfer', from: 4 }, { name: 'Press the button' }, { name: 'Write back to Grandma' }] },
+    { audience: 'b2b', head: 'How much may LUMEN do?', lead: 'As much as your rules allow. You can change it at any time, for each supplier, too.', it: 'LUMEN does', you: 'You do', levels: [
+      { name: 'Read', say: 'LUMEN reads and knows the supplier. You file as ever, only without the guessing.' },
+      { name: 'File', say: 'LUMEN files it in the DMS, with all its keywords. The mail room now has time for parcels.' },
+      { name: 'Check', say: 'LUMEN compares it with the order and asks only when something does not match.' },
+      { name: 'Approve', say: 'LUMEN approves small amounts. Large ones still take a human being with a pen.' },
+    ], tasks: [{ name: 'Read what it says', from: 1 }, { name: 'Know the supplier', from: 1 }, { name: 'File it in the DMS', from: 2 }, { name: 'Compare with the order', from: 3 }, { name: 'Approve up to €100', from: 4 }, { name: 'Approve above €100' }, { name: 'Have lunch with a supplier' }] },
+  ]}
+  {...Astro.props}
+/>

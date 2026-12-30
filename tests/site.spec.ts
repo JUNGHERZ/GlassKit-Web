@@ -108,16 +108,19 @@ test('Werkbank: Fassung, Auswahl und Reihenfolge stehen in der Vorschau und in d
   await page.locator('#bauen').scrollIntoViewIfNeeded();
   const preview = page.frameLocator('.preview iframe'), file = page.locator('.file .install');
   const shown = () => preview.locator('[data-part]:not([hidden])').evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.part)).catch(() => []); // lädt gerade noch
-  await expect.poll(shown).toEqual(['HeroScene', 'FeatureScene', 'PricingPick', 'ContactPick']);
+  await expect.poll(shown).toEqual(['HeroScene', 'FeatureScene', 'ClockPick', 'PricingPick', 'ContactPick']);
   await expect(preview.locator('.glw-wall')).toHaveCount(1);
 
   await page.locator('[data-drop="look"] [data-value="photo"]').click();
+  await expect.poll(shown).toContain('ComparePick');
+  await page.locator('.parts li[data-id="features"] input').check();
   await expect.poll(shown).toContain('FeaturePick');
   await expect(file).toHaveAttribute('data-copy', /<HeroPhoto \/>[\s\S]*<FeatureScene play="click" \/>/);
 
   await page.locator('[data-drop="look"] [data-value="calm"]').click();
   await expect.poll(shown).toEqual(['Hero', 'LogoStrip', 'Features', 'Process', 'Pricing', 'Faq', 'Contact']);
   await expect(preview.locator('.glw-wall')).toHaveCount(0);
+  await expect(page.locator('.parts li[data-id="clock"]'), 'Die Uhr gibt es nur mit Foto').toHaveCount(0);
 
   await page.locator('.parts li[data-id="logos"] input').uncheck();
   await page.locator('.parts li[data-id="contact"] .parts__grip').focus();

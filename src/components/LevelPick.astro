@@ -1,0 +1,55 @@
+---
+/**
+ * Stufen: Wie viel macht das Produkt, was bleibt beim Menschen? Jede Aufgabe ist eine
+ * Perle auf ihrem Draht. Eine Stufe höher, und sie gleitet auf die andere Seite. Ein
+ * paar bleiben immer, wo sie sind, und das ist die eigentliche Aussage.
+ *
+ * Radioknöpfe und CSS, ohne Skript. `sets` je Zielgruppe einer (nur eine: nur einen
+ * Eintrag). `from` ist die Stufe, ab der das Produkt es übernimmt, ohne `from` nie.
+ * Der Satz `say` je Stufe sagt dasselbe in Worten, das Brett selbst ist Schmuck.
+ */
+import '../styles/scene.css';
+import '../styles/scene-levels.css';
+
+interface Set { audience: 'b2c' | 'b2b'; head: string; lead: string; it: string; you: string; levels: { name: string; say: string }[]; tasks: { name: string; from?: number }[] }
+interface Props { id?: string; how?: string; start?: number; sets?: Set[] }
+const {
+  id = 'stufen', how = 'Stufe wählen', start = 2,
+  sets = [
+    { audience: 'b2c', head: 'Wie viel darf LUMEN?', lead: 'So viel, wie du willst. Umstellen geht jederzeit.', it: 'Macht LUMEN', you: 'Machst du', levels: [
+      { name: 'Lesen', say: 'LUMEN liest und gibt Namen. Den Rest machst du wie bisher, nur ohne „Scan_0047“.' },
+      { name: 'Ablegen', say: 'LUMEN räumt auch weg. Du weißt, dass es da ist, und das genügt.' },
+      { name: 'Erinnern', say: 'LUMEN meldet sich drei Tage vorher. Mahnungen kennst du dann nur noch aus Erzählungen.' },
+      { name: 'Ausfüllen', say: 'LUMEN bereitet alles vor. Auf den Knopf drückst du. Und Oma schreibst du bitte selbst.' },
+    ], tasks: [{ name: 'Lesen, was drinsteht', from: 1 }, { name: 'Einen Namen geben', from: 1 }, { name: 'In den Ordner legen', from: 2 }, { name: 'An die Frist denken', from: 3 }, { name: 'Überweisung ausfüllen', from: 4 }, { name: 'Auf den Knopf drücken' }, { name: 'Oma zurückschreiben' }] },
+    { audience: 'b2b', head: 'Wie viel darf LUMEN?', lead: 'So viel, wie Ihre Regeln erlauben. Umstellen geht jederzeit, auch je Lieferant.', it: 'Macht LUMEN', you: 'Machen Sie', levels: [
+      { name: 'Lesen', say: 'LUMEN liest und erkennt den Lieferanten. Abgelegt wird wie bisher, nur ohne Rätselraten.' },
+      { name: 'Ablegen', say: 'LUMEN legt im DMS ab, mit allen Schlagworten. Die Hauspost hat jetzt Zeit für Pakete.' },
+      { name: 'Prüfen', say: 'LUMEN vergleicht mit der Bestellung und fragt nur, wenn etwas nicht passt.' },
+      { name: 'Freigeben', say: 'Kleine Beträge gibt LUMEN frei. Für große braucht es weiter einen Menschen mit Kugelschreiber.' },
+    ], tasks: [{ name: 'Lesen, was drinsteht', from: 1 }, { name: 'Lieferanten erkennen', from: 1 }, { name: 'Im DMS ablegen', from: 2 }, { name: 'Bestellung vergleichen', from: 3 }, { name: 'Freigeben bis 100 €', from: 4 }, { name: 'Freigeben ab 100 €' }, { name: 'Mit Lieferanten essen gehen' }] },
+  ],
+} = Astro.props;
+---
+<section class="glw-levels" id={id}>
+  {sets.map(({ audience, head, lead, it, you, levels, tasks }) => (
+    <div class:list={['glw-container', 'glw-levels__set', sets.length > 1 && `only-${audience}`]}>
+      <div class="glw-levels__side">
+        <h2 class="glw-title">{head}</h2>
+        <p class="glw-levels__lead">{lead}</p>
+        <fieldset class="glw-drop glw-pane" style={`--n: ${levels.length}`}>
+          <legend class="glw-hidden">{how}</legend>
+          {levels.map(({ name }, i) => <label><input type="radio" name={`${id}-${audience}`} checked={i === start - 1} />{name}</label>)}
+        </fieldset>
+        <ol class="glw-levels__say">{levels.map(({ name, say }) => <li><b class="glw-hidden">{name}: </b>{say}</li>)}</ol>
+      </div>
+      <div class="glw-levels__board glw-pane glw-shine" aria-hidden="true">
+        <p class="glw-levels__cols"><b>{it}</b><b>{you}</b></p>
+        <ul>{tasks.map(({ name, from = 9 }, i) => <li style={`--from: ${from}; --i: ${i}`}><span>{name}</span></li>)}</ul>
+      </div>
+    </div>
+  ))}
+</section>
+<script>
+  import '../scripts/scene.js';
+</script>

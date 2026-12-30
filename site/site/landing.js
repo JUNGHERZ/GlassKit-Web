@@ -323,29 +323,35 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
 
 /* ---------- The workbench ---------- */
 // The sections with the component each look has for them. `key` is its place in
-// the page that holds them all, `demo/parts/`.
+// the page that holds them all, `demo/parts/`. Some have no calm version, then the
+// calm look does not offer them.
 {
   const same = name => ({ calm: [name], photo: [name], scene: [name] });
   const PARTS = [
     { id: 'hero', name: 'Hero', calm: ['Hero'], photo: ['HeroPhoto'], scene: ['HeroScene'] },
     { id: 'logos', name: L('Logos', 'Logos'), calm: ['LogoStrip'], photo: ['LogoPass'], scene: ['LogoPass'] },
+    { id: 'compare', name: L('Before, after', 'Vorher, nachher'), photo: ['ComparePick'], scene: ['ComparePick'] },
     { id: 'features', name: L('Features', 'Funktionen'), calm: ['Features'], photo: ['FeatureScene', ' play="click"', 'FeaturePick'], scene: ['FeatureScene'] },
     { id: 'bento', name: L('Tiles', 'Kacheln'), calm: ['Bento'], photo: ['BentoPick'], scene: ['BentoPick'] },
+    { id: 'levels', name: L('Levels', 'Stufen'), photo: ['LevelPick'], scene: ['LevelPick'] },
+    { id: 'clock', name: L('Clock', 'Uhr'), photo: ['ClockPick'], scene: ['ClockPick'] },
     { id: 'process', name: L('Steps', 'Ablauf'), calm: ['Process'], photo: ['ProcessScene'], scene: ['ProcessScene'] },
     { id: 'flow', name: L('Flow', 'Flussbild'), ...same('Flow') },
     { id: 'showcase', name: L('Showcase', 'Schaufenster'), calm: ['Showcase'], photo: ['ShowcaseScene', ' play="click"', 'ShowcasePick'], scene: ['ShowcaseScene'] },
+    { id: 'devices', name: L('Devices', 'Geräte'), photo: ['DevicePick'], scene: ['DevicePick'] },
     { id: 'stats', name: L('Figures', 'Zahlen'), calm: ['Stats'], photo: ['StatsScene'], scene: ['StatsScene'] },
     { id: 'cases', name: L('References', 'Referenzen'), calm: ['Cases'], photo: ['CasesPhoto'], scene: ['CasesPhoto'] },
     { id: 'pricing', name: L('Prices', 'Preise'), calm: ['Pricing'], photo: ['PricingPick'], scene: ['PricingPick'] },
     { id: 'quote', name: L('Quote', 'Zitat'), calm: ['Quote'], photo: ['QuotePhoto'], scene: ['QuotePhoto'] },
     { id: 'team', name: 'Team', calm: ['Team'], photo: ['TeamPhoto'], scene: ['TeamPhoto'] },
-    { id: 'faq', name: L('Questions', 'Fragen'), ...same('Faq') },
+    { id: 'faq', name: L('Questions', 'Fragen'), calm: ['Faq'], photo: ['FaqSearch'], scene: ['FaqSearch'] },
     { id: 'contact', name: L('Contact', 'Kontakt'), calm: ['Contact'], photo: ['ContactPick'], scene: ['ContactPick'] },
-    { id: 'cta', name: L('Last call', 'Schlusswort'), ...same('CtaBanner') },
+    { id: 'cta', name: L('Last call', 'Schlusswort'), calm: ['CtaBanner'], photo: ['CtaPhoto'], scene: ['CtaPhoto'] },
   ];
-  const START = { calm: ['hero', 'logos', 'features', 'process', 'pricing', 'faq', 'contact'], photo: ['hero', 'features', 'bento', 'pricing', 'faq', 'contact'], scene: ['hero', 'features', 'pricing', 'contact'] };
+  const START = { calm: ['hero', 'logos', 'features', 'process', 'pricing', 'faq', 'contact'], photo: ['hero', 'compare', 'bento', 'pricing', 'faq', 'contact'], scene: ['hero', 'features', 'clock', 'pricing', 'contact'] };
+  const inLook = look => PARTS.filter(part => part[look]).map(({ id }) => id);
   const COLORS = [[null, '#bd5510', L('Orange', 'Orange')], [['#6fb2ff', '#1f5fc4'], '#1f5fc4', L('Blue', 'Blau')], [['#a78bfa', '#6a3dc8'], '#6a3dc8', L('Violet', 'Violett')], [['#5fcf9e', '#0f7350'], '#0f7350', L('Green', 'Grün')], [['#ff9ec4', '#b02a66'], '#b02a66', L('Pink', 'Pink')]];
-  const state = { look: 'scene', order: PARTS.map(({ id }) => id), on: new Set(START.scene), brand: 0, own: null, device: narrow.matches ? 'phone' : 'desk', file: 'index' };
+  const state = { look: 'scene', order: inLook('scene'), on: new Set(START.scene), brand: 0, own: null, device: narrow.matches ? 'phone' : 'desk', file: 'index' };
   const byId = Object.fromEntries(PARTS.map(part => [part.id, part]));
   const bench = $('bench');
   const drop = (name, options, value) => `<div class="drop" role="group" aria-label="${name}" data-drop="${options[0][2] ?? ''}" style="--n:${options.length};--at:${options.findIndex(([id]) => id === value)}">${options.map(([id, label]) => `<button type="button" data-value="${id}" aria-pressed="${id === value}">${label}</button>`).join('')}</div>`;
@@ -369,7 +375,7 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
     if (has('contact') && has('pricing') && at('contact') < at('pricing')) return L(['Signature first, price later', 'We know that from magazine subscriptions.'], ['Erst unterschreiben, dann der Preis', 'Das kennen wir von Zeitschriften.']);
     if (!has('contact') && has('pricing')) return L(['Prices, and nobody to pay', 'Add the contact, and the plan stands in the form.'], ['Preise, aber keine Kasse', 'Nimm den Kontakt dazu, dann steht der Tarif schon im Formular.']);
     if (!has('contact')) return L(['No contact', 'Brave.'], ['Ohne Kontakt', 'Mutig.']);
-    if (now.length === PARTS.length) return L(['Everything', 'Your visitors have brought some time, we hope.'], ['Alles drin', 'Hoffentlich haben deine Besucher Zeit mitgebracht.']);
+    if (now.length === state.order.length) return L(['Everything', 'Your visitors have brought some time, we hope.'], ['Alles drin', 'Hoffentlich haben deine Besucher Zeit mitgebracht.']);
     if (now.length > 9) return L([`${now.length} sections`, 'Down there only those read on who have lost their way.'], [`${now.length} Sektionen`, 'Ganz unten liest nur noch, wer sich verlaufen hat.']);
     if (now.length <= 3) return L(['Short', 'Nothing in the way. That is often enough.'], ['Kurz', 'Nichts im Weg. Das reicht oft.']);
     return L([`${now.length} sections, in good order`, 'That can go out.'], [`${now.length} Sektionen, gut sortiert`, 'So kann das raus.']);
@@ -413,7 +419,7 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
     for (const [name, value] of [['--iw', iw], ['--ih', phone ? ih : h / s], ['--s', s]]) preview.style.setProperty(name, value);
   }
   const press = (group, button) => { [...group.querySelectorAll('button')].forEach((one, i) => { one.setAttribute('aria-pressed', String(one === button)); if (one === button) group.style.setProperty('--at', i); }); };
-  const setLook = look => { state.look = look; state.on = new Set(START[look]); state.order = PARTS.map(({ id }) => id); press(bench.querySelector('[data-drop="look"]'), bench.querySelector(`[data-drop="look"] [data-value="${look}"]`)); rows(); build(); page?.to(0); };
+  const setLook = look => { state.look = look; state.on = new Set(START[look]); state.order = inLook(look); press(bench.querySelector('[data-drop="look"]'), bench.querySelector(`[data-drop="look"] [data-value="${look}"]`)); rows(); build(); page?.to(0); };
 
   bench.addEventListener('click', ({ target }) => {
     const button = target.closest('button');

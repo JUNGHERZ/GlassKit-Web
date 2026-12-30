@@ -1,6 +1,6 @@
 /* Die Zeichnung der Tischlerei (oak/Sketch.astro): aus Strichen wird Holz.
    Zweites Beispiel, in einem eigenen Projekt mit src/pages/workshop.astro löschen. */
-.glw-sketch { aspect-ratio: 210 / 297; background: #f6f1e6; font-family: inherit; }
+.glw-paper.glw-sketch { aspect-ratio: 210 / 297; background: #f6f1e6; font-family: inherit; }
 .glw-sketch b { position: absolute; left: 8%; top: 5%; font-size: 9.4cqw; letter-spacing: -0.02em; white-space: nowrap; color: #3b342b; }
 .glw-sketch svg { position: absolute; inset: 18% 0 auto; width: 100%; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .glw-sketch__line { stroke: #4a4238; stroke-width: 1.6; stroke-dasharray: 1 1.1; stroke-dashoffset: calc(1.02 - 1.02 * clamp(0, (var(--t) + 0.35) / 0.95, 1)); }
@@ -9,4 +9,4 @@
 .glw-sketch .leg, .glw-sketch .edge { fill: color-mix(in srgb, #a1743f calc(100% - var(--oil) * 100%), #7f4f22); opacity: clamp(0, (var(--t) - 1.5) / 0.15, 1); }
 .glw-sketch .grain { stroke: rgba(86, 50, 16, 0.42); stroke-width: 0.9; opacity: clamp(0, (var(--t) - 2.12) / 0.2, 1); }
 .glw-sketch__size { stroke: var(--gl-color-primary-dark); stroke-width: 1.4; opacity: clamp(0, (var(--t) - 2.2) / 0.15, 1); }
-.glw-sketch p { position: absolute; inset: 20.5% 0 auto; margin: 0; font-size: 7cqw; text-align: center; font-weight: 600; color: var(--gl-color-primary-dark); opacity: clamp(0, (var(--t) - 2.2) / 0.15, 1); }
+.glw-paper.glw-sketch p { position: absolute; inset: 20.5% 0 auto; margin: 0; font-size: 7cqw; text-align: center; font-weight: 600; color: var(--gl-color-primary-dark); opacity: clamp(0, (var(--t) - 2.2) / 0.15, 1); }

@@ -41,7 +41,7 @@
 <aside class="docs-sidebar" id="docs-nav" popover aria-label="Inhalt">
   <div class="docs-sidebar__title"><a href="./"><svg class="cube" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="cube-1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f3fb"/><stop offset="1" stop-color="#7cc6e6"/></linearGradient><linearGradient id="cube-2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd0ea"/><stop offset="1" stop-color="#3f96c4"/></linearGradient></defs><path d="M16 3 28 9.5 16 16 4 9.5Z" fill="#eefaff"/><path d="M4 9.5 16 16v13L4 22.5Z" fill="url(#cube-1)"/><path d="M28 9.5 16 16v13l12-6.5Z" fill="url(#cube-2)"/><path d="M7.5 13.5v5.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/></svg>GlassKit Web</a></div>
   <div class="docs-sidebar__subtitle">Ganze Websites aus Glas.</div>
-  <div class="docs-sidebar__version">v1.14.0</div>
+  <div class="docs-sidebar__version">v1.15.0</div>
 <button type="button" class="find" aria-label="Doku durchsuchen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4.5 4.5"/></svg><span>Suchen</span><kbd>⌘K</kbd></button>
 
   <div class="docs-sidebar__group">
@@ -120,7 +120,13 @@ npm test         <span class="cmt"># Playwright-Smoke-Suite (baut + previewt sel
       <tr><td>Team</td><td><code>&lt;Team /&gt;</code></td><td><code>&lt;TeamPhoto /&gt;</code></td><td><code>&lt;TeamPhoto /&gt;</code></td></tr>
       <tr><td>Preise</td><td><code>&lt;Pricing /&gt;</code></td><td><code>&lt;PricingPick /&gt;</code></td><td><code>&lt;PricingPick /&gt;</code></td></tr>
       <tr><td>Kontakt</td><td><code>&lt;Contact /&gt;</code></td><td><code>&lt;ContactPick /&gt;</code></td><td><code>&lt;ContactPick /&gt;</code></td></tr>
-      <tr><td>Alle anderen</td><td colspan="3">gibt es in einer Fassung, sie passt zu allen dreien</td></tr>
+      <tr><td>Fragen</td><td><code>&lt;Faq /&gt;</code></td><td><code>&lt;FaqSearch /&gt;</code></td><td><code>&lt;FaqSearch /&gt;</code></td></tr>
+      <tr><td>Schlusswort</td><td><code>&lt;CtaBanner /&gt;</code></td><td><code>&lt;CtaPhoto /&gt;</code></td><td><code>&lt;CtaPhoto /&gt;</code></td></tr>
+      <tr><td>Vorher und nachher</td><td>–</td><td><code>&lt;ComparePick /&gt;</code></td><td><code>&lt;ComparePick /&gt;</code></td></tr>
+      <tr><td>Wer macht was</td><td>–</td><td><code>&lt;LevelPick /&gt;</code></td><td><code>&lt;LevelPick /&gt;</code></td></tr>
+      <tr><td>Auf jedem Gerät</td><td>–</td><td><code>&lt;DevicePick /&gt;</code></td><td><code>&lt;DevicePick /&gt;</code></td></tr>
+      <tr><td>Ein Tag damit</td><td>–</td><td><code>&lt;ClockPick /&gt;</code></td><td><code>&lt;ClockPick /&gt;</code></td></tr>
+      <tr><td>Kopf, Fuß, Textseiten</td><td colspan="3">gibt es in einer Fassung, sie passt zu allen dreien</td></tr>
     </table></div>
     <h3 id="looks-mix">Mischen</h3>
     <ul>
@@ -145,6 +151,12 @@ npm test         <span class="cmt"># Playwright-Smoke-Suite (baut + previewt sel
       <tr><td>SiteHeader</td><td>Fixe Glass-Nav: Marke, Anker, Theme-Toggle, Mobile-Menü (funktioniert ohne JS)</td><td><a href="../demo/#top">ansehen</a></td></tr>
       <tr><td>Hero</td><td>Zielgruppen-Umschalter, Headline-Paar, CTAs, dekoratives Device-Panel (optionaler 3D-Tilt)</td><td><a href="../demo/#top">ansehen</a></td></tr>
       <tr><td>HeroEditorial</td><td>Alternativ-Hero: typografisch, ohne Device-Panel — für Agenturen/Dienstleister</td><td>—</td></tr>
+      <tr><td>FaqSearch</td><td>Fragen mit einem Feld, das beim Tippen filtert. Es sucht auch in den Antworten und streicht die Stelle an</td><td><a href="../demo/photo/#faq">ansehen</a></td></tr>
+      <tr><td>CtaPhoto</td><td>Das Schlusswort am Ort des Heros, am Abend. Beim Scrollen geht die Sonne unter</td><td><a href="../demo/photo/">ansehen</a></td></tr>
+      <tr><td>ComparePick</td><td>Vorher und nachher, mit einem Griff aus Glas. Er folgt dem Scrollen, bis ihn jemand nimmt</td><td><a href="../demo/photo/#vergleich">ansehen</a></td></tr>
+      <tr><td>LevelPick</td><td>Wer macht was: Aufgaben sind Perlen, und mit jeder Stufe gleitet eine mehr zum Produkt hinüber</td><td><a href="../demo/photo/#stufen">ansehen</a></td></tr>
+      <tr><td>DevicePick</td><td>Ein Produkt auf Schreibtisch, Tablet und Telefon. Das Gerät ändert seine Form, und was darauf läuft, ordnet sich neu</td><td><a href="../demo/photo/#showcase">ansehen</a></td></tr>
+      <tr><td>ClockPick</td><td>Dreh an der Uhr: Der Tag läuft einmal ums Zifferblatt, und der Ort dahinter mit</td><td><a href="../demo/scene/#tag">ansehen</a></td></tr>
       <tr><td>LogoStrip</td><td>Social-Proof-Wortmarken, nur Text</td><td>—</td></tr>
       <tr><td>Features</td><td>3-spaltiges Glass-Card-Grid aus einem <code>features[]</code>-Array</td><td><a href="../demo/#features">ansehen</a></td></tr>
       <tr><td>Bento</td><td>Feature-Karten mit eingebetteten Mini-Visualisierungen (gebaut, nicht gescreenshottet)</td><td><a href="../demo/#werkzeuge">ansehen</a></td></tr>

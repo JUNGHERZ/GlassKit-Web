@@ -1,0 +1,54 @@
+/* ============================================================
+   Stufen (LevelPick.astro): Perlen, die die Seite wechseln
+
+   --level ist die gewählte Stufe, --from die, ab der eine Perle links liegt.
+   ============================================================ */
+.glw-levels { padding: clamp(80px, 13vh, 140px) 0; }
+.glw-levels__set { --level: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px clamp(32px, 6vw, 96px); align-items: center; }
+.glw-levels__set:has(label:nth-of-type(2) input:checked) { --level: 2; }
+.glw-levels__set:has(label:nth-of-type(3) input:checked) { --level: 3; }
+.glw-levels__set:has(label:nth-of-type(4) input:checked) { --level: 4; }
+.glw-levels__lead { max-width: 24em; margin: 6px 0 28px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--gl-color-text-muted); text-wrap: pretty; }
+.glw-levels .glw-drop label { min-height: 46px; padding-inline: clamp(8px, 1.3vw, 20px); font-size: 16px; }
+
+/* Alle Sätze liegen aufeinander, so springt nichts, wenn einer länger ist. */
+.glw-levels__say { display: grid; margin: 24px 0 0; padding: 0; list-style: none; font-size: clamp(19px, 1.6vw, 23px); font-weight: 560; line-height: 1.4; letter-spacing: -0.012em; color: var(--gl-color-text-heading); }
+.glw-levels__say li { grid-area: 1 / 1; max-width: 22em; text-wrap: pretty; transition: opacity 0.3s, translate 0.5s cubic-bezier(0.2, 1, 0.3, 1), visibility 0.3s; }
+.glw-levels__set:not(:has(label:nth-of-type(1) input:checked)) .glw-levels__say li:nth-child(1),
+.glw-levels__set:not(:has(label:nth-of-type(2) input:checked)) .glw-levels__say li:nth-child(2),
+.glw-levels__set:not(:has(label:nth-of-type(3) input:checked)) .glw-levels__say li:nth-child(3),
+.glw-levels__set:not(:has(label:nth-of-type(4) input:checked)) .glw-levels__say li:nth-child(4) { opacity: 0; visibility: hidden; translate: 0 10px; }
+
+/* Das Brett: zwei Hälften, je Aufgabe ein Draht mit einer Perle */
+.glw-levels__board { padding: clamp(18px, 2.2vw, 30px); border-radius: 34px; }
+.glw-levels__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 14px; font-size: 17px; letter-spacing: -0.01em; color: var(--gl-color-text-heading); }
+.glw-levels__cols b { padding-inline: 6px; font-weight: 680; }
+.glw-levels__cols b:last-child { text-align: end; }
+.glw-levels__board ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.glw-levels__board li { --left: clamp(0, var(--level) - var(--from) + 1, 1); position: relative; display: grid; grid-template-columns: minmax(0, calc(50% - 7px)); }
+/* Der Draht */
+.glw-levels__board li::before { content: ''; position: absolute; inset: 50% 10px auto; height: 2px; margin-top: -1px; border-radius: 2px; background: color-mix(in srgb, var(--gl-color-text) 22%, transparent); }
+.glw-levels__board li span {
+  position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 56px; padding: 8px 14px; border-radius: 99px;
+  font-size: 16.5px; font-weight: 620; line-height: 1.22; text-align: center; text-wrap: balance;
+  color: color-mix(in srgb, var(--gl-color-on-primary, #fff) calc(var(--left) * 100%), var(--gl-color-text-on-light));
+  background: var(--gl-surface-milk-strong); box-shadow: var(--gl-shadow-btn), var(--gl-inset-milk);
+  translate: calc((1 - var(--left)) * (100% + 14px)) 0;
+  transition: translate 0.75s cubic-bezier(0.3, 1.25, 0.4, 1) calc(var(--i) * 45ms), color 0.4s calc(var(--i) * 45ms);
+}
+/* Was beim Menschen liegt, ist Milchglas. Drüben nimmt es die Farbe an. */
+.glw-levels__board li span::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--gl-btn-primary-bg); opacity: var(--left); transition: opacity 0.4s calc(var(--i) * 45ms); }
+
+@media (max-width: 960px) {
+  .glw-levels__set { grid-template-columns: minmax(0, 1fr); }
+  .glw-levels .glw-drop { display: grid; }
+  .glw-levels__say li { max-width: 30em; }
+}
+@media (max-width: 520px) {
+  .glw-levels__board { padding: 16px 12px 12px; border-radius: 28px; }
+  .glw-levels__cols { font-size: 15.5px; }
+  .glw-levels__board li span { min-height: 54px; padding: 6px 10px; font-size: 14.5px; }
+  .glw-levels .glw-drop label { padding-inline: 6px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .glw-levels__say li, .glw-levels__board li span, .glw-levels__board li span::before { transition: none; } }
+@media print { .glw-levels__say li { grid-area: auto; opacity: 1 !important; visibility: visible !important; translate: none !important; } .glw-levels__say b { position: static; width: auto; height: auto; margin: 0; clip-path: none; } }

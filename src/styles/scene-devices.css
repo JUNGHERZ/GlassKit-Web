@@ -1,0 +1,35 @@
+/* ============================================================
+   Geräte-Umschalter (DevicePick.astro)
+
+   Das Gerät ist innen so groß wie das echte (--w × --h) und wird auf die Bühne
+   verkleinert. tan(atan2(a, b)) teilt eine Länge durch die andere.
+   ============================================================ */
+.glw-devices { --w: 1280px; --h: 800px; --round: 34px; --most: 1; padding: clamp(84px, 13vh, 140px) 0 clamp(56px, 9vh, 100px); }
+.glw-devices:has(label:nth-of-type(2) input:checked) { --w: 820px; --h: 1090px; --round: 46px; --most: 0.98; }
+.glw-devices:has(label:nth-of-type(3) input:checked) { --w: 390px; --h: 820px; --round: 58px; --most: 0.92; }
+.glw-devices .glw-container { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(22px, 4vh, 40px) 40px; align-items: end; }
+.glw-devices__head { --hush-size: 58% 50%; --hush-at: 34% 50%; }
+.glw-devices__head::before { inset: -130px -12vw -90px; }
+/* Die Sätze liegen aufeinander, so springt nichts. */
+.glw-devices__head ol { display: grid; margin: 6px 0 0; padding: 0; list-style: none; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--gl-color-text); }
+.glw-devices__head li { grid-area: 1 / 1; max-width: 30em; text-wrap: pretty; transition: opacity 0.3s, visibility 0.3s; }
+.glw-devices:not(:has(label:nth-of-type(1) input:checked)) .glw-devices__head li:nth-child(1), .glw-devices:not(:has(label:nth-of-type(2) input:checked)) .glw-devices__head li:nth-child(2), .glw-devices:not(:has(label:nth-of-type(3) input:checked)) .glw-devices__head li:nth-child(3) { opacity: 0; visibility: hidden; }
+
+.glw-devices__stage { grid-column: 1 / -1; container-type: size; position: relative; height: clamp(420px, 70svh, 780px); }
+.glw-devices__device {
+  container: glw-screen / size;
+  --fit: min(tan(atan2(100cqw - 26px, var(--w))), tan(atan2(100cqh - 26px, var(--h))));
+  position: absolute; left: 50%; top: 50%; isolation: isolate; overflow: clip; width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); border-radius: var(--round);
+  scale: calc(var(--fit) * var(--most));
+  box-shadow: 0 0 0 12px #101214, 0 0 0 14px #6d7178, 0 60px 110px -30px rgba(6, 14, 30, 0.7);
+  transition: width 0.8s, height 0.8s, margin 0.8s, scale 0.8s, border-radius 0.8s; transition-timing-function: cubic-bezier(0.3, 1.05, 0.35, 1);
+}
+.glw-devices__device > .glw-app { position: relative; }
+
+@media (max-width: 760px) {
+  .glw-devices .glw-container { grid-template-columns: minmax(0, 1fr); }
+  .glw-devices .glw-drop { justify-self: center; } .glw-devices .glw-drop label { padding-inline: 14px; }
+  .glw-devices__stage { height: min(66svh, 560px); }
+}
+@media (prefers-reduced-motion: reduce) { .glw-devices__device, .glw-devices__head li { transition: none; } }
+@media print { .glw-devices__head li { grid-area: auto; opacity: 1 !important; visibility: visible !important; } }

@@ -12,8 +12,8 @@ import type { ImageMetadata } from 'astro';
 import '../styles/scene.css';
 import '../styles/scene-pricing.css';
 import Ground from './scene/Ground.astro';
-import lightDay from '../assets/photos/light-day.webp';
-import lightNight from '../assets/photos/light-night.webp';
+import paperDay from '../assets/photos/paper-day.webp';
+import paperNight from '../assets/photos/paper-night.webp';
 import { contactForm, href } from '../data/site';
 
 type Side = { title: string; send: string; note: string; thanks: string };
@@ -25,7 +25,7 @@ interface Props {
   day?: ImageMetadata; night?: ImageMetadata; focus?: string;
 }
 const {
-  id = 'kontakt', pricing = '#preise', privacy = href('/datenschutz/'), day = lightDay, night = lightNight, focus = '0% 60%',
+  id = 'kontakt', pricing = '#preise', privacy = href('/datenschutz/'), day = paperDay, night = paperNight, focus = '30% 50%',
   plans = { b2c: [['free', 'Free'], ['plus', 'Plus'], ['familie', 'Familie']], b2b: [['team', 'Team'], ['business', 'Business'], ['enterprise', 'Enterprise']] },
   b2c = { title: 'Dann fangen wir an.', send: 'Konto anlegen', note: 'Eine Adresse genügt. Den Rest fragen wir, wenn er gebraucht wird.', thanks: 'Der Link zum Konto ist unterwegs. Es ist die letzte Post, um die du dich selbst kümmern musst.' },
   b2b = { title: 'Dann reden wir.', send: 'Rückruf bestellen', note: 'Wir melden uns am selben Werktag. Per Telefon, nicht per Fax.', thanks: 'Wir melden uns am selben Werktag. Den Stapel können Sie bis dahin liegen lassen.' },

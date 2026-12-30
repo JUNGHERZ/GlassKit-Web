@@ -1,44 +1,44 @@
 ---
 /**
- * 404-Seite — landet als dist/404.html und wird von GitHub Pages für ALLE
- * unbekannten Pfade ausgeliefert (auch unter /en/…). Deshalb sind beide
- * Sprachzweige gerendert; sichtbar ist der zur URL passende (data-path-lang,
- * CSS .glw-i18n--*). translated={false}: keine hreflang-Links, der
- * Sprach-Umschalter führt zur Startseite der Zielsprache.
+ * 404 als Suchmeldung mit Zetteln zum Abreißen: Jeder Zettel ist ein Link.
+ *
+ * Die Seite landet als dist/404.html und wird von GitHub Pages für ALLE unbekannten
+ * Pfade ausgeliefert (auch unter /en/…). Deshalb sind beide Sprachzweige gerendert,
+ * sichtbar ist der zur URL passende (data-path-lang, CSS .glw-i18n--*).
+ * translated={false}: keine hreflang-Links, der Sprach-Umschalter führt zur Startseite
+ * der Zielsprache.
  */
+import '../styles/lost.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteName, href } from '../data/site';
+
+const notices = [
+  { lang: 'de', what: 'Vermisst', title: 'Diese Seite', text: 'Zuletzt gesehen in einem alten Link. Sie hört auf keinen Namen und ist vermutlich harmlos. Wer sie findet, darf sie behalten.', take: 'Bitte einen Zettel mitnehmen', strips: [['Startseite', '/'], ['Preise', '/#preise'], ['Fragen', '/#faq'], ['Blog', '/blog/'], ['Kontakt', '/#kontakt']] },
+  { lang: 'en', what: 'Missing', title: 'This page', text: 'Last seen in an old link. It answers to no name and is probably harmless. Finders keepers.', take: 'Please take one', strips: [['Home', '/en/'], ['Prices', '/en/#pricing'], ['Questions', '/en/#faq'], ['Contact', '/en/#contact']] },
+];
 ---
 <BaseLayout title={`Seite nicht gefunden – ${siteName}`} description="Diese Seite existiert nicht (mehr)." translated={false}>
   <section class="glw-section glw-page">
     <div class="glw-container">
-      <div class="glw-i18n glw-i18n--de">
-        <span class="glw-eyebrow">Fehler 404</span>
-        <h1 class="glw-h2">Diese Seite ist im Ablagefach nicht auffindbar.</h1>
-        <p class="glw-lead">
-          Der Link ist veraltet oder die Adresse wurde vertippt. Kein Grund zur
-          Sorge – anders als bei Papier geht hier nichts verloren.
-        </p>
-
-        <div class="glw-page__back">
-          <a class="glass-btn glass-btn--primary glass-btn--sm glass-btn--auto" href={href('/')}>Zur Startseite</a>
-          <a class="glass-btn glass-btn--tertiary glass-btn--sm glass-btn--auto" href={href('/#kontakt')}>Kontakt aufnehmen</a>
-        </div>
-      </div>
-
-      <div class="glw-i18n glw-i18n--en" lang="en">
-        <span class="glw-eyebrow">Error 404</span>
-        <h1 class="glw-h2">This page is nowhere to be found in the filing tray.</h1>
-        <p class="glw-lead">
-          The link is outdated or the address was mistyped. No need to worry –
-          unlike paper, nothing gets lost here.
-        </p>
-
-        <div class="glw-page__back">
-          <a class="glass-btn glass-btn--primary glass-btn--sm glass-btn--auto" href={href('/en/')}>Back to the home page</a>
-          <a class="glass-btn glass-btn--tertiary glass-btn--sm glass-btn--auto" href={href('/en/#contact')}>Get in touch</a>
-        </div>
-      </div>
+      {notices.map(({ lang, what, title, text, take, strips }) => (
+        <div class={`glw-i18n glw-i18n--${lang}`} lang={lang}><div class="glw-lost">
+          <div class="glw-lost__sheet">
+            <p class="glw-lost__what">{what}</p>
+            <h1>{title}</h1>
+            <p class="glw-lost__path" data-lost hidden></p>
+            <p>{text}</p>
+          </div>
+          <nav class="glw-lost__strips" aria-label={take}>
+            {strips.map(([name, to], i) => <>{i === 2 && <span aria-hidden="true"></span>}<a href={href(to)}><span>{name}</span></a></>)}
+          </nav>
+        </div></div>
+      ))}
     </div>
   </section>
+  <script is:inline>
+    /* Welche Seite vermisst wird, weiß nur der Browser. */
+    for (const at of document.querySelectorAll('[data-lost]')) {
+      try { at.textContent = decodeURIComponent(location.pathname); at.hidden = false; } catch { /* unlesbar, dann ohne */ }
+    }
+  </script>
 </BaseLayout>

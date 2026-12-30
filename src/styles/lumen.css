@@ -90,10 +90,11 @@
 .glw-app__remind i::after { content: ''; position: absolute; inset: 3px 3px 3px auto; width: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
 .glw-app__tabs { display: none; }
 
-@media (max-width: 1180px) { .glw-app { grid-template-columns: 212px minmax(0, 1fr); } .glw-app__info { display: none; } }
-@media (max-width: 1180px) and (orientation: portrait) { .glw-app__files { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); } }
+/* Die App richtet sich nach dem Gerät, in dem sie steckt, nicht nach dem Fenster. */
+@container glw-screen (max-width: 1180px) { .glw-app { grid-template-columns: 212px minmax(0, 1fr); } .glw-app__info { display: none; } }
+@container glw-screen (max-width: 1180px) and (orientation: portrait) { .glw-app__files { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); } }
 /* Am Telefon ist es eine andere App: Titel oben, Leiste unter dem Daumen. */
-@media (max-width: 760px) {
+@container glw-screen (max-width: 760px) {
   .glw-app { grid-template-columns: minmax(0, 1fr); padding: max(22px, env(safe-area-inset-top)) 16px 0; }
   .glw-app__side, .glw-app__scan { display: none; }
   .glw-app__bar { flex-wrap: wrap; }

@@ -10,6 +10,47 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.15.0] – 2026-12-30
+
+The last six sections for the looks `photo` and `scene`, four of them new to the template. With them every section of the calm look has a counterpart with a photo, and the error page has a sense of humour.
+
+### Added
+
+- **`FaqSearch`:** questions with a field that filters while you type. It searches the answers as well, marks the place, and knows words that are meant but not written ("cancel" finds "How do I get out of this again?"). The page below does not jump.
+- **`CtaPhoto`:** the last word at the place of the hero, in the evening. The sun goes down with the scrolling, and "The paper can go." has become "The paper is gone."
+- **`ComparePick`:** before and after, with a grip of glass. It follows the scrolling until somebody takes it, with a mouse, a finger or the arrow keys.
+- **`LevelPick`:** who does what. Tasks are beads, with every level one more slides over to the product, and two always stay with you. No script.
+- **`DevicePick`:** one product on desk, tablet and phone. It is not three pictures but one device that changes its shape, and what runs on it rearranges itself. No script.
+- **`ClockPick`:** turn the clock. The day runs once around the dial, the place behind it goes from morning to moonlight, and every hour has something to tell. Drag the sun, or pick a time without a script.
+- **A test for the order of stylesheets.** It finds places where two files style the same element with equally strong rules, so that the order decides who wins.
+
+### Changed
+
+- **The 404 is a missing-page notice** with strips to tear off, every strip is a link. One is gone already.
+- **`ContactPick` stands in front of the paper photo by default,** so that it does not show the same place as `CtaPhoto` after it.
+- **LUMEN's app follows its device, not the window:** its styles ask `@container glw-screen`. The device in `HeroScene` is that container, for a product of your own as well.
+
+### Fixed
+
+- **In 1.14.0 a dozen panes had the wrong corners.** Astro puts the stylesheets of every page in an order of its own, and with the new pages the shared file came last and won: 24 px instead of 38 in the photo hero, and an overview of the blog 780 px wide instead of 1160. What a section may change now stands in `:where()`.
+- **The logo was missing on the English 404,** in header and footer. Its gradient had the same id as the hidden German one.
+- **On a tablet held upright the sign in `HeroPhoto` lay on the corner of the pane.** It hangs at the top there, as on the phone.
+
+Measured on the drawn pixels, at 1440 and 390 px in both themes, the clock at every hour, the devices, levels and questions in every state: all text reads 4.5:1 or more. The start page weighs 472 KB with a photo, 364 KB as a stage and 63 KB calm.
+
+### For derived projects
+
+- **Nothing to do for a calm site.** `site.css`, `site.js` and the guards are unchanged. Take `SKILL.md`. Your 404 stays as it is; for the new one take `src/pages/404.astro` and `src/styles/lost.css`, and write your own strips.
+- **With an English branch:** in `src/components/en/SiteHeader.astro` and `SiteFooter.astro` give `BrandMark` a `gradientId` of its own (`lg-brand-en`, `lg-brand-f-en`).
+- **With sections from `photo` or `scene`:** take `scene.css`, `grow.css`, `scene-hero.css` and `scene-photo.css` again, together with `tests/scenes.spec.ts`. The test "Stylesheets" tells whether your own sections have ties of this kind.
+- **For the new sections** see SKILL.md §0b, which to take when, and §8, which files each needs.
+
+### Template state at 1.15.0
+
+Astro 5 · GlassKit ^1.52.1 · 39 sections in three looks · a 404 to tear off · 221 tests · everything else as at 1.14.0.
+
+---
+
 ## [1.14.0] – 2026-12-30
 
 Four more sections for the looks `photo` and `scene`, about the people around a product: customers, references, voices, the team. And cards that grow into the page behind them, in the references as in the blog.

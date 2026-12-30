@@ -1,0 +1,41 @@
+---
+/**
+ * Vorher und nachher, mit einem Griff aus Glas. Er folgt dem Scrollen, bis ihn jemand
+ * anfasst, danach gehört er dem Besucher: mit Maus, Finger oder Pfeiltasten. Ohne
+ * JavaScript und mit reduzierter Bewegung steht er in der Mitte, und beide sind da.
+ *
+ * Eigene Bilder: Slots "before" und "after", je ein Bild oder etwas Gebautes, das die
+ * Fläche füllt. Beide vom selben Ort, sonst vergleicht das Auge nichts. LUMEN zeigt
+ * dieselbe Wand, erst mit allem, was da so hängt, dann mit dem, was hängen bleiben darf.
+ */
+import '../styles/scene.css';
+import '../styles/scene-compare.css';
+import Pair from './scene/Pair.astro';
+import PaperWall from './lumen/PaperWall.astro';
+
+type Words = string | [string, string];
+interface Props { id?: string; head?: Words; lead?: Words; words?: Record<'before' | 'after' | 'how', string> }
+const {
+  id = 'vergleich', head = 'Was hängen bleibt.',
+  lead = ['Vorher hing alles an der Wand, damit es keiner vergisst. Nachher hängt da nur noch, was schön ist.', 'Vorher hing alles an der Wand, damit keiner die Frist verpasst. Nachher hängt da nur noch, was Freude macht.'],
+  words = { before: 'Vorher', after: 'Nachher', how: 'Zwischen vorher und nachher schieben' },
+} = Astro.props;
+---
+<section class="glw-compare" id={id}>
+  <div class="glw-container glw-compare__head">
+    <h2 class="glw-title"><Pair of={head} /></h2>
+    <p><Pair of={lead} /></p>
+  </div>
+  <div class="glw-compare__stage" data-compare>
+    <div class="glw-compare__side"><slot name="after"><PaperWall /></slot><p class="glw-compare__tag glw-compare__tag--after glw-pane">{words.after}</p></div>
+    <div class="glw-compare__side glw-compare__side--before"><slot name="before"><PaperWall full /></slot><p class="glw-compare__tag glw-pane">{words.before}</p></div>
+    {/* Der Griff liegt neben dem Stab, nicht darin: Glas in Glas sähe das Foto nicht. */}
+    <span class="glw-compare__edge" aria-hidden="true"></span>
+    <span class="glw-compare__grip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 7-5 5 5 5M15 7l5 5-5 5" /></svg></span>
+    <input type="range" min="0" max="100" value="50" aria-label={words.how} />
+  </div>
+</section>
+<script>
+  import '../scripts/scene.js';
+  import '../scripts/compare-pick.js';
+</script>

@@ -1,0 +1,81 @@
+---
+/**
+ * Fragen mit Suchfeld: Beim Tippen bleiben die übrig, in denen es steht, auch in der
+ * Antwort, und die Stelle ist angestrichen. Ohne JavaScript fehlt das Feld, und alle
+ * Antworten stehen offen da. Dazu FAQPage als JSON-LD, wie in Faq.astro.
+ *
+ * Texte je einer für alle oder [privat, geschäftlich]. `also` sind Wörter, die jemand
+ * tippen könnte, die im Text aber nicht vorkommen. `tries` sind Vorschläge unter dem
+ * Feld, am besten welche, die man dort nicht erwartet.
+ */
+import '../styles/scene.css';
+import '../styles/scene-faq.css';
+import Pair from './scene/Pair.astro';
+
+type Words = string | [string, string];
+interface Props {
+  id?: string; contact?: string; head?: Words; lead?: Words;
+  items?: { q: Words; a: Words; audience?: 'b2c' | 'b2b'; also?: string }[];
+  tries?: { b2c: string[]; b2b: string[] };
+  /** `many` mit # an der Stelle der Zahl */
+  words?: Record<'find' | 'hint' | 'tries' | 'one' | 'many' | 'none' | 'ask', string>;
+}
+const {
+  id = 'faq', contact = '#kontakt',
+  head = 'Frag ruhig.',
+  lead = ['Tipp ein Wort ein. Gesucht wird in den Antworten, wie in deinen Dokumenten.', 'Tippen Sie ein Wort ein. Gesucht wird in den Antworten, wie in Ihren Dokumenten.'],
+  tries = { b2c: ['Keller', 'Arzt', 'Oma'], b2b: ['SharePoint', 'Prüfung', 'Keller'] },
+  words = { find: 'Fragen durchsuchen', hint: 'Wort eintippen', tries: 'Zum Beispiel', one: '1 Antwort', many: '# Antworten', none: 'Das hat noch niemand gefragt.', ask: 'Dann frag du' },
+  items = [
+    { q: ['Kann LUMEN meine Handschrift lesen?', 'Liest LUMEN auch Handschrift?'], a: 'Meistens. Bei Rezepten vom Arzt fragt es lieber noch einmal nach.', also: 'schreiben krakelig ocr' },
+    { q: ['Wo liegen meine Dokumente?', 'Wo liegen unsere Dokumente?'], a: ['In Deutschland, und verschlüsselt, bevor sie dein Gerät verlassen. Den Schlüssel hast nur du. Wir haben nachgesehen und nichts gesehen.', 'In Deutschland, und verschlüsselt, bevor sie Ihr Haus verlassen. Den Schlüssel haben nur Sie. Wir haben nachgesehen und nichts gesehen.'], also: 'server datenschutz dsgvo sicher cloud' },
+    { q: 'Geht das auch ohne Netz?', a: 'Ja, sogar im Keller neben der Waschmaschine. Abgeglichen wird, sobald wieder Empfang ist.', also: 'offline internet wlan' },
+    { q: 'Und das Papier danach?', audience: 'b2c', a: 'Das meiste kann weg. Behalten solltest du Urkunden, alles vom Notar und die Briefe von Oma.', also: 'wegwerfen schreddern original' },
+    { q: 'Versteht das auch meine Mutter?', audience: 'b2c', a: 'Wenn sie fotografieren kann, ja. Benennen und sortieren macht LUMEN, und sie muss niemanden mehr anrufen. Vielleicht ruft sie trotzdem an.', also: 'einfach schwer eltern' },
+    { q: 'Wie komme ich hier wieder raus?', audience: 'b2c', a: 'Jederzeit zum Monatsende. Vorher nimmst du alles mit, als Ordner voller PDFs. Nach 30 Tagen haben wir nichts mehr von dir.', also: 'kündigen kündigung abo export löschen' },
+    { q: 'Passt das zu ELO und SharePoint?', audience: 'b2b', a: 'Ja, mit fertigen Anschlüssen. Nach zwei Tagen liegt jede Rechnung dort, wo sie hingehört, samt Schlagworten.', also: 'dms schnittstelle integration datev' },
+    { q: 'Was sagt die Betriebsprüfung?', audience: 'b2b', a: 'Meistens: „Danke, das ging schnell.“ Jeder Beleg ist unverändert abgelegt, mit Zeitpunkt und Protokoll.', also: 'gobd revision archiv finanzamt' },
+    { q: 'Läuft LUMEN auch bei uns im Haus?', audience: 'b2b', a: 'Ja, auf Ihren eigenen Servern. Auch auf dem im Keller, über den niemand gern spricht.', also: 'on-premises onpremise rechenzentrum' },
+  ],
+} = Astro.props;
+const plain = (words: Words) => (typeof words === 'string' ? words : words[0]);
+/* Für Suchmaschinen: die Ansicht, die ohne JavaScript da ist. */
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: items.filter(({ audience }) => audience !== 'b2b').map(({ q, a }) => ({ '@type': 'Question', name: plain(q), acceptedAnswer: { '@type': 'Answer', text: plain(a) } })),
+};
+const sides = ['b2c', 'b2b'] as const, both = tries.b2c.join() === tries.b2b.join();
+---
+<section class="glw-ask" id={id} data-ask>
+  <div class="glw-container glw-ask__grid">
+    <div class="glw-ask__side">
+      <h2 class="glw-title"><Pair of={head} /></h2>
+      <div class="glw-ask__find" role="search">
+        <p class="glw-ask__lead"><Pair of={lead} /></p>
+        <div class="glass-search">
+          <svg class="glass-search__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+          <input class="glass-input" type="search" aria-label={words.find} placeholder={words.hint} autocomplete="off" enterkeyhint="search" />
+        </div>
+        {sides.slice(0, both ? 1 : 2).map((who) => <p class:list={['glw-ask__tries', !both && `only-${who}`]}>{words.tries}{tries[who].map((one) => <button type="button" class="glass-badge" data-try={one}>{one}</button>)}</p>)}
+      </div>
+      <p class="glw-ask__count" role="status" data-one={words.one} data-many={words.many}></p>
+    </div>
+
+    <div class="glass-accordion glw-ask__list">
+      {items.map(({ q, a, audience, also }, i) => (
+        <div class:list={['glass-accordion__item', !i && 'is-open', audience && `only-${audience}`]} data-also={also}>
+          <button class="glass-accordion__trigger" type="button" aria-expanded={i ? 'false' : 'true'} aria-controls={`${id}-a-${i}`}>
+            <span><Pair of={q} /></span>
+            <span class="glass-accordion__trigger-icon"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </button>
+          <div class="glass-accordion__content" id={`${id}-a-${i}`}><div class="glass-accordion__body"><Pair of={a} /></div></div>
+        </div>
+      ))}
+      <p class="glw-ask__none glw-pane" hidden>{words.none} <a href={contact}>{words.ask}</a>.</p>
+    </div>
+  </div>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</section>
+<script>
+  import '../scripts/faq-search.js';
+</script>

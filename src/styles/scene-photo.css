@@ -21,9 +21,10 @@
   .js .glw-shop__pane { translate: 0 calc(var(--p) * -16svh); }
   .js .glw-shop__open { translate: 0 calc(var(--p) * -6svh); }
 }
+/* Neben der Scheibe ist kein Platz mehr: Das Schild hängt oben. */
+@media (max-width: 960px) { .glw-shop__open { right: auto; left: clamp(14px, 4vw, 32px); bottom: auto; top: 92px; } }
 @media (max-width: 760px) {
   .glw-shop .glw-ground img { object-position: var(--focus-phone, var(--focus, center)); }
   .glw-shop .glass-btn { padding-inline: 17px; }
   .glw-shop .glw-container { padding-inline: 14px; padding-bottom: 14px; }
-  .glw-shop__open { right: auto; left: 14px; bottom: auto; top: 92px; }
 }

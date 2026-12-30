@@ -1,0 +1,16 @@
+---
+/** EN-Sprachzweig von DevicePick.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Pick from '../DevicePick.astro';
+type Props = Partial<Parameters<typeof Pick>[0]>;
+---
+<Pick
+  id="devices"
+  head={['Three devices, one cupboard.', 'Three devices, one archive.']}
+  how="Pick a device"
+  devices={[
+    { name: 'Desk', say: 'Here everything lies side by side: folders, sheets, and what LUMEN knows about them.' },
+    { name: 'Tablet', say: ['On the sofa the sheets move to the middle. The cake, please, does not.', 'In a meeting the sheets move to the middle. The biscuits, please, do not.'] },
+    { name: 'Phone', say: ['On the phone the bar moves under your thumb. Your other hand is holding the washing machine, after all.', 'On the phone the bar moves under your thumb. Your other hand is holding the suitcase, after all.'] },
+  ]}
+  {...Astro.props}
+/>

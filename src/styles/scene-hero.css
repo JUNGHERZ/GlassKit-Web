@@ -3,7 +3,7 @@
    ============================================================ */
 
 .glw-rise { --length: 115vh; }
-.glw-rise__copy { --hush-size: 70% 80%; --hush-at: 38% 30%; box-sizing: border-box; padding-top: clamp(92px, 12.5svh, 132px); }
+.glw-rise .glw-rise__copy { --hush-size: 70% 80%; --hush-at: 38% 30%; box-sizing: border-box; padding-top: clamp(92px, 12.5svh, 132px); }
 .glw-rise__copy h1 {
   margin: clamp(18px, 3svh, 30px) 0 0;
   /* Große enge Schrift braucht Luft im Kasten, sonst schneidet Safari das g ab. */
@@ -23,7 +23,7 @@
 .glw-rise__device .glw-ground__day { filter: brightness(1.14) saturate(1.04); }
 
 /* Der Umschalter als Tropfen: Er gleitet mit der Zielgruppe der Seite. */
-.glw-seg--drop { position: relative; isolation: isolate; display: inline-grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 5px; border-color: var(--gl-border-medium); }
+.glw-seg.glw-seg--drop { position: relative; isolation: isolate; display: inline-grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 5px; border-color: var(--gl-border-medium); }
 .glw-seg--drop::before {
   content: ''; position: absolute; z-index: -1; inset-block: 5px; left: 5px; right: 50%;
   border-radius: inherit; background: var(--gl-surface-milk-strong); box-shadow: var(--gl-shadow-btn), var(--gl-inset-milk);
@@ -35,6 +35,7 @@
 
 /* Das Gerät, ruhige Fassung: unter dem Text, so breit wie der Inhalt. */
 .glw-rise__device {
+  container: glw-screen / size;
   position: relative; isolation: isolate; overflow: clip;
   width: min(1240px, 100% - 40px); height: min(86svh, 860px); margin: 52px auto 72px;
   border-radius: 34px;
@@ -77,7 +78,7 @@
 }
 @media (max-width: 760px) {
   .glw-rise { --length: 100vh; }
-  .glw-rise__copy { padding-top: 92px; }
+  .glw-rise .glw-rise__copy { padding-top: 92px; }
   .js .glw-rise__device { --small: 0.84; --from: max(66svh, 532px); }
   .glw-rise__copy .glass-btn { padding-inline: 17px; }
   .glw-rise__device { height: 700px; }

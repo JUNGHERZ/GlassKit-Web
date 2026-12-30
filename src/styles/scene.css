@@ -6,6 +6,9 @@
    Licht an der Glaskante, der gleitende Tropfen, rollende Ziffern, ein Gerät.
    Geladen wird die Datei nur, wo eine Sektion sie importiert. Wer keine Szene
    benutzt, bekommt keine Zeile davon.
+
+   Was eine Sektion ändern darf, steht hier in :where(). Astro legt die Stylesheets je
+   Seite in eine andere Reihenfolge, ohne das gewänne mal die Sektion, mal diese Datei.
    ============================================================ */
 
 /* ---- 1. Foto-Grund (Ground.astro) -----------------------------
@@ -13,7 +16,7 @@
    die Farbe. Die Sektion darum trägt .glw-on-photo, das gibt den Flächen
    darauf das Glas dafür. */
 
-.glw-on-photo { position: relative; isolation: isolate; }
+:where(.glw-on-photo) { position: relative; isolation: isolate; }
 
 .glw-ground { position: absolute; inset: 0; z-index: -1; overflow: clip; background: var(--glw-ground-tone, #231f1b); } /* Ton, bis das Foto da ist */
 [data-theme="light"] { --glw-ground-tone: #cfc9bd; }
@@ -26,10 +29,11 @@
 
 /* Auf einem Foto kann jede Stelle hell oder dunkel sein. Deshalb nehmen die
    Flächen hier das tiefere Glas dessen, was schwebt (GlassKit ≥ 1.46). Bei Tag
-   hellt es das Foto auf, statt es mit Weiß zuzudecken. */
+   hellt es das Foto auf, statt es mit Weiß zuzudecken. Braucht eine Sektion nachts
+   noch tieferes, setzt sie --glw-photo-dim. */
 .glw-on-photo {
-  --gl-pane-dim: var(--gl-float-dim);
-  --gl-pane-dim-deep: var(--gl-float-dim-deep);
+  --gl-pane-dim: var(--glw-photo-dim, var(--gl-float-dim));
+  --gl-pane-dim-deep: var(--glw-photo-dim, var(--gl-float-dim-deep));
 }
 
 [data-theme="light"] .glw-on-photo {
@@ -78,8 +82,8 @@
    die volle Tinte. */
 :root:has(.glw-rise, .glw-shop) .glw-header:not(.is-scrolled) { --gl-color-text-muted: var(--gl-color-text); }
 
-.glw-hush { position: relative; }
-.glw-hush::before {
+:where(.glw-hush) { position: relative; }
+:where(.glw-hush)::before {
   content: '';
   position: absolute;
   inset: -90px -12vw -40px;
@@ -102,10 +106,10 @@
 }
 
 /* Die große, enge Überschrift der Szenen. Sie braucht unten Luft, sonst schneidet Safari das g ab. */
-.glw-title { margin: 0; padding-bottom: 0.12em; font-size: clamp(32px, 4.3vw, 62px); font-weight: 720; letter-spacing: -0.038em; line-height: 1.04; color: var(--gl-color-text-heading); text-wrap: balance; }
+:where(.glw-title) { margin: 0; padding-bottom: 0.12em; font-size: clamp(32px, 4.3vw, 62px); font-weight: 720; letter-spacing: -0.038em; line-height: 1.04; color: var(--gl-color-text-heading); text-wrap: balance; }
 
 /* Eine Glasfläche der Szenen, gebaut wie GlassKits Karte. */
-.glw-pane {
+:where(.glw-pane) {
   background: var(--gl-surface-2);
   -webkit-backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
   backdrop-filter: blur(var(--gl-blur)) var(--gl-pane-dim, brightness(1));
@@ -154,7 +158,7 @@
 
 /* ---- 3. Licht an der Kante -----------------------------------
    Es folgt dem Zeiger, am Telefon dem Scrollen (scene.js). */
-.glw-shine { position: relative; }
+:where(.glw-shine) { position: relative; }
 .glw-shine::after {
   content: '';
   position: absolute;

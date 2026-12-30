@@ -1,0 +1,20 @@
+---
+/** EN-Sprachzweig von ClockPick.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Pick from '../ClockPick.astro';
+type Props = Partial<Parameters<typeof Pick>[0]>;
+---
+<Pick
+  id="day"
+  head="Turn the clock."
+  how="Pick a time"
+  lead={['A perfectly normal Tuesday, with LUMEN.', 'A perfectly normal Tuesday at the office.']}
+  moments={[
+    { at: 7.5, title: 'The post is here.', text: ['One photo while the coffee is brewing. The letterbox is empty, and so is the table.', '42 letters since last night. LUMEN had read them before anyone put the coffee on.'], paper: 'miete' },
+    { at: 10, title: ['The school is calling.', 'The auditor has a question.'], text: ['They need the vaccination card. You are on the bus and you have it with you, along with everything else.', 'She needs a certificate from 2019. You have it before she has finished spelling the word.'], paper: 'impfung' },
+    { at: 12.5, title: ['The bicycle is here.', 'The company bicycle is here.'], text: ['The receipt goes straight into the archive. In two years the warranty will ask for it, and not you.', 'The receipt is booked before the bicycle has reached the first traffic light.'], paper: 'bon' },
+    { at: 16, title: ['Art by Mia.', 'Post from a customer.'], text: ['Kept for ever, on the fridge. LUMEN was only given a copy.', 'A thank you. LUMEN does not suggest a folder, it suggests the pin board.'], paper: ['bild', 'karte'] },
+    { at: 18.5, title: 'Just before the due date.', text: ['LUMEN reminds you: €84.20 on Thursday. One tap, then it is time for dinner.', 'One invoice has been waiting for approval since Monday. LUMEN has asked politely, twice.'], paper: 'strom' },
+    { at: 22, title: 'Nothing to do.', text: ['No pile, no final notice, no guilty conscience. It feels odd, but that will pass.', 'The lights at the office may stay off. LUMEN can read in the dark.'] },
+  ]}
+  {...Astro.props}
+/>

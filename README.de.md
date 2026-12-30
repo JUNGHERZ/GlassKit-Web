@@ -1,13 +1,13 @@
 <h1 align="center">🧊 GlassKit Web</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.14.0-orange?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.15.0-orange?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/Astro-5-ff5d01?style=flat-square&logo=astro&logoColor=white" alt="Astro 5">
-  <img src="https://img.shields.io/badge/sections-33-green?style=flat-square" alt="33 Sections">
+  <img src="https://img.shields.io/badge/sections-39-green?style=flat-square" alt="39 Sections">
   <img src="https://img.shields.io/badge/looks-3-bd5510?style=flat-square" alt="3 Looks">
   <img src="https://img.shields.io/badge/i18n-DE%20%2F%20EN-7ec8e3?style=flat-square" alt="i18n DE/EN">
   <img src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square" alt="License">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.14.0-f5a623?style=flat-square" alt="Changelog"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/changelog-v1.15.0-f5a623?style=flat-square" alt="Changelog"></a>
   <a href="https://github.com/JUNGHERZ/GlassKit-Web/generate"><img src="https://img.shields.io/badge/template-use_this-44cc11?style=flat-square&logo=github&logoColor=white" alt="Use this template"></a>
 </p>
 
@@ -70,7 +70,7 @@ Derselbe Inhalt in drei Fassungen. Keine ist die bessere, es kommt auf die Seite
 | In einem Satz | Karten auf ruhigem Grund, ein Gedanke nach dem anderen | Ein Ort als Grund, Glas darauf, alles zum Antippen | Das Scrollen erzählt, das Produkt führt sich selbst vor |
 | Passt zu | Kanzlei, Behörde, Fachthemen, vielen Unterseiten | Handwerk, Praxis, Gastronomie, Dienstleistung | App, Gerät, Ablauf, den man vorführen kann |
 | Braucht | Nichts | Gute eigene Fotos, bei Tag und bei Nacht | Die Fotos und eine Geschichte in drei bis fünf Akten |
-| Wiegt gepackt | 63 KB | 420 KB | 293 KB |
+| Wiegt gepackt | 63 KB | 472 KB | 364 KB |
 | Live | [Demo](https://glasskit-web.jungherz.com/demo/) | [Demo](https://glasskit-web.jungherz.com/demo/photo/), [eine Tischlerei](https://glasskit-web.jungherz.com/demo/workshop/) | [Demo](https://glasskit-web.jungherz.com/demo/scene/) |
 
 **Welche?** Das erste Ja entscheidet: Die Leute kommen für eine Auskunft oder immer

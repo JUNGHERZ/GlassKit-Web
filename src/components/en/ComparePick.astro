@@ -1,0 +1,16 @@
+---
+/** EN-Sprachzweig von ComparePick.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Pick from '../ComparePick.astro';
+import PaperWall from '../lumen/PaperWall.astro';
+type Props = Partial<Parameters<typeof Pick>[0]>;
+---
+<Pick
+  id="compare"
+  head="What sticks."
+  lead={['Before, everything was on the wall, so that nobody would forget. After, only the beautiful things are.', 'Before, everything was on the wall, so that nobody would miss a date. After, only what cheers people up is.']}
+  words={{ before: 'Before', after: 'After', how: 'Slide between before and after' }}
+  {...Astro.props}
+>
+  <slot name="before" slot="before"><PaperWall full /></slot>
+  <slot name="after" slot="after"><PaperWall /></slot>
+</Pick>

@@ -1,0 +1,51 @@
+---
+/**
+ * Geräte-Umschalter: ein Produkt auf Schreibtisch, Tablet und Telefon. Es sind nicht
+ * drei Bilder, sondern ein Gerät, das seine Form ändert, und was darauf läuft, ordnet
+ * sich dabei selbst neu. Radioknöpfe und CSS, ohne Skript.
+ *
+ * Eigenes Produkt: Slot "screen". Es richtet sich mit @container glw-screen nach der
+ * Größe des Geräts (1280, 820 und 390 px breit), dann stimmt es auf jedem. `devices`
+ * sind genau drei, in dieser Reihenfolge, Texte je einer für alle oder [privat,
+ * geschäftlich].
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/scene.css';
+import '../styles/scene-devices.css';
+import Ground from './scene/Ground.astro';
+import Pair from './scene/Pair.astro';
+import LumenApp from './lumen/LumenApp.astro';
+import hillsDay from '../assets/photos/hills-day.webp';
+import hillsNight from '../assets/photos/hills-night.webp';
+
+type Words = string | [string, string];
+interface Props { id?: string; head?: Words; how?: string; start?: 1 | 2 | 3; devices?: { name: string; say: Words }[]; day?: ImageMetadata; night?: ImageMetadata; focus?: string }
+const {
+  id = 'geraete', head = ['Drei Geräte, ein Schrank.', 'Drei Geräte, eine Ablage.'], how = 'Gerät wählen', start = 1,
+  day = hillsDay, night = hillsNight, focus = '60% 40%',
+  devices = [
+    { name: 'Schreibtisch', say: 'Hier liegt alles nebeneinander: Ordner, Blätter, und was LUMEN darüber weiß.' },
+    { name: 'Tablet', say: ['Auf dem Sofa rücken die Blätter in die Mitte. Der Kuchen bitte nicht.', 'In der Besprechung rücken die Blätter in die Mitte. Die Kekse bitte nicht.'] },
+    { name: 'Telefon', say: ['Am Telefon wandert die Leiste unter den Daumen. Die andere Hand hält ja die Waschmaschine.', 'Am Telefon wandert die Leiste unter den Daumen. Die andere Hand hält ja den Koffer.'] },
+  ],
+} = Astro.props;
+---
+<section class="glw-devices glw-on-photo" id={id}>
+  <Ground day={day} night={night} focus={focus} />
+  <div class="glw-container">
+    <header class="glw-devices__head glw-hush">
+      <h2 class="glw-title"><Pair of={head} /></h2>
+      <ol>{devices.map(({ name, say }) => <li><b class="glw-hidden">{name}: </b><Pair of={say} /></li>)}</ol>
+    </header>
+    <fieldset class="glw-drop glw-pane" style="--n: 3">
+      <legend class="glw-hidden">{how}</legend>
+      {devices.map(({ name }, i) => <label><input type="radio" name={`${id}-device`} checked={i === start - 1} />{name}</label>)}
+    </fieldset>
+    <div class="glw-devices__stage">
+      <div class="glw-devices__device"><Ground day={day} night={night} focus={focus} /><slot name="screen"><LumenApp /></slot></div>
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/scene.js';
+</script>

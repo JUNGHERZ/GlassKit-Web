@@ -1,7 +1,7 @@
 # GlassKit Web
 
 > Production-ready Astro template in the GlassKit design language (glassmorphism):
-> 33 sections in three looks (calm, with a photo, as a stage), one codebase for B2C
+> 39 sections in three looks (calm, with a photo, as a stage), one codebase for B2C
 > and B2B audiences, bilingual (DE/EN), SEO, no-JS fallbacks and a Playwright suite
 > included. Built by Jungherz GmbH, MIT-licensed.
 

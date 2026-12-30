@@ -64,7 +64,7 @@ two of them, show both to the user and wait for the choice.** Never decide alone
 | Suits | Law firms, authorities, expert topics, many subpages, returning visitors | Crafts, practices, restaurants, services | Apps, devices, processes one can demonstrate |
 | Leave it if | the product would explain itself if one could see it | there are only stock photos | the same people come back every week, or nobody writes the story |
 | Needs | nothing | good photos of its own: each place by day and by night, from the same spot | the photos, and a story in three to five acts (§3c) |
-| Weighs (start page, compressed) | 63 KB | 420 KB, 335 of them photos | 293 KB, 211 of them photos |
+| Weighs (start page, compressed) | 63 KB | 472 KB, 380 of them photos | 364 KB, 275 of them photos |
 
 **Three questions, the first yes decides:**
 
@@ -94,12 +94,19 @@ and against both, and what each still needs from them.
 | Team | `<Team />` | `<TeamPhoto />` | `<TeamPhoto />` |
 | Prices | `<Pricing />` | `<PricingPick />` | `<PricingPick />` |
 | Contact | `<Contact />` | `<ContactPick />` | `<ContactPick />` |
-| All others | one version, fits all three | | |
+| Questions | `<Faq />` | `<FaqSearch />` | `<FaqSearch />` |
+| Last call | `<CtaBanner />` | `<CtaPhoto />` | `<CtaPhoto />` |
+| Before and after | | `<ComparePick />` | `<ComparePick />` |
+| Who does what | | `<LevelPick />` | `<LevelPick />` |
+| On every device | | `<DevicePick />` | `<DevicePick />` |
+| A day with it | | `<ClockPick />` | `<ClockPick />` |
+| Header, footer, text pages | one version, fits all three | | |
 
 **Pick, do not collect.** Several of these sections can tell the same thing: LUMEN's
 story, the way of a sheet and its four layers all speak of one electricity bill. Take
 the one that shows it best and leave the others out. The demo does the same: the
-stage has story, layers and figures, the photo page the tiles, the workshop the way.
+stage has story, clock, layers and figures, the photo page before and after, tiles,
+levels and devices, the workshop the way.
 
 **Mixing is allowed.** Every section can be exchanged on its own, now or later. Two
 stages per page at most, one is mostly enough: a page that only wants to be
@@ -137,7 +144,8 @@ src/components/en/      English language branch of the same sections (i18n opt-i
 src/pages/en/           English pages under /en/ (same slugs as the default language).
 src/assets/flags/       circle-flags language SVGs (MIT) for the 3+-language switcher.
 src/pages/*.astro       File routing. index.astro composes the one-pager.
-                        404.astro → dist/404.html (served by GitHub Pages).
+                        404.astro → dist/404.html (served by GitHub Pages): a notice
+                        with strips to tear off, every strip is a link (lost.css).
 src/components/Wall.astro, scene/Ground.astro
                         A photo by day and by night, behind the whole page or behind
                         one section. Looks `photo` and `scene` only (§3 Scenes).
@@ -156,7 +164,8 @@ src/styles/scene*.css   Styles of `photo` and `scene`: scene.css the parts every
                         what it needs, a page without them loads none of it.
 src/scripts/scene.js    What CSS cannot do alone: the crank for browsers without
                         scroll timelines, light along an edge, the wave of the theme
-                        switch. contact-pick.js: the form of ContactPick.
+                        switch. contact-pick.js, faq-search.js, compare-pick.js and
+                        clock-pick.js: one section each, named after it.
 src/assets/photos/      The demo's photos, every place by day and by night. Replace.
 src/pages/scene.astro, photo.astro, workshop.astro (and en/)
                         The start page in the other two looks, and a second example:
@@ -226,6 +235,12 @@ scripts/check-*.mjs     Guards that tie site.css to the installed GlassKit. `npm
 | `TeamPhoto` | People with photos, the name plate is glass. Whoever is chosen gets more room and says a sentence | `people[]`. Photos square or upright from 440 px, the face in the upper third. The demo shows LUMEN's office dogs: nobody should lend their face to an example. No photos → `Team` |
 | `PricingPick` | Prices to choose from: period and plan are radio buttons, the digits roll, the choice is in the form | No script. Plans in `sets[]`, one entry per audience, or one entry for a single audience; `month` and `year` as text of the same length, so that every digit keeps its reel. The photos show one room by day, in the evening, and in the evening with the lamp on (`lamp`, may be `null`) |
 | `ContactPick` | The short form at the end of the way: the chosen plan is already there, the answer appears in the same place | Sends to `contactForm` in site.ts like `Contact`, same honeypot. One per page (its id is `contact-form`), and never together with `Contact`, both are `#kontakt`. `plans={null}` on a page without prices. A sentence names the privacy policy instead of a checkbox: an enquiry has to inform, not to ask. Where a project does need consent (newsletter, advertising), take the checkbox from `Contact` |
+| `FaqSearch` | Questions with a field that filters while one types: it searches the answers as well and marks the place | `items[]`: `q` and `a` for all or as `[b2c, b2b]`, `audience`, `also` for words people type that are not in the text. `tries` are suggestions below the field. The list keeps its height while one searches. JSON-LD as in `Faq`; without JavaScript no field, and every answer open |
+| `CtaPhoto` | The last word at the place of the hero, in the evening: the sun goes down with the scrolling | Same `day`, `night`, `focus`, `flip` as the hero. The headline answers the one at the start ("The paper can go." → "The paper is gone."). Slot `note` is the sign that comes with the evening. Do not put `ContactPick` right before it with the same photo |
+| `ComparePick` | Before and after, with a grip of glass | The edge follows the scrolling until somebody takes the grip (mouse, finger, arrow keys: it is a range input). Slots `before` and `after`: a photo each, or something built, both of the same spot. A renovated stair, a tidied office, a garden in May |
+| `LevelPick` | Who does what: tasks are beads, and with every level one more slides over to the product | Radio buttons, no script. `sets[]` per audience: up to four `levels` with a sentence `say`, `tasks` with `from`, the level from which the product takes over. A task without `from` stays with the person at every level, and that is the point: leave two in |
+| `DevicePick` | One product on desk, tablet and phone: a device that changes its shape, and what runs on it rearranges itself | Radio buttons, no script. The product goes into the slot `screen` and follows its device with `@container glw-screen (max-width: …)`, 1280, 820 and 390 px wide. The same markup then works in `HeroScene` |
+| `ClockPick` | Turn the clock: the day runs once around the dial, and the place behind it with it | `moments[]`, two to eight: `at` in hours (7.5 is half past seven), `title`, `text`, for the picture a slot `moment-1`, `moment-2` …. Radio buttons on the rim do without a script, with it one can drag the sun. Starts in the morning, on the dark theme in the evening. For whatever has a course: a day in the practice, from dough to counter |
 | `LogoStrip` | Social proof wordmarks | Text-only, styled via `glw-wordmark--*` variants |
 | `Features` | 3-column glass card grid | Edit the `features[]` array (icon = inline outline SVG string, 24 viewBox) |
 | `Bento` | Multi-column feature cards, each with an embedded mini visualization in a media slot | Built from GlassKit/glw components (badges, progress, search, `glw-node`, avatars) instead of images — see §2b. Media slots are decorative (aria-hidden); column widths via `--wide`/`--narrow` (7/5 of 12) |
@@ -319,7 +334,7 @@ separate on purpose:
 | `.glass-avatar` (early) | Real team photos (`<img>` inside, `object-fit: cover`), neutral initials on glass; any size through `--gl-avatar-size` (1.37) | LUMEN's `.glw-avatar`: initials on a filled brand gradient, a different look rather than a variant — swap to `.glass-avatar` when a project brings photos |
 | `.glass-segmented` (1.15) | A small exclusive choice in content, e.g. monthly / yearly pricing. `--droplet` (1.27) adds the iOS-26 fluid selection; its motion comes from the optional module: `import { attachDroplets } from '@jungherz-de/glasskit/glasskit-droplet.js'` in site.js, then `attachDroplets()` — without it the row keeps its plain look | The hero's audience switch `.glw-seg`: its two long labels wrap inside the pill on narrow phones, while `.glass-segmented` keeps items on one line — at 320 px the second option would run past the edge, droplet or not. The language pill `.glw-lang` is made of **links** (`aria-current`), and `.glass-segmented` styles only `aria-pressed` buttons |
 | `.glass-steps` (1.15) | Progress through a multi-step form | The `Process` section (`.glw-steps`): a marketing sequence of cards, not a progress state |
-| `.glass-empty` (1.15) | Empty states, e.g. a blog filter with no hits | The 404 page: an editorial text page with two actions |
+| `.glass-empty` (1.15) | Empty states, e.g. a blog filter with no hits | The 404 page: a notice on paper whose strips are the links |
 | `.glass-toast` + `__action` / `__close` (1.19) | JS-driven transient notices; `popover="manual"` (1.39) lifts one above an open modal or sheet | Form results: `Contact` keeps the inline `glass-status` next to the form — it persists and needs no JS to be read |
 | `.glass-menu` (1.32) | The panel of a small dropdown: the template's flag menu for 3+ languages builds on it (`glass-menu glw-langmenu__panel`, its links `glass-menu__item`) | — |
 | `.glass-sheet` (1.15) | App-like bottom sheets | The mobile menu: `<details>`-based, must work without JS |
@@ -432,6 +447,12 @@ template's sections and for the project's own.
   stands; WebP, 1300 to 2000 px wide (the demo's weigh 14 to 126 KB). Both images are
   lazy, the browser loads only the light one sees; scene.js fetches the other before the
   theme changes. A site with one theme passes the same photo twice.
+  By day and by night the glass for photos is given. A section that needs more in the
+  dark theme, because its photo is bright there as well, sets `--glw-photo-dim`.
+- *Which rule wins.* Astro puts the stylesheets of every page in an order of its own. Two
+  files with equally strong rules for one element: today the one wins, tomorrow the
+  other. What a section may change stands in `:where(.glw-pane)` in the shared file, and
+  a class more in the section's own does the rest. The test "Stylesheets" finds the ties.
 - *Stage.* `.glw-scene` is as tall as the window plus `--length`, `.glw-scene__view`
   in it sticks, and `--p` runs from 0 to 1 meanwhile. Everything else is calculated
   from `--p`, nothing plays on a timer. A movement that takes a part of the way:
@@ -563,8 +584,8 @@ Rules for language branches:
   pairs, each wrapped in `.glw-i18n .glw-i18n--<code>`. The blog appears only
   in the default language (no blog link in EN header/footer).
 - The 404 is ONE file for every path (GitHub Pages serves dist/404.html under
-  /en/… too), so 404.astro also renders its content once per language as
-  `.glw-i18n--<code>` branches. The bootstrap script sets `data-path-lang` on
+  /en/… too), so 404.astro also renders its content once per language (`notices[]`,
+  one entry each) as `.glw-i18n--<code>` branches. The bootstrap script sets `data-path-lang` on
   `<html>` from the URL before first paint; CSS in site.css shows only the
   matching branch (no JS → default language). The build URL is always /404/,
   so the switcher can't derive the branch language from the URL — the
@@ -584,7 +605,7 @@ Rules for language branches:
 **Add a language:** extend `languages[]` + astro.config locales; copy
 `src/components/en/` + `src/pages/en/` to the new code and translate; add the
 branch to BaseLayout's header/footer pick AND its dual-render block for
-untranslated pages, a content branch to 404.astro, and a `.glw-i18n--<code>`
+untranslated pages, an entry in `notices[]` of 404.astro, and a `.glw-i18n--<code>`
 rule to site.css; with 3+ languages drop the matching
 circle-flags SVG (repo: HatScripts/circle-flags, `flags/language/`) into
 `src/assets/flags/` — the switcher becomes a flag dropdown automatically.
@@ -593,7 +614,7 @@ circle-flags SVG (repo: HatScripts/circle-flags, `flags/language/`) into
 usage in both SiteHeaders, the EN imports/branches in BaseLayout, the `i18n`
 blocks in astro.config.mjs, `languages`/`pathLang`/`localeHref` in site.ts,
 the i18n tests in `tests/smoke.spec.ts`, the `.glw-lang`/`.glw-langmenu`/
-`.glw-i18n` styles in site.css, the EN branch (`.glw-i18n--en`) in 404.astro,
+`.glw-i18n` styles in site.css, the EN entry of `notices[]` in 404.astro,
 and the `data-path-lang` line in BaseLayout's bootstrap script.
 **3+ languages at scale:** duplicated branches grow linearly — for projects
 with many languages, consider refactoring to central per-language dictionaries
@@ -734,9 +755,11 @@ Server-side: always re-check the `botcheck` field (client check alone is bypassa
      imports any more: for `calm` that is `Wall`, `HeroScene`, `HeroPhoto`, `Story`,
      `FeatureScene`, `BentoPick`, `ProcessScene`, `ShowcaseScene`, `StatsScene`,
      `LogoPass`, `CasesPhoto`, `CasePage`, `QuotePhoto`, `TeamPhoto`,
-     `PricingPick`, `ContactPick` (each also in `en/`), the references (§3b, end), `components/scene/`,
+     `PricingPick`, `ContactPick`, `FaqSearch`, `CtaPhoto`, `ComparePick`, `LevelPick`,
+     `DevicePick`, `ClockPick` (each also in `en/`), the references (§3b, end), `components/scene/`,
      `components/lumen/`, `components/oak/`, `oak.css`, `scene*.css`, `lumen*.css`,
-     `looks.css`, `scene.js`, `contact-pick.js`, `assets/photos/` and
+     `looks.css`, `scene.js`, `contact-pick.js`, `faq-search.js`, `compare-pick.js`,
+     `clock-pick.js`, `assets/photos/` and
      `tests/scenes.spec.ts`. `HeroScene` imports LUMEN's app for its empty slot: drop
      that import once the project shows its own product. The template keeps it all,
      §8 brings a section back later.
@@ -1040,6 +1063,8 @@ of the update, and it goes section by section.
    | cards that grow into their page | `src/scripts/grow.js`, `src/components/scene/Grow.astro`, `src/styles/grow.css`, the slot `head` in BaseLayout; for references `CasesPhoto.astro`, `CasePage.astro`, `scene-cases.css`, `src/pages/cases/` and the collection |
    | a story | `src/components/Story.astro`, `src/styles/scene-story.css`; read `FeatureScene.astro` and `lumen-story.css` with `git show`, as an example (§3c) |
    | `PricingPick`, `ContactPick` | both components, `src/styles/scene-pricing.css`, `src/scripts/contact-pick.js`; `ContactPick` reads `contactForm` from the project's site.ts |
+   | questions, last word | `FaqSearch.astro` with `scene-faq.css` and `faq-search.js` · `CtaPhoto.astro` with `scene-dusk.css` |
+   | compare, levels, devices, clock | `ComparePick.astro` with `scene-compare.css` and `compare-pick.js` · `LevelPick.astro` with `scene-levels.css` · `DevicePick.astro` with `scene-devices.css` · `ClockPick.astro` with `scene-clock.css` and `clock-pick.js`. They show LUMEN: drop the imports from `components/lumen/`, the project's own goes into the slots |
    | tests | `tests/scenes.spec.ts`, keep what fits the sections taken |
 
    The files import the template's demo photos as defaults: replace these imports with

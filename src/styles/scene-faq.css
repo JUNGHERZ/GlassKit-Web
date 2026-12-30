@@ -1,0 +1,35 @@
+/* ============================================================
+   Fragen mit Suchfeld (FaqSearch.astro)
+   ============================================================ */
+.glw-ask { padding: clamp(80px, 13vh, 140px) 0; }
+.glw-ask__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px clamp(32px, 6vw, 96px); align-items: start; }
+.glw-ask__side { position: sticky; top: 112px; }
+.glw-ask__lead { max-width: 24em; margin: 6px 0 24px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--gl-color-text-muted); text-wrap: pretty; }
+/* Das Feld gibt es nur, wo es etwas tut. */
+html:not(.js) .glw-ask__find { display: none; }
+.glw-ask .glass-input { min-height: 60px; font-size: 18px; }
+.glw-ask .glass-search .glass-input { padding-inline-start: 56px; }
+.glw-ask .glass-search__icon { inset-inline-start: 21px; width: 22px; height: 22px; }
+.glw-ask__tries { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 0; font-size: 16px; color: var(--gl-color-text-muted); }
+.glw-ask__tries button { min-height: 36px; padding-inline: 15px; border: 1px solid var(--gl-border-medium); box-shadow: var(--gl-shadow-btn); font: inherit; font-weight: 600; cursor: pointer; }
+.glw-ask__count { min-height: 1.5em; margin: 18px 0 0; font-size: 17px; font-weight: 640; color: var(--gl-color-text-heading); }
+
+.glw-ask__list { justify-content: start; gap: 10px; }
+.glw-ask .glass-accordion__item { border-radius: 24px; }
+.glw-ask .glass-accordion__item.is-out { display: none; }
+.glw-ask .glass-accordion__trigger { padding: 21px 24px; font-size: 19px; font-weight: 640; letter-spacing: -0.012em; }
+.glw-ask .glass-accordion__body { padding: 0 24px 24px; max-width: 38em; font-size: 17px; line-height: 1.55; text-wrap: pretty; }
+/* Die Fundstelle streicht sich an, wie auf dem Papier von LUMEN. */
+.glw-ask mark { padding: 0.05em 0.12em; margin-inline: -0.12em; border-radius: 0.28em; background: linear-gradient(color-mix(in srgb, var(--gl-color-primary) 34%, transparent) 0 0) no-repeat 0 / 100%; color: var(--gl-color-text-heading); font-weight: 640; animation: glw-marker 0.4s cubic-bezier(0.3, 0.9, 0.3, 1); }
+@keyframes glw-marker { from { background-size: 0; } }
+.glw-ask__none { margin: 0; padding: 26px 28px; border-radius: 24px; font-size: 19px; line-height: 1.45; }
+.glw-ask__none a { font-weight: 640; color: var(--gl-color-primary-on-glass, var(--gl-color-primary-text)); }
+
+@media (max-width: 900px) {
+  .glw-ask__grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .glw-ask__side { position: static; }
+  .glw-ask__count { margin-top: 14px; }
+  .glw-ask .glass-accordion__trigger { padding: 18px 20px; font-size: 18px; }
+  .glw-ask .glass-accordion__body { padding: 0 20px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .glw-ask mark { animation: none; } }

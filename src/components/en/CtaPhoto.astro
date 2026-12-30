@@ -1,0 +1,19 @@
+---
+/** EN-Sprachzweig von CtaPhoto.astro: nur die Copy, das Gerüst ist dasselbe. */
+import Photo from '../CtaPhoto.astro';
+type Props = Partial<Parameters<typeof Photo>[0]>;
+---
+<Photo {...Astro.props}>
+  <slot>
+    <h2 class="only-b2c">The paper is gone.</h2>
+    <h2 class="only-b2b">Your post is sorted.</h2>
+    <p class="only-b2c">Now you may call it a day, and there is room in the cupboard. For glasses, say.</p>
+    <p class="only-b2b">Now it is time to go home. On time, and you are welcome to tell people.</p>
+    <div class="glw-cta-row">
+      <a class="glass-btn glass-btn--primary glass-btn--auto only-b2c" href="#pricing">Start for free</a>
+      <a class="glass-btn glass-btn--primary glass-btn--auto only-b2b" href="#contact">Book a demo</a>
+      <a class="glass-btn glass-btn--tertiary glass-btn--auto" href="#faq">One more question</a>
+    </div>
+  </slot>
+  <slot name="note" slot="note"><p class="glw-pane"><i></i>Inbox empty</p></slot>
+</Photo>

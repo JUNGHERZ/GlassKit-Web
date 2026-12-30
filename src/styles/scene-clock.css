@@ -1,0 +1,84 @@
+/* ============================================================
+   Dreh an der Uhr (ClockPick.astro)
+
+   --hour ist die Uhrzeit in Stunden. Alles andere rechnet sich daraus: wo die Sonne
+   steht, wie dunkel es ist, was die Ziffern zeigen.
+   ============================================================ */
+@property --hour { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+/* Nachts ist die Schrift hell, und hier scheint dann mittags die Sonne: Das Glas dämpft mehr. */
+.glw-day {
+  --glw-photo-dim: contrast(0.3) brightness(0.45) saturate(3.8);
+  --hour: var(--at-1);
+  /* Zwischen 17 und 19:30 Uhr wird es dunkel, zwischen 4:30 und 7 Uhr hell. */
+  --dark: clamp(0, max((var(--hour) - 17) / 2.5, (7 - var(--hour)) / 2.5), 1);
+  display: grid; align-items: center; box-sizing: border-box; min-height: min(100svh, 980px); padding: clamp(84px, 12vh, 130px) 0;
+  transition: --hour 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glw-day.is-turning { transition: none; }
+.glw-day:has(label:nth-of-type(2) input:checked) { --hour: var(--at-2); }
+.glw-day:has(label:nth-of-type(3) input:checked) { --hour: var(--at-3); }
+.glw-day:has(label:nth-of-type(4) input:checked) { --hour: var(--at-4); }
+.glw-day:has(label:nth-of-type(5) input:checked) { --hour: var(--at-5); }
+.glw-day:has(label:nth-of-type(6) input:checked) { --hour: var(--at-6); }
+.glw-day:has(label:nth-of-type(7) input:checked) { --hour: var(--at-7); }
+.glw-day:has(label:nth-of-type(8) input:checked) { --hour: var(--at-8); }
+.glw-day__night { opacity: var(--dark); }
+.glw-day__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px clamp(28px, 5vw, 80px); }
+
+/* ---- Was dann passiert ---- */
+.glw-day__head, .glw-day__say { box-sizing: border-box; padding: clamp(22px, 2.6vw, 38px); border-radius: 36px; }
+.glw-day__head { align-self: end; }
+.glw-day__head p { margin: 2px 0 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--gl-color-text-muted-on-glass, var(--gl-color-text-muted)); }
+.glw-day__say { display: grid; align-self: start; margin: 0; list-style: none; }
+.glw-day li { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) clamp(104px, 10vw, 150px); gap: 22px; align-items: start; transition: opacity 0.35s, visibility 0.35s; }
+.glw-day time { font-size: 17px; font-weight: 680; font-variant-numeric: tabular-nums; }
+.glw-day h3 { margin: 4px 0 0; font-size: clamp(23px, 2vw, 30px); font-weight: 700; letter-spacing: -0.028em; line-height: 1.14; color: var(--gl-color-text-heading); }
+.glw-day__text p { margin: 8px 0 0; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+/* Das Blatt fällt herein. */
+.glw-day__thing { rotate: 5deg; transition: translate 0.7s cubic-bezier(0.2, 1.1, 0.3, 1), rotate 0.7s cubic-bezier(0.2, 1.1, 0.3, 1); }
+.glw-day:not(:has(label:nth-of-type(1) input:checked)) li:nth-child(1), .glw-day:not(:has(label:nth-of-type(2) input:checked)) li:nth-child(2),
+.glw-day:not(:has(label:nth-of-type(3) input:checked)) li:nth-child(3), .glw-day:not(:has(label:nth-of-type(4) input:checked)) li:nth-child(4),
+.glw-day:not(:has(label:nth-of-type(5) input:checked)) li:nth-child(5), .glw-day:not(:has(label:nth-of-type(6) input:checked)) li:nth-child(6),
+.glw-day:not(:has(label:nth-of-type(7) input:checked)) li:nth-child(7), .glw-day:not(:has(label:nth-of-type(8) input:checked)) li:nth-child(8) { opacity: 0; visibility: hidden; --away: 1; }
+.glw-day li .glw-day__thing { translate: 0 calc(var(--away, 0) * -60px); rotate: calc(5deg - var(--away, 0) * 16deg); }
+
+/* ---- Die Uhr ---- */
+.glw-day__clock {
+  --r: 41cqw; container-type: inline-size; position: relative; grid-area: 1 / 2 / 3; align-self: center; justify-self: center; box-sizing: border-box; width: min(100%, 70svh, 540px); min-width: 0; aspect-ratio: 1; margin: 0; padding: 0; border-radius: 50%; cursor: grab;
+  --h: round(down, var(--hour) + 0.01, 1); --min: calc((var(--hour) - var(--h)) * 60 + 0.5);
+  --h1: round(down, var(--h) / 10, 1); --h2: mod(var(--h), 10); --m1: round(down, var(--min) / 10, 1); --m2: round(down, mod(var(--min), 10), 1);
+}
+.is-turning .glw-day__clock { cursor: grabbing; }
+/* Der Himmel auf dem Rand: oben Tag, unten Nacht, dazwischen Morgen- und Abendrot */
+.glw-day__ring { position: absolute; inset: 4.5cqw; border-radius: 50%; background: conic-gradient(from 180deg, #1b2550 0 17%, #6a5a86 22%, #f0a884 27%, #f6d9a6 34%, #bcdcf0 44%, #bcdcf0 56%, #f6d9a6 66%, #ee9a74 73%, #6a5486 78%, #1b2550 83%); --hole: radial-gradient(closest-side, transparent calc(100% - 9cqw), #000 calc(100% - 9cqw + 1px)); -webkit-mask: var(--hole); mask: var(--hole); opacity: 0.92; }
+.glw-day label {
+  --a: calc((var(--at) - 12) * 15deg); position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 13cqw; min-width: 46px; aspect-ratio: 1; border-radius: 50%; cursor: pointer;
+  translate: calc(-50% + sin(var(--a)) * 26.5cqw) calc(-50% - cos(var(--a)) * 26.5cqw);
+  font-size: clamp(14.5px, 3.3cqw, 18px); font-weight: 640; font-variant-numeric: tabular-nums; color: var(--gl-color-text); transition: background 0.3s;
+}
+.glw-day label:has(input:checked) { background: var(--gl-selected-bg, var(--gl-surface-5)); box-shadow: var(--gl-selected-shadow, var(--gl-shadow-btn)); color: var(--gl-color-text-heading); }
+.glw-day label:has(input:focus-visible) { outline: 2px solid var(--gl-focus-ring); outline-offset: 2px; }
+.glw-day input { scroll-margin-block: 160px; }
+/* Sonne, und nachts Mond */
+.glw-day__sun {
+  --a: calc((var(--hour) - 12) * 15deg); position: absolute; z-index: 2; left: 50%; top: 50%; width: 11.5cqw; min-width: 44px; aspect-ratio: 1; border-radius: 50%; cursor: inherit; touch-action: none;
+  translate: calc(-50% + sin(var(--a)) * var(--r)) calc(-50% - cos(var(--a)) * var(--r));
+  background: radial-gradient(circle at 38% 34%, #fffdf4, color-mix(in srgb, #dfe5f4 calc(var(--dark) * 100%), #ffc54d));
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.75), 0 0 calc(26px - 12px * var(--dark)) 6px color-mix(in srgb, #c9d4f2 calc(var(--dark) * 100%), #ffb53a), inset calc(var(--dark) * -7px) calc(var(--dark) * -3px) 0 rgba(120, 132, 170, 0.55);
+}
+.glw-day__sun::before { content: ''; position: absolute; inset: -12px; border-radius: 50%; } /* mehr Platz für den Daumen */
+.glw-day__now { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 12.5cqw; font-weight: 720; letter-spacing: -0.045em; color: var(--gl-color-text-heading); }
+
+@media (max-width: 960px) {
+  .glw-day { min-height: 0; }
+  .glw-day__grid { grid-template-columns: minmax(0, 1fr); }
+  .glw-day__clock { grid-area: auto; width: min(100%, 440px); margin-block: 6px; }
+}
+@media (max-width: 520px) {
+  .glw-day .glw-container { padding-inline: 14px; }
+  .glw-day li { grid-template-columns: minmax(0, 1fr) 84px; gap: 14px; }
+  .glw-day__text p { font-size: 16.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .glw-day, .glw-day li, .glw-day__thing { transition: none; } }
+@media print { .glw-day__clock { display: none; } .glw-day__grid { grid-template-columns: minmax(0, 1fr); } .glw-day li { grid-area: auto; opacity: 1 !important; visibility: visible !important; --away: 0 !important; margin-bottom: 14px; } }

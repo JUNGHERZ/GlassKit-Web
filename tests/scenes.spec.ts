@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -232,8 +233,8 @@ test.describe('Kacheln, ohne JavaScript', () => {
     }
   });
   test('Schichten: Die gewählte tritt vor, ihr Satz steht da', async ({ page }) => {
-    await page.goto('photo/');
-    const names = page.locator('#showcase li'), layers = page.locator('#showcase .glw-apart__layer');
+    await page.goto('parts/');
+    const names = page.locator('[data-part="ShowcasePick"] li'), layers = page.locator('[data-part="ShowcasePick"] .glw-apart__layer');
     for (const i of [2, 3, 0]) {
       await names.nth(i).locator('label').click();
       await expect(names.nth(i).locator('p')).toBeVisible();
@@ -325,6 +326,216 @@ test('Team: Wer gewählt ist, bekommt Platz und sagt seinen Satz', async ({ page
   if (!phone) await expect.poll(async () => (await width(4)) / (await width(0))).toBeGreaterThan(1.7);
 });
 
+test('Fragen: Das Suchfeld findet auch in den Antworten, streicht an und räumt wieder auf', async ({ page }) => {
+  for (const [path, word, also, other] of [['scene/', 'KELLER', 'kundigung', 'Prufung'], ['en/scene/', 'BASEMENT', 'cancel', 'audit']]) {
+    await page.goto(path);
+    const ask = page.locator('[data-ask]'), field = ask.locator('[type="search"]'), items = ask.locator('.glass-accordion__item:visible'), status = ask.locator('[role="status"]');
+    const all = await items.count();
+    await field.fill(word);
+    await expect(items).toHaveCount(1);
+    await expect(items.locator('.glass-accordion__trigger')).toHaveAttribute('aria-expanded', 'true');
+    await expect(items.locator('mark')).toHaveText(new RegExp(`^${word}$`, 'i'));
+    await expect(status).toHaveText(/^1 /);
+    // Steht nicht im Text, ist aber gemeint. Und nichts springt darunter weg.
+    const { height } = (await ask.boundingBox())!;
+    await field.fill(also);
+    await expect(items).toHaveCount(1);
+    expect((await ask.boundingBox())!.height).toBeCloseTo(height, 0);
+    // Was nur die andere Zielgruppe liest, zählt erst, wenn sie gewählt ist.
+    await field.fill(other);
+    await expect(items).toHaveCount(0);
+    await expect(ask.locator('.glw-ask__none a')).toBeVisible();
+    await page.locator('[data-audience-btn="b2b"]').first().evaluate((el: HTMLElement) => el.click());
+    await expect(items).toHaveCount(1);
+    await expect(ask.locator('.glw-ask__none')).toBeHidden();
+    await page.locator('[data-audience-btn="b2c"]').first().evaluate((el: HTMLElement) => el.click());
+    await field.fill('');
+    await expect(items).toHaveCount(all);
+    await expect(ask.locator('mark')).toHaveCount(0);
+    await expect(ask.locator('.is-open')).toHaveCount(1);
+    // Die Vorschläge finden immer etwas, für beide.
+    for (const audience of ['b2c', 'b2b']) {
+      await page.evaluate((to) => { document.documentElement.dataset.audience = to; }, audience);
+      for (const one of await ask.locator('[data-try]:visible').all()) { await one.evaluate((el: HTMLElement) => el.click()); await expect(items, (await one.textContent())!).not.toHaveCount(0); }
+    }
+  }
+});
+
+test('Vorher und nachher: Die Kante folgt dem Scrollen, bis jemand den Griff nimmt', async ({ page }) => {
+  await page.goto('photo/');
+  const stage = page.locator('[data-compare]'), grip = stage.locator('input');
+  const at = () => stage.evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--v')));
+  const middle = (share: number) => page.evaluate((share) => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    const { top, height } = document.querySelector('[data-compare]')!.getBoundingClientRect();
+    scrollTo(0, top + scrollY + height / 2 - innerHeight * share);
+  }, share);
+  await middle(0.9);
+  await expect.poll(at).toBeGreaterThan(0.9);
+  await middle(0.6);
+  await expect.poll(at).toBeCloseTo(0.5, 1);
+  await middle(0.3);
+  await expect.poll(at).toBeLessThan(0.1);
+  // Der unsichtbare Schieber steht, wo der gezeichnete steht: Sonst griffe der Finger daneben.
+  expect(Number(await grip.inputValue()) / 100).toBeCloseTo(await at(), 1);
+  await grip.focus();
+  for (let i = 0; i < 10; i += 1) await page.keyboard.press('ArrowRight');
+  const held = await at();
+  expect(held).toBeGreaterThan(0.15);
+  await middle(0.8);
+  await page.waitForTimeout(80);
+  expect(await at()).toBe(held);
+});
+
+/** Beim Überblenden sind kurz zwei zu sehen, danach genau einer. */
+const saysAt = async (page: Page, time: string, note = '') => {
+  await expect.poll(() => page.locator('.glw-day__say li:visible time').allTextContents(), note).toEqual([time]);
+};
+
+test('Uhr: Die Sonne lässt sich ziehen, und zu jeder Stunde gehört, was zuletzt war', async ({ page }) => {
+  await page.goto('scene/');
+  const day = page.locator('[data-day]'), clock = day.locator('.glw-day__clock');
+  await clock.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const hour = () => day.evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--hour')));
+  await saysAt(page, '7:30');
+  await expect.poll(hour).toBeCloseTo(7.5, 1);
+  const box = (await clock.boundingBox())!, sun = (await day.locator('.glw-day__sun').boundingBox())!;
+  const to = (at: number, far = 0.41): [number, number] => { const turn = ((at - 12) / 12) * Math.PI; return [box.x + box.width / 2 + Math.sin(turn) * box.width * far, box.y + box.height / 2 - Math.cos(turn) * box.width * far]; };
+  await page.mouse.move(sun.x + sun.width / 2, sun.y + sun.height / 2);
+  await page.mouse.down();
+  for (const [at, says] of [[12, '10:00'], [17, '16:00'], [21, '18:30'], [23, '22:00'], [3, '22:00'], [8, '7:30']] as const) {
+    await page.mouse.move(...to(at), { steps: 4 });
+    expect(await hour(), `${at} Uhr`).toBeCloseTo(at, 0);
+    await saysAt(page, says, `${at} Uhr`);
+  }
+  await page.mouse.up();
+  // Eine Zeit angetippt: Die Sonne gleitet von allein dorthin.
+  await page.mouse.click(...to(16, 0.265));
+  await saysAt(page, '16:00');
+  await expect.poll(hour).toBeCloseTo(16, 1);
+});
+
+test('Uhr: Bis jemand dreht, richtet sie sich nach der Seite', async ({ page }) => {
+  await page.goto('scene/');
+  const theme = (to: string) => page.evaluate((to) => { document.documentElement.dataset.theme = to; }, to);
+  await saysAt(page, '7:30');
+  await theme('dark');
+  await saysAt(page, '18:30');
+  await page.locator('.glw-day input').nth(1).focus();
+  await page.keyboard.press('Space');
+  await saysAt(page, '10:00');
+  await theme('light');
+  await page.waitForTimeout(60);
+  await saysAt(page, '10:00');
+});
+
+test('Schlusswort: Beim Scrollen wird es Abend, und das Schild kommt', async ({ page }) => {
+  await page.goto('photo/');
+  const evening = page.locator('.glw-dusk__evening'), dark = () => evening.evaluate((el) => Number(getComputedStyle(el).opacity));
+  await scrollInto(page, '.glw-dusk', 0);
+  await expect.poll(dark).toBeLessThan(0.02);
+  await scrollInto(page, '.glw-dusk', 1);
+  await expect.poll(dark).toBeGreaterThan(0.98);
+  await expect(page.locator('.glw-dusk__note p')).toBeInViewport({ ratio: 1 });
+});
+
+test.describe('Auswahl ohne JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  /** Mit der Tastatur wie bei den Kacheln: Die Leisten der Demo liegen dann nicht im Weg. */
+  const pick = async (page: Page, input: Locator) => { await input.focus(); await page.keyboard.press('Space'); };
+
+  test('Stufen: Die Perlen wechseln die Seite, zwei bleiben immer beim Menschen', async ({ page }) => {
+    for (const path of ['photo/', 'en/photo/']) {
+      await page.goto(path);
+      const set = page.locator('.glw-levels__set:visible'), beads = set.locator('.glw-levels__board li span');
+      const middle = (await set.locator('.glw-levels__board').boundingBox())!, over = async () => { let n = 0; for (const bead of await beads.all()) { const { x, width } = (await bead.boundingBox())!; if (x + width / 2 < middle.x + middle.width / 2) n += 1; } return n; };
+      for (const [level, count] of [[0, 2], [1, 3], [2, 4], [3, 5], [0, 2]]) {
+        await pick(page, set.locator('input').nth(level));
+        await expect.poll(over, `Stufe ${level + 1}`).toBe(count);
+        await expect(set.locator('.glw-levels__say li:visible')).toHaveCount(1);
+        await expect(set.locator('.glw-levels__say li').nth(level)).toBeVisible();
+      }
+    }
+  });
+
+  test('Geräte: Das Gerät ändert seine Form, und die App ordnet sich nach ihm', async ({ page }) => {
+    await page.goto('photo/');
+    const box = page.locator('.glw-devices'), device = box.locator('.glw-devices__device'), app = box.locator('.glw-app');
+    for (const [i, side, info, tabs, wide] of [[0, true, true, false, true], [1, true, false, false, false], [2, false, false, true, false]] as const) {
+      await pick(page, box.locator('.glw-drop input').nth(i));
+      await expect.poll(async () => { const { width, height } = (await device.boundingBox())!; return width > height; }).toBe(wide);
+      for (const [part, shown] of [['side', side], ['info', info], ['tabs', tabs]] as const) await expect(app.locator(`.glw-app__${part}`), `${i} ${part}`).toBeVisible({ visible: shown });
+      await expect(box.locator('.glw-devices__head li:visible')).toHaveCount(1);
+      const stage = (await box.locator('.glw-devices__stage').boundingBox())!, { x, width } = (await device.boundingBox())!;
+      expect(x).toBeGreaterThan(stage.x - 1);
+      expect(x + width).toBeLessThan(stage.x + stage.width + 1);
+    }
+  });
+
+  test('Uhr: Die Zeiten auf dem Rand genügen', async ({ page }) => {
+    await page.goto('en/scene/');
+    const day = page.locator('[data-day]');
+    for (const [i, time] of [[5, '22:00'], [2, '12:30'], [0, '7:30']] as const) {
+      await pick(page, day.locator('input').nth(i));
+      await saysAt(page, time);
+      const night = day.locator('.glw-day__night');
+      if (i === 5) await expect(night).toHaveCSS('opacity', '1'); else await expect(night).toHaveCSS('opacity', '0');
+    }
+  });
+
+  test('Fragen, Vergleich und Schlusswort: nichts, was ohne Skript nichts täte', async ({ page }) => {
+    await page.goto('photo/');
+    await expect(page.locator('.glw-ask__find')).toBeHidden();
+    for (const answer of await page.locator('.glw-ask .glass-accordion__item:visible .glass-accordion__content').all()) expect((await answer.boundingBox())!.height).toBeGreaterThan(20);
+    await expect(page.locator('.glw-compare__stage input')).toBeHidden();
+    for (const tag of await page.locator('.glw-compare__tag').all()) await expect(tag).toBeVisible();
+    await expect(page.locator('.glw-dusk h2:visible')).toHaveCount(1);
+  });
+});
+
+test('Stylesheets: Ob eine Sektion gewinnt, hängt nicht davon ab, welche Datei zuerst lädt', async ({ page }) => {
+  // Astro legt sie je Seite in eine andere Reihenfolge. Treffen sich zwei Dateien mit gleich starken Regeln am
+  // selben Element, gewinnt mal die eine, mal die andere: In 1.14.0 hatten zwölf Scheiben die falsche Rundung.
+  // Abhilfe: in der gemeinsamen Datei :where(.glw-pane), in der eigenen eine Klasse mehr. brand.css setzt nur Token.
+  test.skip(page.viewportSize()!.width < 800, 'Einmal genügt');
+  const files = readdirSync('src/styles').filter((file) => file.endsWith('.css') && file !== 'brand.css').map((file) => [file, readFileSync(`src/styles/${file}`, 'utf8')]);
+  for (const path of ['photo/', 'scene/', 'workshop/', 'blog/', 'cases/kanzlei/']) {
+    await page.goto(path);
+    const ties = await page.evaluate((files) => {
+      const split = (list: string) => { const out = ['']; let deep = 0; for (const c of list) { if (c === '(') deep += 1; if (c === ')') deep -= 1; if (c === ',' && !deep) out.push(''); else out[out.length - 1] += c; } return out.map((s) => s.trim()); };
+      const strength = (selector: string): number => {
+        let left = selector, sum = 0;
+        for (let m; (m = /:(where|is|not|has|nth-child|nth-of-type)\(/.exec(left));) { // von außen nach innen
+          let end = m.index + m[0].length, deep = 1; while (deep) { if (left[end] === '(') deep += 1; if (left[end] === ')') deep -= 1; end += 1; }
+          const inside = left.slice(m.index + m[0].length, end - 1);
+          if (/is|not|has/.test(m[1])) sum += Math.max(...split(inside).map(strength)); else if (m[1] !== 'where') sum += 1000;
+          left = left.slice(0, m.index) + left.slice(end);
+        }
+        const count = (what: RegExp) => { const n = (left.match(what) ?? []).length; left = left.replace(what, ' '); return n; };
+        return sum + count(/#[\w-]+/g) * 1e6 + count(/::[\w-]+/g) + count(/\.[\w-]+|\[[^\]]+\]|:[\w-]+/g) * 1000 + count(/[a-z][\w-]*/gi);
+      };
+      const rules: { file: string; on: string; pseudo: string; strong: number; style: CSSStyleDeclaration }[] = [];
+      const read = (list: CSSRuleList, file: string) => { for (const rule of list) {
+        if (rule instanceof CSSStyleRule) for (const one of split(rule.selectorText)) { const pseudo = /::[\w-]+(\([^)]*\))?/.exec(one)?.[0] ?? '', on = one.replace(pseudo, '') || '*'; if (document.querySelector(on)) rules.push({ file, on, pseudo, strong: strength(one), style: rule.style }); }
+        else if (rule instanceof CSSMediaRule ? matchMedia(rule.conditionText).matches : rule instanceof CSSSupportsRule && CSS.supports(rule.conditionText)) read((rule as CSSMediaRule).cssRules, file);
+      } };
+      for (const [file, text] of files) { const sheet = new CSSStyleSheet(); sheet.replaceSync(text); read(sheet.cssRules, file); }
+      const ties = new Set<string>();
+      for (const el of document.querySelectorAll('body, body *')) {
+        const best = new Map<string, { strong: number; from: Map<string, string> }>();
+        for (const { file, on, pseudo, strong, style } of rules) if (el.matches(on)) for (const name of style) {
+          if (name.startsWith('--')) continue;
+          const key = `${pseudo} ${name}`, power = strong + (style.getPropertyPriority(name) ? 1e9 : 0), top = best.get(key), value = `${on}${pseudo} ${name}: ${style.getPropertyValue(name)}`;
+          if (!top || power > top.strong) best.set(key, { strong: power, from: new Map([[file, value]]) }); else if (power === top.strong) top.from.set(file, value);
+        }
+        for (const { from } of best.values()) if (from.size > 1 && new Set([...from.values()].map((v) => v.split(': ')[1])).size > 1) ties.add([...from].map(([file, value]) => `${file} „${value}“`).join(' gegen '));
+      }
+      return [...ties];
+    }, files);
+    expect(ties, path).toEqual([]);
+  }
+});
+
 test('Eigene Angaben kommen auch im englischen Zweig an', async ({ page }) => {
   await page.goto('en/workshop/');
   await expect(page.locator('#contact h2').first()).toHaveText('Come by.');
@@ -340,7 +551,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
       page.on('request', (r) => { if (/-(day|night)[.-]/.test(r.url())) loaded.push(r.url().split('/').pop()!); });
       await page.goto('scene/');
       await page.evaluate(async () => { document.documentElement.style.scrollBehavior = 'auto'; for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 25)); } });
-      expect(loaded.filter((name) => name.includes(colorScheme === 'light' ? '-night' : '-day'))).toEqual([]);
+      // Uhr und Schlusswort brauchen beide Tageszeiten: Die eine geht dort in die andere über.
+      const both = await page.locator('.glw-day .glw-ground img, .glw-dusk__evening').evaluateAll((all) => all.map((img) => (img as HTMLImageElement).src.split('/').pop()));
+      expect(loaded.filter((name) => name.includes(colorScheme === 'light' ? '-night' : '-day') && !both.includes(name))).toEqual([]);
       expect(loaded.length).toBeGreaterThan(3);
     });
   });
@@ -387,7 +600,7 @@ test.describe('Die Bühne steht still und ist vollständig', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     for (const path of ['photo/', 'workshop/', 'scene/']) {
       await page.goto(path);
-      await expect.poll(() => unread(page, ', .glw-acts--pick li:not(:has(:checked)), .glw-apart--pick li:not(:has(:checked)), .glw-crew__one:not(:has(:checked))'), { message: path }).toEqual([]);
+      await expect.poll(() => unread(page, ', .glw-acts--pick li:not(:has(:checked)), .glw-apart--pick li:not(:has(:checked)), .glw-crew__one:not(:has(:checked)), .glw-day__say, .glw-devices__head ol, .glw-levels__say'), { message: path }).toEqual([]);
     }
     for (const scene of await page.locator('.glw-scene').all()) expect((await scene.boundingBox())!.height).toBeLessThan(page.viewportSize()!.height * 2.4);
   });

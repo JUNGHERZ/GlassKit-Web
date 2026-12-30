@@ -1,0 +1,24 @@
+/* ============================================================
+   Die Wand von LUMEN (lumen/PaperWall.astro), Inhalt der Demo
+   ============================================================ */
+.glw-hang { position: absolute; inset: 0; container-type: size; }
+.glw-hang > span { --w: min(15.5cqw, 27cqh); position: absolute; left: var(--x); top: var(--y); width: calc(var(--w) * var(--s)); translate: -50% -50%; rotate: var(--r); }
+/* Tesafilm, das einzige Glas an dieser Wand */
+.glw-hang > span::after { content: ''; position: absolute; left: 50%; top: -9px; width: 46%; height: 20px; margin-left: -23%; rotate: calc(var(--r) * -1.6); background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.28) 20% 80%, rgba(255, 255, 255, 0.5)); -webkit-backdrop-filter: blur(1.5px) brightness(1.08); backdrop-filter: blur(1.5px) brightness(1.08); box-shadow: 0 1px 2px rgba(20, 18, 10, 0.18); }
+.glw-hang > .is-note { z-index: 1; }
+.is-note b { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 1; padding: 8%; border-radius: 2px; background: linear-gradient(160deg, #ffe48a, #f7cf5a); color: #3a3012; font: 600 min(1.65cqw, 2.9cqh)/1.15 'Bradley Hand', 'Segoe Print', 'Noteworthy', cursive; text-align: center; box-shadow: 0 10px 18px -8px rgba(40, 30, 6, 0.5); }
+:root:not([data-theme="light"]) .is-note b { background: linear-gradient(160deg, #e3c566, #cfa93e); }
+
+.glw-hang__lumen { position: absolute; left: 29%; top: 47%; box-sizing: border-box; width: min(37cqw, 420px); padding: clamp(16px, 2cqw, 26px); border-radius: 30px; translate: -50% -50%; }
+.glw-hang__lumen b { font-size: 16px; font-weight: 720; letter-spacing: 0.05em; }
+.glw-hang__lumen p { margin: 4px 0 0; font-size: 17px; line-height: 1.4; }
+.glw-hang__lumen strong { display: block; font-size: clamp(40px, 5cqw, 68px); font-weight: 720; letter-spacing: -0.045em; line-height: 1.05; color: var(--gl-color-text-heading); }
+.glw-hang__lumen .glw-hang__find { display: flex; align-items: center; gap: 11px; margin-top: 18px; min-height: 48px; padding: 0 16px; border-radius: 99px; background: var(--gl-nested-well, var(--gl-surface-1)); border: 1px solid var(--gl-border-subtle); font-weight: 620; }
+.glw-hang__find svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.glw-hang__find small { margin-inline-start: auto; font-size: 15px; font-weight: 500; white-space: nowrap; }
+
+@container (max-aspect-ratio: 1.15) {
+  .glw-hang > span { --w: min(27cqw, 19cqh); left: var(--tx); top: var(--ty); }
+  .is-note b { font-size: min(3cqw, 2.6cqh); }
+  .glw-hang__lumen { left: 50%; top: 46%; width: min(78cqw, 340px); }
+}

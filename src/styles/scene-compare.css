@@ -1,0 +1,36 @@
+/* ============================================================
+   Vorher und nachher (ComparePick.astro)
+
+   --v ist die Kante, 0 links und 1 rechts. Der unsichtbare Schieber liegt über der
+   ganzen Fläche, sein Griff ist so breit wie der gezeichnete und steht genau darunter.
+   ============================================================ */
+.glw-compare { padding: clamp(80px, 13vh, 140px) 0 18px; }
+.glw-compare .glw-compare__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 48px; margin-bottom: clamp(24px, 4vh, 40px); }
+.glw-compare__head p { max-width: 26em; margin: 0; padding-bottom: 6px; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.5; color: var(--gl-color-text-muted); text-wrap: pretty; }
+.glw-compare__stage { --v: 0.5; --grip: 68px; --at: calc(var(--grip) / 2 + (100% - var(--grip)) * var(--v)); position: relative; height: clamp(420px, 74svh, 760px); margin-inline: 18px; border-radius: 34px; overflow: clip; box-shadow: 0 0 0 1px var(--gl-border-subtle); }
+.glw-compare__side { position: absolute; inset: 0; }
+.glw-compare__side :is(img, picture):not(.glw-ground img, .glw-paper img) { width: 100%; height: 100%; object-fit: cover; }
+.glw-compare__side--before { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.glw-compare__tag { position: absolute; left: 20px; bottom: 20px; z-index: 2; margin: 0; padding: 11px 20px; border-radius: 99px; font-size: 16px; font-weight: 640; }
+.glw-compare__tag--after { left: auto; right: 20px; }
+
+/* Die Kante ist ein Glasstab, in der Mitte der Griff. */
+.glw-compare__edge, .glw-compare__grip { position: absolute; z-index: 3; left: var(--at); pointer-events: none; }
+.glw-compare__edge { inset-block: 0; width: 14px; margin-left: -7px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.9) 0 1px, rgba(40, 34, 24, 0.1) 2px, rgba(255, 255, 255, 0.04) 45%, rgba(40, 34, 24, 0.12) 11px, #fff 13px); -webkit-backdrop-filter: blur(2.5px) brightness(0.97) saturate(1.6); backdrop-filter: blur(2.5px) brightness(0.97) saturate(1.6); box-shadow: 0 0 20px -3px rgba(20, 18, 10, 0.55); }
+.glw-compare__grip { top: 50%; display: grid; place-items: center; box-sizing: border-box; width: var(--grip); height: var(--grip); margin: calc(var(--grip) / -2); border-radius: 50%; border: 1px solid var(--gl-float-border, var(--gl-border-medium)); background: var(--gl-float-sheen, var(--gl-surface-3)); -webkit-backdrop-filter: blur(16px) var(--gl-float-dim, brightness(1)); backdrop-filter: blur(16px) var(--gl-float-dim, brightness(1)); box-shadow: var(--gl-shadow-card), var(--gl-float-rim, 0 0 transparent); transition: scale 0.35s cubic-bezier(0.2, 1.2, 0.3, 1); }
+.glw-compare__grip svg { width: 30px; height: 30px; fill: none; stroke: var(--gl-color-text-heading); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.glw-compare__stage input { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; touch-action: pan-y; }
+.glw-compare__stage input::-webkit-slider-runnable-track { height: 100%; }
+.glw-compare__stage input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--grip); height: 100%; }
+.glw-compare__stage input::-moz-range-thumb { width: var(--grip); height: 100%; border: 0; border-radius: 0; }
+.glw-compare__stage:has(input:active) .glw-compare__grip { scale: 0.9; }
+.glw-compare__stage:has(input:focus-visible) .glw-compare__grip { outline: 3px solid var(--gl-focus-ring); outline-offset: 3px; }
+/* Ohne Skript bewegt sich nichts, also auch kein Schieber, der es verspricht. */
+html:not(.js) .glw-compare__stage input, html:not(.js) .glw-compare__grip { display: none; }
+
+@media (max-width: 700px) {
+  .glw-compare__stage { --grip: 60px; height: min(76svh, 600px); margin-inline: 12px; border-radius: 30px; }
+  .glw-compare__tag { left: 14px; bottom: 14px; font-size: 15px; } .glw-compare__tag--after { left: auto; right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .glw-compare__grip { transition: none; } }
+@media print { .glw-compare__stage { height: 420px; } }

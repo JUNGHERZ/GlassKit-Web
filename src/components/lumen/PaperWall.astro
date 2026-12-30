@@ -1,0 +1,42 @@
+---
+/**
+ * Die Wand von LUMEN für ComparePick: `full` mit allem, was da so hängt, sonst nur das
+ * Bild von Mia und die Karte von Oma, an genau derselben Stelle, und LUMEN daneben.
+ * Schmuck, deshalb liest ein Screenreader es nicht vor. Gehört zum Inhalt der Demo.
+ */
+import '../../styles/lumen.css';
+import '../../styles/lumen-wall.css';
+import Ground from '../scene/Ground.astro';
+import Pair from '../scene/Pair.astro';
+import Paper, { type PaperKind } from './Paper.astro';
+import wallDay from '../../assets/photos/wall-day.webp';
+import wallNight from '../../assets/photos/wall-night.webp';
+import { pathLang } from '../../data/site';
+
+interface Props { full?: boolean }
+const { full = false } = Astro.props;
+const t = (de: string, en: string) => (pathLang(Astro.url.pathname) === 'en' ? en : de);
+/** Mitte in Prozent am Schreibtisch, dann am Telefon, Winkel, Größe */
+const all: [PaperKind, number, number, number, number, number, number][] = [
+  ['zeugnis', 34, 28, 58, 15, 3, 0.94], ['miete', 8, 36, 20, 20, -5, 1], ['garantie', 63, 27, 84, 40, -3, 0.96], ['strom', 21, 64, 36, 47, 4, 1.06],
+  ['impfung', 93, 38, 88, 74, 6, 0.9], ['bon', 47, 66, 62, 77, -6, 0.98], ['bild', 78, 31, 80, 16, 3, 1.02], ['karte', 71, 73, 18, 76, -7, 0.98],
+];
+const kept: PaperKind[] = ['bild', 'karte'];
+const notes: [number, number, number, number, number, [string, string]][] = [
+  [30, 82, 44, 27, -4, [t('Zahnarzt! Mittwoch', 'Dentist! Wednesday'), t('Freigabe fehlt!', 'Approval missing!')]],
+  [55, 34, 14, 48, 5, [t('Wo ist der Vertrag?', 'Where is the contract?'), t('Wer hat Ordner 2019?', 'Who has folder 2019?')]],
+  [87, 76, 64, 58, -3, [t('Zähler ablesen', 'Read the meter'), t('Skonto bis Freitag', 'Discount until Friday')]],
+];
+---
+<div class:list={['glw-hang', 'glw-on-photo', full && 'glw-hang--full']} aria-hidden="true">
+  <Ground day={wallDay} night={wallNight} focus="50% 30%" />
+  {all.filter(([kind]) => full || kept.includes(kind)).map(([kind, x, y, tx, ty, r, size]) => <span style={`--x: ${x}%; --y: ${y}%; --tx: ${tx}%; --ty: ${ty}%; --r: ${r}deg; --s: ${size}`}><Paper kind={kind} /></span>)}
+  {full && notes.map(([x, y, tx, ty, r, note]) => <span class="is-note" style={`--x: ${x}%; --y: ${y}%; --tx: ${tx}%; --ty: ${ty}%; --r: ${r}deg; --s: 0.62`}><b><Pair of={note} /></b></span>)}
+  {!full && (
+    <div class="glw-hang__lumen glw-pane">
+      <b>LUMEN</b>
+      <p><strong>{t('214', '214')}</strong> <Pair of={[t('Blätter, keins an der Wand', 'sheets, none on the wall'), t('Belege, keiner an der Wand', 'receipts, none on the wall')]} /></p>
+      <p class="glw-hang__find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>{t('Zahnarzt', 'Dentist')}<small>{t('Mittwoch, 8:15', 'Wednesday, 8:15')}</small></p>
+    </div>
+  )}
+</div>

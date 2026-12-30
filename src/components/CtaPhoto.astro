@@ -1,0 +1,45 @@
+---
+/**
+ * Schlusswort: derselbe Ort wie im Hero, am Abend. Beim Scrollen geht die Sonne
+ * unter. Nachts ist es schon Abend, dort geht am Ende das Licht aus. Die Scheibe steht,
+ * wo sie im Hero stand, und ihr Satz antwortet dem vom Anfang.
+ *
+ * Eigener Text: zwischen die Tags. Eigener Ort: dieselben Bilder wie im Hero, als day
+ * und night. Der Slot "note" ist das Schild unten rechts, es kommt mit dem Abend.
+ * Ohne JavaScript, mit reduzierter Bewegung und im Druck ist es Abend.
+ */
+import type { ImageMetadata } from 'astro';
+import '../styles/scene.css';
+import '../styles/scene-dusk.css';
+import Ground from './scene/Ground.astro';
+import lightDay from '../assets/photos/light-day.webp';
+import lightNight from '../assets/photos/light-night.webp';
+
+interface Props { id?: string; day?: ImageMetadata; night?: ImageMetadata; focus?: string; flip?: boolean }
+const { id, day = lightDay, night = lightNight, focus = '30% 50%', flip = false } = Astro.props;
+---
+<section class="glw-scene glw-dusk glw-on-photo" id={id}>
+  <div class="glw-scene__view">
+    <Ground day={day} night={night} focus={focus} flip={flip} />
+    <img class:list={['glw-dusk__evening', flip && 'glw-dusk__evening--flip']} src={night.src} width={night.width} height={night.height} alt="" aria-hidden="true" loading="lazy" decoding="async" style={`--focus: ${focus}`} />
+    <div class="glw-container">
+      <div class="glw-dusk__pane glw-pane glw-shine">
+        <slot>
+          <h2 class="only-b2c">Das Papier ist weg.</h2>
+          <h2 class="only-b2b">Ihre Post ist sortiert.</h2>
+          <p class="only-b2c">Jetzt hast du Feierabend, und im Schrank ist Platz. Für Gläser zum Beispiel.</p>
+          <p class="only-b2b">Jetzt ist Feierabend. Pünktlich, das dürfen Sie ruhig weitererzählen.</p>
+          <div class="glw-cta-row">
+            <a class="glass-btn glass-btn--primary glass-btn--auto only-b2c" href="#preise">Kostenlos anfangen</a>
+            <a class="glass-btn glass-btn--primary glass-btn--auto only-b2b" href="#kontakt">Vorführung vereinbaren</a>
+            <a class="glass-btn glass-btn--tertiary glass-btn--auto" href="#faq">Eine Frage noch</a>
+          </div>
+        </slot>
+      </div>
+      <div class="glw-dusk__note"><slot name="note"><p class="glw-pane"><i></i>Eingang leer</p></slot></div>
+    </div>
+  </div>
+</section>
+<script>
+  import '../scripts/scene.js';
+</script>
