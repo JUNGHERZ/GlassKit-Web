@@ -489,6 +489,26 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
   }, { rootMargin: '900px 0px' }).observe(bench);
 }
 
+/* ---------- Who uses it ---------- */
+// The page holds one list of links. Here it becomes two rows that run in step: a
+// quiet one, and the same once more under the lens, larger. Each row is there
+// twice, so that it goes on without a gap; only the first can be reached by tab.
+{
+  const use = $('einsatz'), strip = use.querySelector('.use__strip'), far = strip.querySelector('.use__track'), list = far.firstElementChild;
+  const copy = () => { const row = list.cloneNode(true); row.setAttribute('aria-hidden', 'true'); for (const link of row.querySelectorAll('a')) link.tabIndex = -1; return row; };
+  strip.insertAdjacentHTML('beforeend', '<div class="use__lens" aria-hidden="true"><div class="use__near"><div class="use__track"></div></div></div>');
+  use.insertAdjacentHTML('beforeend', `<label class="use__stop float"><input type="checkbox" aria-label="${L('Stop the names', 'Namen anhalten')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hold" d="M8 5.5v13M16 5.5v13"/><path class="go" d="M8 5.2v13.6L19 12Z"/></svg></label>`);
+  const near = strip.querySelector('.use__near .use__track');
+  far.append(copy()); near.append(copy(), copy());
+  use.classList.add('is-live');
+  // The name in focus glides under the lens: both rows go to the place where it stands in the middle.
+  list.addEventListener('focusin', ({ target: link }) => {
+    if (!link.matches(':focus-visible')) return;
+    const at = link.getBoundingClientRect(), half = far.scrollWidth / 2, to = at.left - far.getBoundingClientRect().left + at.width / 2 - strip.clientWidth / 2;
+    for (const run of [far, near].flatMap(track => track.getAnimations())) run.currentTime = ((to + half) % half) / half * run.effect.getComputedTiming().duration;
+  });
+}
+
 /* ---------- The prompt ---------- */
 {
   const form = $('ask'), text = $('prompt'), button = $('prompt-copy');

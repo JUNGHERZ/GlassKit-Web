@@ -487,7 +487,9 @@ template's sections and for the project's own.
   a gleam that crosses the glass once · `.glw-drop` a choice of radio buttons whose
   drop glides, no script · `.glw-reels` rolling digits, `--d` is the digit.
 - *Browsers.* Large tight headlines need air below, or Safari cuts the g
-  (`padding-bottom: 0.14em`). Glass in CSS columns is not drawn in Safari.
+  (`padding-bottom: 0.14em`). Glass in CSS columns is not drawn in Safari. A box with a
+  mask cuts off with `overflow: hidden`, not `clip`: with `clip` Safari stretches the mask
+  over everything that hangs out.
   `overflow: clip`, not `hidden`, around something that sticks. Heights on the phone
   in `svh`, a stage in `lvh`. `cqh` is 0 in a box whose height comes from flex: give
   it a height and calculate with that.

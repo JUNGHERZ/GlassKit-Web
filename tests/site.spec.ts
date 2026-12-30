@@ -155,6 +155,38 @@ test('Werkbank: Jede Datei, die sie nennt, gibt es', async ({ page }) => {
   }
 });
 
+test('Im Einsatz: Unter der Lupe läuft dieselbe Reihe, und was dort steht, lässt sich anklicken', async ({ page }) => {
+  await page.goto('de/');
+  const use = page.locator('#einsatz'), strip = use.locator('.use__strip'), links = strip.locator('.use__far .use__row:first-child a');
+  await use.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  // Was draußen x von der Mitte entfernt ist, ist es unter dem Glas 1,34-mal so weit.
+  const drift = () => strip.evaluate((el) => {
+    const middle = el.getBoundingClientRect().left + el.clientWidth / 2;
+    const [far, near] = ['.use__far a', '.use__near a'].map((s) => [...el.querySelectorAll(s)].map((a) => { const { left, width } = a.getBoundingClientRect(); return left + width / 2 - middle; }));
+    return far.length === 14 && near.length === 14 ? Math.max(...far.map((x, i) => Math.abs(x * 1.34 - near[i]))) : NaN;
+  });
+  for (let i = 0; i < 3; i += 1) { expect(await drift()).toBeLessThan(4); await page.waitForTimeout(120); }
+
+  // Mit der Tastatur gleitet jeder Name unter die Lupe. Sie trägt den Rahmen, und die Reihen bleiben im Takt.
+  await expect(links).toHaveCount(7);
+  await page.keyboard.press('Tab');
+  for (const link of await links.all()) {
+    await link.focus();
+    const middle = () => strip.evaluate((el) => { const { left, top, width, height } = el.getBoundingClientRect(); return document.elementFromPoint(left + width / 2, top + height / 2)?.closest('a')?.href; });
+    await expect.poll(middle).toBe(await link.evaluate((a: HTMLAnchorElement) => a.href));
+    await expect(strip.locator('.use__lens')).toHaveCSS('outline-style', 'solid');
+    expect(await drift()).toBeLessThan(4);
+  }
+
+  // Der Knopf hält an und lässt weiterlaufen, auch solange er den Fokus hat.
+  const tracks = strip.locator('.use__track');
+  await use.locator('.use__stop input').focus();
+  for (const state of ['paused', 'running']) {
+    await page.keyboard.press('Space');
+    for (const track of await tracks.all()) await expect(track).toHaveCSS('animation-play-state', state);
+  }
+});
+
 test('KI-Auftrag: Die Angaben stehen im Text, der Knopf nimmt ihn mit und antwortet', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'nur Chromium lässt die Zwischenablage lesen');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -298,6 +330,8 @@ test('Mit reduzierter Bewegung steht alles untereinander', async ({ page }) => {
   await page.goto('de/');
   expect(await hidden(page)).toEqual([]);
   expect((await page.locator('#show').boundingBox())!.height).toBeLessThan(2400);
+  await expect(page.locator('.use a:visible')).toHaveCount(7);
+  await expect(page.locator('.use__lens')).toBeHidden();
 });
 
 test.describe('Ohne JavaScript', () => {
@@ -307,7 +341,8 @@ test.describe('Ohne JavaScript', () => {
       await page.goto(root);
       expect((await page.locator('#show').boundingBox())!.height).toBeLessThan(2400);
       for (const text of await page.locator('.beats li:not(:first-child) h2, .captions b:not(.on-phone)').all()) await expect(text).toBeVisible();
-      await expect(page.locator('.look a')).toHaveCount(3);
+      await expect(page.locator('.look a')).toHaveCount(4); // dazu die Tischlerei
+      await expect(page.locator('.use a:visible')).toHaveCount(7);
     }
   });
 });

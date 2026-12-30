@@ -10,6 +10,27 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.15.2] – 2026-12-30
+
+### Changed
+
+- **The product page shows who uses it under a lens,** the way `LogoPass` does: quiet outside, large and clear beneath the glass. Every name is a link, in the lens as well, and with Tab each one glides under it. Without motion or JavaScript they lie side by side on one pane.
+- **The joiner's workshop has a link on the product page,** beside the look with a photo. Until now only the docs and the README led there.
+
+### Fixed
+
+- **`LogoPass` in Safari:** the quiet row went on under the lens. Beside `overflow: clip` Safari stretches a mask over everything that hangs out, so the gap for the lens lay elsewhere. `hidden` is right, and SKILL.md says so now.
+
+### For derived projects
+
+- With `LogoPass` in use take `src/styles/scene-pass.css`. Everyone else has nothing to do.
+
+### Template state at 1.15.2
+
+Everything as at 1.15.1 · 223 tests, the new one follows every name under the lens.
+
+---
+
 ## [1.15.1] – 2026-12-30
 
 ### Fixed
