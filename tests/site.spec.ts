@@ -312,6 +312,23 @@ test.describe('Ohne JavaScript', () => {
   });
 });
 
+test('Unbekannte Adressen: Überall hängt die Suchmeldung, und jeder Zettel führt irgendwohin', async ({ page }) => {
+  // GitHub Pages kennt nur die 404.html im Hauptverzeichnis. Bis 1.15.0 lag sie nur unter /demo/, und live kam die von GitHub.
+  for (const [path, title, home] of [['demo/weg', 'Diese Seite', '/demo/'], ['demo/en/tief/weg.html', 'This page', '/demo/en/'], ['weg', 'This page', '/'], ['de/weg', 'Diese Seite', '/de/']]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+    await expect(page.locator('.glw-lost h1:visible'), path).toHaveText(title);
+    await expect(page.locator('.glw-lost__path:visible')).toHaveText(`/${path}`);
+    const strips = await page.locator('.glw-lost__strips a:visible').evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).getAttribute('href')!));
+    expect(strips[0], path).toBe(home);
+    for (const strip of strips) {
+      const [target, id] = strip.split('#'), there = await page.request.get(target);
+      expect(there.status(), strip).toBe(200);
+      if (id) expect(await there.text(), strip).toContain(`id="${id}"`);
+    }
+  }
+});
+
 test('Zahlen mit Beleg: Sektionen, Skriptgröße, Prüfungen und Version stimmen', async ({ page }) => {
   // Sektionen: eine je Datei, dazu Blog und Fehlerseite. Keine Sektionen sind Zeichen, Umschalter, Wand, Gerüst und die Seite hinter einer Referenz.
   const parts = readdirSync('src/components').filter((name) => name.endsWith('.astro') && !/^(BrandMark|LanguageSwitcher|Wall|Story|CasePage)\./.test(name)).length + 2;

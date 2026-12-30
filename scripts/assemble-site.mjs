@@ -11,7 +11,7 @@
  * In abgeleiteten Projekten zusammen mit site/ löschen (SKILL.md §5, Schritt 1).
  */
 import { createServer } from 'node:http';
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +30,10 @@ mkdirSync(join(out, 'demo'), { recursive: true });
 cpSync(join(root, 'site'), out, { recursive: true });
 cpSync(join(root, 'dist'), join(out, 'demo'), { recursive: true });
 cpSync(join(root, 'node_modules/@jungherz-de/glasskit/glasskit.min.css'), join(out, 'site/glasskit.min.css'));
+/* GitHub Pages kennt nur die 404.html im Hauptverzeichnis, auch für alles unter /demo/.
+   Außerhalb der Demo gilt die Sprache der Produktseite, und „Startseite“ meint ihre. */
+const elsewhere = `<script>if (!location.pathname.startsWith('/demo/')) { const de = location.pathname.startsWith('/de/'); document.documentElement.dataset.pathLang = de ? 'de' : 'en'; addEventListener('DOMContentLoaded', () => { for (const home of document.querySelectorAll('.glw-lost__strips a:first-child')) home.href = de ? '/de/' : '/'; }); }</script>`;
+writeFileSync(join(out, '404.html'), readFileSync(join(root, 'dist/404.html'), 'utf8').replace('</head>', () => `${elsewhere}</head>`));
 console.log(`✓ Zusammengelegt: ${out}`);
 
 if (port) {
@@ -41,10 +45,10 @@ if (port) {
       if (!path.endsWith('/')) { response.writeHead(301, { location: `${path}/` }).end(); return; }
       file = join(file, 'index.html');
     }
-    /* Unbekanntes unter /demo/ bekommt die 404-Seite der Demo, wie bei astro preview. */
+    /* Unbekanntes bekommt überall dieselbe 404.html, wie bei GitHub Pages. */
     const found = existsSync(file);
-    if (!found) file = join(out, path.startsWith('/demo/') ? 'demo/404.html' : '404.html');
+    if (!found) file = join(out, '404.html');
     response.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
-    response.end(existsSync(file) ? readFileSync(file) : 'Not found');
+    response.end(readFileSync(file));
   }).listen(port, () => console.log(`  http://localhost:${port}/`));
 }

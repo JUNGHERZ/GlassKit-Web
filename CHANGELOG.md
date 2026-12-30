@@ -10,6 +10,22 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.15.1] – 2026-12-30
+
+### Fixed
+
+- **The notice for missing pages reaches the live site.** GitHub Pages only knows the `404.html` in the root, and ours lay under `/demo/`, so visitors met GitHub's own. `scripts/assemble-site.mjs` now puts it there, and the server for the tests behaves like GitHub Pages, which is why nobody noticed before.
+
+### For derived projects
+
+- **Nothing to do.** A project of its own has its `404.html` in the root of what it deploys.
+
+### Template state at 1.15.1
+
+Everything as at 1.15.0 · 222 tests, one of them follows every strip of the notice.
+
+---
+
 ## [1.15.0] – 2026-12-30
 
 The last six sections for the looks `photo` and `scene`, four of them new to the template. With them every section of the calm look has a counterpart with a photo, and the error page has a sense of humour.
