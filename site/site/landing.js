@@ -16,6 +16,27 @@ const soft = k => k * k * (3 - 2 * k);
 const mix = (a, b, k) => a + (b - a) * k;
 const dayOrNight = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
 
+/* ---------- What loads when ---------- */
+// A page that loads in a frame holds up everything else, and whoever scrolls just then feels
+// it. So they come one at a time, each while nothing moves. Only what one is about to see
+// does not wait for that.
+const waiting = [];
+let moved = 0, clock = 0;                                         // when something last moved, and the next look at the list
+addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
+const inView = el => { const { top, bottom } = el.getBoundingClientRect(); return top < innerHeight && bottom > 0; };
+async function pace() {
+  const due = waiting.findIndex(one => one.due()), next = due >= 0 ? due : performance.now() - moved > 400 ? 0 : -1;
+  if (next >= 0) {
+    const [{ load, done }] = waiting.splice(next, 1), loaded = Promise.resolve(load());
+    loaded.then(done);
+    // On a slow line the next one does not wait until this one is there.
+    await Promise.race([loaded, new Promise(enough => { setTimeout(enough, due >= 0 ? 250 : 1500); })]);
+  }
+  clock = waiting.length ? setTimeout(pace, 80) : 0;
+}
+/** Loads something while nothing moves, at the latest when it is due. */
+const inPeace = (load, due) => new Promise(done => { waiting.push({ load, due, done }); clock ||= setTimeout(pace); });
+
 // What the pages in the frames wear. A cut: nothing in them glides over from what was before.
 // And in a page this file scrolls it also turns the stages, see `to`.
 const CUT = '.is-cut,.is-cut *,.is-cut ::before,.is-cut ::after,.is-leaping .glw-header a,.is-leaping .glw-header::before{transition:none!important}';
@@ -23,20 +44,23 @@ const BY_HAND = '@media (prefers-reduced-motion:no-preference){.glw-scene__view{
 
 /** The demo in a frame: its light, its audience, its brand, its place. */
 class Frame {
-  constructor(el, src, dress) {
+  constructor(el, src, dress = '') {
     Object.assign(this, { el, now: {}, y: -1 });
+    let worn = null, tries = 750;
+    const put = () => {
+      const doc = el.contentDocument;
+      if (!doc?.head || doc.URL === 'about:blank') return false;
+      if (worn !== doc) { worn = doc; doc.head.append(Object.assign(doc.createElement('style'), { textContent: `html{scroll-behavior:auto!important;scrollbar-width:none}::-webkit-scrollbar{display:none}${CUT}${dress}` })); }
+      return true;
+    };
     this.ready = new Promise(done => {
-      const look = () => {
-        const doc = el.contentDocument;
-        if (!doc?.body || doc.readyState !== 'complete' || doc.URL === 'about:blank') return;
-        this.now = {}; this.y = -1;
-        const style = doc.createElement('style');
-        style.textContent = `html{scroll-behavior:auto!important;scrollbar-width:none}::-webkit-scrollbar{display:none}${CUT}${dress ?? ''}`;
-        doc.head.append(style);
-        done(this);
-      };
+      const look = () => { if (put() && el.contentDocument.readyState === 'complete') { this.now = {}; this.y = -1; done(this); } };
       el.addEventListener('load', look);
-      if (src) el.src = src; else look();
+      if (src) el.src = src;
+      // The dress goes on as soon as the page has a head, long before it is there: what the
+      // dress hides is then never laid out, and that is more than half of the work.
+      const early = () => { if (!put() && tries--) setTimeout(early, 4); };
+      early(); look();
     });
   }
   get doc() { return this.el.contentDocument; }
@@ -67,7 +91,7 @@ class Frame {
   to(y) {
     const at = Math.round(y), { contentWindow: page } = this.el, leap = Math.abs(at - this.y) > page.innerHeight;
     if (at === this.y) return;
-    this.y = at;
+    this.y = at; moved = performance.now();
     const go = () => {
       page.scrollTo({ top: at, behavior: 'instant' });
       for (const scene of this.doc.querySelectorAll('.glw-scene')) scene.style.setProperty('--hand', bound((at - scene.offsetTop) / (scene.offsetHeight - page.innerHeight)).toFixed(4));
@@ -93,6 +117,7 @@ class Frame {
   const DRESS = `${BY_HAND}.glw-header{transition:none!important}
     main>:not(.glw-wall,.glw-rise,.glw-acts,.glw-pick,.glw-last){display:none}
     main>section.is-waiting{visibility:hidden}
+    .is-alone main>section:not(.glw-rise){display:none}
     main>section.is-falling{position:relative;z-index:6;isolation:isolate;translate:0 calc((1 - var(--k))*-112vh);rotate:calc((1 - var(--k))*-2.6deg);transform-origin:50% 40vh}
     main>section.is-falling::after{content:'';position:absolute;inset:0 0 auto;z-index:-2;height:100vh;box-shadow:0 60px 130px rgba(24,16,8,calc(.55*(1 - var(--k))))}
     main>section.is-falling:not(.glw-on-photo)::before{content:'';position:absolute;inset:0 0 auto;z-index:-1;height:100vh;background:var(--sheet) center/cover}`;
@@ -131,6 +156,7 @@ class Frame {
     plan = null;
     const { doc } = base;
     if (!doc?.querySelector('main > .glw-last') || !geo) return;
+    doc.documentElement.classList.remove('is-alone');
     for (const [name, value] of [['--iw', geo.own.iw], ['--ih', geo.own.ih]]) win.style.setProperty(name, value);
     const sections = ['.glw-rise', '.glw-acts', '.glw-pick', '.glw-last'].map(name => doc.querySelector(`main > ${name}`)), h = geo.own.ih;
     const [hero, acts, pick, last] = sections.map(el => ({ top: el.offsetTop, len: el.offsetHeight - h, height: el.offsetHeight }));
@@ -167,6 +193,8 @@ class Frame {
       el.classList.toggle('is-falling', k > 0 && k < 1);
       if (k > 0 && k < 1) el.style.setProperty('--k', soft(k).toFixed(4)); else el.style.removeProperty('--k');
     });
+    // While the window shrinks to a phone, every step lays the page out anew. Only the hero is seen by then.
+    base.doc.documentElement.classList.toggle('is-alone', t > 10.03);
     for (const [selector, on] of [['[data-year]', t >= 3.74], ['[name="period"]:not([data-year])', t < 3.74], ['#plan-plus', t >= 3.86]]) { const input = base.doc.querySelector(selector); if (input && input.checked !== on) input.checked = on; }
     base.to(along(plan.track, t));
     look(t, day, night);
@@ -234,11 +262,12 @@ class Frame {
     ready(base);
     // The other two pages wait behind it, with what the show needs of them.
     const more = src => { const el = document.createElement('iframe'), pane = document.createElement('div'); pane.className = 'pane'; el.tabIndex = -1; el.title = ''; pane.append(el); view.insertBefore(pane, lens); return new Frame(el, src, `${BY_HAND}.glw-header{transition:none!important}main>:not(.glw-wall,.glw-rise,.glw-pick){display:none}`); };
-    other = await more(base.doc.URL).ready;
+    const beat = () => beatAt(progress());
+    other = await inPeace(() => more(base.doc.URL).ready, () => beat() > 3.6);
     other.doc.querySelector('[data-year]').checked = true; other.doc.querySelector('#plan-plus').checked = true;
     ready(other);
     measure(); draw();
-    foreign = await more(`${DEMO}${isGerman ? 'en/' : ''}scene/`).ready;
+    foreign = await inPeace(() => more(`${DEMO}${isGerman ? 'en/' : ''}scene/`).ready, () => beat() > 5.6);
     ready(foreign);
     draw();
   });
@@ -254,6 +283,7 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
   const place = $('looks');
   const views = [...place.querySelectorAll('.look__view')], frames = [], plays = [];
   const REST = [0, 0, 640];                                       // where each of them stands
+  const BEYOND = ['#features~*~*', '.glw-acts~*~*', '.glw-acts~*'];   // what lies further down than any of them ever goes
   let now = null;                                                 // the one that plays: { i, stop }
   const fit = () => views.forEach(view => view.style.setProperty('--s', Math.max(view.clientWidth / 1280, view.clientHeight / 920)));
 
@@ -263,7 +293,7 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
     const step = t => { if (run.stopped) return stopped(); const k = bound((t - start) / ms); one.to(mix(from, y, soft(k))); k < 1 ? requestAnimationFrame(step) : done(); };
     requestAnimationFrame(step);
   });
-  const wait = (run, ms) => new Promise((done, stopped) => { setTimeout(() => (run.stopped ? stopped() : done()), ms); });
+  const wait = (run, ms) => new Promise((done, stopped) => { moved = performance.now() + ms; setTimeout(() => (run.stopped ? stopped() : done()), ms); });
   const topOf = (one, name) => { const el = one.doc.querySelector(name), room = (920 - el.offsetHeight) / 2; return el.offsetTop - Math.max(0, room); };
   const STORY = [
     async run => { await go(run, topOf(run.one, '#features') + 10, 3000); await wait(run, 900); },
@@ -316,21 +346,25 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
     say(i, false);
   });
 
-  // A phone holds only what is near: three whole pages are a lot for it.
+  const close = new Set();
+  const open = i => {
+    if (frames[i] || !close.has(i)) return;
+    const el = Object.assign(document.createElement('iframe'), { title: '', tabIndex: -1 });
+    views[i].append(el);
+    const one = frames[i] = new Frame(el, new URL(views[i].dataset.page, location.href).href, `${BY_HAND}main>:is(${BEYOND[i]}){display:none!important}.touch{position:fixed;z-index:99;width:64px;height:64px;margin:-32px;border-radius:50%;opacity:0;background:rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px rgba(20,16,10,.28),0 14px 34px rgba(0,0,0,.45);transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1),opacity .3s}`);
+    return one.ready.then(() => { one.set({ theme: dayOrNight() }); one.to(calm.matches ? 0 : REST[i]); plays[i].hidden = calm.matches; });
+  };
+  // A desk has them ready long before one gets there. A phone holds only what is near: three whole pages are a lot for it.
   const near = new IntersectionObserver(entries => {
     for (const { target, isIntersecting } of entries) {
       const i = views.indexOf(target);
-      if (isIntersecting && !frames[i]) {
-        const el = Object.assign(document.createElement('iframe'), { title: '', tabIndex: -1 });
-        target.append(el);
-        const one = frames[i] = new Frame(el, new URL(target.dataset.page, location.href).href, `${BY_HAND}.touch{position:fixed;z-index:99;width:64px;height:64px;margin:-32px;border-radius:50%;opacity:0;background:rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px rgba(20,16,10,.28),0 14px 34px rgba(0,0,0,.45);transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1),opacity .3s}`);
-        one.ready.then(() => { one.set({ theme: dayOrNight() }); one.to(calm.matches ? 0 : REST[i]); plays[i].hidden = calm.matches; });
-      } else if (!isIntersecting && frames[i]) {
-        if (now?.i === i) stop();
-        if (narrow.matches) { target.replaceChildren(); frames[i] = null; plays[i].hidden = true; }
-      }
+      if (isIntersecting) { close.add(i); if (!frames[i]) inPeace(() => open(i), () => inView(target)); continue; }
+      close.delete(i);
+      if (!frames[i]) continue;
+      if (now?.i === i) stop();
+      if (narrow.matches) { target.replaceChildren(); frames[i] = null; plays[i].hidden = true; }
     }
-  }, { rootMargin: '700px 0px' });
+  }, { rootMargin: narrow.matches ? '700px 0px' : '6000px 0px' });
   // Whoever has moved on does not need it to go on playing.
   const seen = new IntersectionObserver(entries => { for (const { target, isIntersecting } of entries) if (!isIntersecting && now?.i === views.indexOf(target)) stop(); }, { threshold: .2 });
   for (const view of views) { near.observe(view); seen.observe(view); }
@@ -388,6 +422,7 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
     <div class="stagebox"><div class="preview"><iframe title="${L('The page you put together', 'Die Seite, die du zusammenstellst')}"></iframe></div></div>
     <div class="file"><div class="file__tabs"><button type="button" class="chip" data-file="index" aria-pressed="true">index.astro</button><button type="button" class="chip" data-file="brand" aria-pressed="false">brand.css</button></div><button type="button" class="install" data-copy="">${icon('copy')}<span>${L('Copy', 'Kopieren')}</span></button><pre tabindex="0"><code></code></pre></div>`;
   const list = bench.querySelector('.parts ol'), box = bench.querySelector('.stagebox'), preview = bench.querySelector('.preview'), say = bench.querySelector('.parts__say');
+  const STOCK = `${DEMO}${isGerman ? '' : 'en/'}parts/`;             // the page that holds every section
   let page = null;
 
   const chosen = () => state.order.filter(id => state.on.has(id));
@@ -427,10 +462,14 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
   /** Puts the page in the preview together: the same nodes, shown, hidden and set in order. */
   function build(show) {
     tell();
-    if (!page?.doc) return;
-    const main = page.doc.querySelector('main'), parts = Object.fromEntries([...main.querySelectorAll('[data-part]')].map(el => [el.dataset.part, el]));
+    const main = page?.doc?.querySelector('main');
+    if (!main) return;
+    // Whoever has followed a link in the preview is somewhere else by now. The next change leads back.
+    if (!main.querySelector('[data-part]')) { page.el.src = STOCK; return; }
+    const parts = Object.fromEntries([...main.querySelectorAll('[data-part]')].map(el => [el.dataset.part, el]));
     const keys = chosen().map(id => { const [name, , key] = byId[id][state.look]; return key ?? name; });
     for (const [key, el] of Object.entries(parts)) el.hidden = !keys.includes(key);
+    main.classList.add('is-built');
     keys.forEach((key, i) => { if (main.querySelectorAll('[data-part]:not([hidden])')[i] !== parts[key]) main.append(...keys.slice(i).map(one => parts[one])); });
     page.wall ??= main.querySelector('.glw-wall');
     if (state.look === 'calm') page.wall.remove(); else main.prepend(page.wall);
@@ -531,8 +570,13 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
   new IntersectionObserver((entries, watch) => {
     if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
     watch.disconnect();
-    new Frame(preview.querySelector('iframe'), `${DEMO}${isGerman ? '' : 'en/'}parts/`).ready.then(one => { page = one; build(); });
-  }, { rootMargin: '900px 0px' }).observe(bench);
+    // All sections at once would be a lot to lay out. They stay hidden until it is clear which ones are wanted.
+    inPeace(() => {
+      const one = new Frame(preview.querySelector('iframe'), STOCK, 'main:not(.is-built)>[data-part]{display:none}');
+      one.el.addEventListener('load', () => { if (one.doc?.querySelector('[data-part]')) { page = one; page.wall = null; build(); } });
+      return one.ready;
+    }, () => inView(bench));
+  }, { rootMargin: narrow.matches ? '900px 0px' : '4000px 0px' }).observe(bench);
 }
 
 /* ---------- Who uses it ---------- */

@@ -81,6 +81,8 @@
   background: color-mix(in srgb, #101214 calc(var(--f) * 100%), var(--window, #fbfaf7));
   box-shadow: 0 0 0 1px var(--line), 0 60px 120px -40px rgba(45, 30, 15, .5);
 }
+/* Until landing.js has given it its place it would stand in the middle, right on top of the words. */
+.window:not([style]) { visibility: hidden; }
 [data-theme="dark"] .window { --window: #38322c; box-shadow: 0 0 0 1px var(--line), 0 60px 120px -30px rgba(0, 0, 0, .7); }
 .window__bar { opacity: calc(1 - var(--f) * 4); display: flex; align-items: center; gap: 8px; height: calc(var(--bar) * (1 - var(--f))); padding-inline: 16px; overflow: clip; }
 .window__bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff6a5e; } .window__bar i:nth-child(2) { background: #f9bf3b; } .window__bar i:nth-child(3) { background: #39c750; }

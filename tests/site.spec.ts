@@ -206,6 +206,23 @@ test('Werkbank: Eine neue Fassung zeigt die Vorschau von oben, auch wenn man dar
   }
 });
 
+test('Werkbank: Wer in der Vorschau einem Link folgt, kommt mit der nächsten Änderung zurück', async ({ page }) => {
+  const bad = watch(page);
+  await page.goto('de/');
+  await page.locator('#bauen').scrollIntoViewIfNeeded();
+  const frame = page.locator('.preview iframe'), preview = frame.contentFrame();
+  const shown = () => preview.locator('[data-part]').evaluateAll((all) => all.filter((el) => el.getClientRects().length).map((el) => (el as HTMLElement).dataset.part)).catch(() => []);
+  const place = () => frame.evaluate((el) => (el as HTMLIFrameElement).contentWindow!.location.pathname);
+  await expect.poll(shown, { timeout: 15_000 }).toEqual(['HeroScene', 'FeatureScene', 'ClockPick', 'PricingPick', 'ContactPick']);
+  await preview.locator('.glw-nav a', { hasText: 'Blog' }).click();
+  await expect.poll(place).toContain('/blog/');
+  await expect(preview.locator('h1')).toBeVisible();
+  await page.locator('.parts li[data-id="faq"] input').check();
+  await expect.poll(shown, { timeout: 15_000 }).toEqual(['HeroScene', 'FeatureScene', 'ClockPick', 'PricingPick', 'FaqSearch', 'ContactPick']);
+  await expect(preview.locator('.glw-wall')).toHaveCount(1);
+  expect(bad).toEqual([]);
+});
+
 test('Werkbank: Jede Datei, die sie nennt, gibt es', async ({ page }) => {
   test.slow();
   const { existsSync } = await import('node:fs');
@@ -311,10 +328,10 @@ test('Vorführung: Springt die Seite im Fenster, stimmt schon das erste Bild', a
     const look = () => [...document.querySelectorAll<HTMLIFrameElement>('#window iframe')].filter((frame) => getComputedStyle(frame).visibility === 'visible').map((frame) => {
       const doc = frame.contentDocument!, view = frame.contentWindow!, bar = doc.querySelector('.glw-header')!;
       const stages = [...doc.querySelectorAll('main > .glw-scene')].filter((el) => { const { top, bottom, height } = el.getBoundingClientRect(); return height && bottom > 0 && top < view.innerHeight; });
-      return [frame.id || 'Scheibe', ...stages.map((el) => `Bühne ${Number(view.getComputedStyle(el.querySelector('.glw-scene__view')!).getPropertyValue('--p')).toFixed(2)}`), `Leiste ${view.getComputedStyle(bar, '::before').opacity}`, `Schrift ${view.getComputedStyle(doc.body).color}`, `Link ${view.getComputedStyle(bar.querySelector('nav a')!).color}`].join(', ');
+      return [frame.id || 'Scheibe', `Ort ${Math.round(view.scrollY)}`, ...stages.map((el) => `Bühne ${Number(view.getComputedStyle(el.querySelector('.glw-scene__view')!).getPropertyValue('--p')).toFixed(2)}`), `Leiste ${view.getComputedStyle(bar, '::before').opacity}`, `Schrift ${view.getComputedStyle(doc.body).color}`, `Link ${view.getComputedStyle(bar.querySelector('nav a')!).color}`].join(', ');
     }).join(' | ');
     // Erst die beiden Stellen, an denen die Seite unter der Scheibe zurückspringt, dann Tag und Nacht, dann quer hindurch, wie über die Punkte
-    for (const [from, to] of [[5.4, 5.46], [5.46, 5.4], [9.96, 10], [10, 9.96], [9.7, 9.78], [9.78, 9.7], [5.9, 6.5], [8.95, 9.4], [8.6, 5.9], [3.8, 1.7]]) {
+    for (const [from, to] of [[5.4, 5.46], [5.46, 5.4], [9.96, 10], [10, 9.96], [9.7, 9.78], [9.78, 9.7], [5.9, 6.5], [8.95, 9.4], [8.6, 5.9], [3.8, 1.7], [10.6, 9.9], [10.6, 2.7]]) {
       go(from); await new Promise((done) => { setTimeout(done, 700); });
       go(to); await picture();
       const first = look(); await new Promise((done) => { setTimeout(done, 700); });
@@ -325,12 +342,56 @@ test('Vorführung: Springt die Seite im Fenster, stimmt schon das erste Bild', a
   expect(late).toEqual([]);
 });
 
+test('Fenster laden in den Pausen: Beim Scrollen kommt keines dazu, und jedes ordnet nur an, was es zeigt', async ({ page }) => {
+  test.slow();
+  await page.goto('de/');
+  await expect(page.locator('#window .pane')).toHaveCount(2, { timeout: 15_000 });
+  const frames = page.locator('#looks iframe');
+  // Durch die zweite Hälfte der Vorführung, ohne anzuhalten. Die drei Fassungen sind da schon in Reichweite.
+  const during = await page.evaluate(async () => {
+    const show = document.getElementById('show') as HTMLElement & { placeOf(t: number): number }, y = (t: number) => show.offsetTop + (show.offsetHeight - innerHeight) * show.placeOf(t);
+    let most = 0;
+    for (let i = 0; i <= 80; i += 1) {
+      scrollTo({ top: y(6) + (y(9) - y(6)) * i / 80, behavior: 'instant' });
+      await new Promise((done) => { requestAnimationFrame(done); });
+      most = Math.max(most, document.querySelectorAll('#looks iframe').length);
+    }
+    return most;
+  });
+  expect(during, 'solange gescrollt wird').toBe(0);
+  await expect(frames, 'sobald man anhält').toHaveCount(3, { timeout: 15_000 });
+  await expect(page.locator('#looks')).not.toBeInViewport();
+
+  for (const [i, beyond] of ['#features ~ * ~ *', '.glw-acts ~ * ~ *', '.glw-acts ~ *'].entries()) {
+    const rest = frames.nth(i).contentFrame().locator(`main > :is(${beyond})`);
+    await expect(rest.first()).toBeAttached();
+    expect(await rest.evaluateAll((all) => all.filter((el) => el.getClientRects().length).length), `Fassung ${i + 1}: weiter unten`).toBe(0);
+  }
+
+  // Wer sofort zur Werkbank springt, wartet nicht: Was man sieht, kommt zuerst
+  await page.locator('#bauen').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+  await expect.poll(() => page.locator('.preview iframe').contentFrame().locator('[data-part]:not([hidden])').count().catch(() => 0), { timeout: 15_000 }).toBe(5);
+});
+
+test('Beim Öffnen steht das Fenster nicht auf dem Text: Es wartet, bis es seinen Platz hat', async ({ page }) => {
+  let go = () => {};
+  const held = new Promise<void>((done) => { go = done; });
+  await page.route('**/landing.js', async (route) => { await held; await route.continue(); });
+  await page.goto('de/', { waitUntil: 'commit' });
+  await expect(page.locator('.beats h2').first()).toBeVisible();
+  await expect(page.locator('#window')).toBeHidden();
+  go();
+  await expect(page.locator('#window')).toBeVisible();
+  const [text, frame] = [await page.locator('.tell').boundingBox(), await page.locator('#window').boundingBox()];
+  expect(frame!.x).toBeGreaterThan(text!.x + text!.width);
+});
+
 test('Drei Fassungen: Sie stehen still, bis man eine vorführen lässt, und nie laufen zwei', async ({ page }) => {
   await page.goto('de/');
   await page.locator('#looks').scrollIntoViewIfNeeded();
   const buttons = page.locator('.look__play'), frames = page.locator('#looks iframe');
-  await expect(frames).toHaveCount(3);
-  await expect(buttons.nth(2)).toBeVisible();
+  await expect(frames).toHaveCount(3, { timeout: 15_000 });
+  await expect(buttons.nth(2)).toBeVisible({ timeout: 15_000 });
   const places = () => frames.evaluateAll((all) => all.map((frame) => (frame as HTMLIFrameElement).contentWindow!.scrollY));
   const still = await places();
   for (const dy of [120, 200, -160]) { await page.mouse.wheel(0, dy); await page.waitForTimeout(150); }
@@ -355,7 +416,7 @@ test('Drei Fassungen: Mit Foto tippt sich vor, die Bühne spielt bis in die Gesc
   await page.goto('de/');
   await page.locator('#looks').scrollIntoViewIfNeeded();
   const buttons = page.locator('.look__play'), frame = (i: number) => page.locator('#looks iframe').nth(i).contentFrame();
-  await expect(buttons.nth(2)).toBeVisible();
+  await expect(buttons.nth(2)).toBeVisible({ timeout: 15_000 });
   await buttons.nth(1).click();
   await expect(frame(1).locator('.glw-acts label input').nth(4)).toBeChecked({ timeout: 12_000 });
   await expect(buttons.nth(1)).toContainText('Noch mal', { timeout: 5000 });
@@ -368,7 +429,7 @@ test('In den Fenstern der Landingpage steht der Umschalter der Demo nicht', asyn
   await page.goto('de/');
   await expect(page.locator('#window .pane iframe')).toHaveCount(2, { timeout: 15_000 });
   await page.locator('#looks').scrollIntoViewIfNeeded();
-  await expect(page.locator('#looks iframe')).toHaveCount(3);
+  await expect(page.locator('#looks iframe')).toHaveCount(3, { timeout: 15_000 });
   for (const frame of await page.locator('#window iframe, #looks iframe').all()) {
     await expect(frame.contentFrame().locator('main')).toHaveCount(1);
     await expect(frame.contentFrame().locator('.glw-looks').first()).toBeHidden();
@@ -424,6 +485,7 @@ test('Mit reduzierter Bewegung steht alles untereinander', async ({ page }) => {
   await page.goto('de/');
   expect(await hidden(page)).toEqual([]);
   expect((await page.locator('#show').boundingBox())!.height).toBeLessThan(2400);
+  await expect(page.locator('#window')).toBeVisible();
   await expect(page.locator('.use a:visible')).toHaveCount(7);
   await expect(page.locator('.use__lens')).toBeHidden();
 });
@@ -434,6 +496,7 @@ test.describe('Ohne JavaScript', () => {
     for (const { root } of LANGS) {
       await page.goto(root);
       expect((await page.locator('#show').boundingBox())!.height).toBeLessThan(2400);
+      await expect(page.locator('#window')).toBeVisible();
       for (const text of await page.locator('.beats li:not(:first-child) h2, .captions b:not(.on-phone)').all()) await expect(text).toBeVisible();
       await expect(page.locator('.look a')).toHaveCount(4); // dazu die Tischlerei
       await expect(page.locator('.use a:visible')).toHaveCount(7);

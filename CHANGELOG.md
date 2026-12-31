@@ -10,6 +10,25 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.15.4] – 2026-12-31
+
+### Fixed
+
+- **The product page scrolls without a hitch.** The three looks and the preview of the workbench were loaded while one was still scrolling through the end of the show, and once that took a quarter of a second. Pages in frames now come one at a time, in the moments in which nothing moves, and only what one is about to see does not wait. They cost less as well: each is dressed before it is laid out for the first time, so what a frame never shows is not laid out at all. The look with a photo takes 33 ms instead of 117, the page behind the workbench 17 instead of 150.
+- **The window shrinks to a phone smoothly.** Every step laid out three sections that nobody sees by then. The longest step takes 47 ms instead of 260.
+- **On opening, the window no longer stands on top of the words** until the script has moved it to its place.
+- **The workbench finds its way back.** After a link in its preview, to the blog for example, it had stopped working. The next change in the list now returns to the page and puts it together again.
+
+### For derived projects
+
+- Nothing to do. All of it concerns the product page.
+
+### Template state at 1.15.4
+
+Everything as at 1.15.3 · 230 tests, the new ones watch that nothing loads while one scrolls, how the page opens, and that the workbench finds back.
+
+---
+
 ## [1.15.3] – 2026-12-31
 
 ### Fixed
