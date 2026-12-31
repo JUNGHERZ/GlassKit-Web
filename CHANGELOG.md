@@ -10,6 +10,29 @@ between your last synced release and the current one (SKILL.md, recipe §7).
 
 ---
 
+## [1.15.3] – 2026-12-31
+
+### Fixed
+
+- **The show on the product page does not flash any more.** Twice the page in the window jumps back to its start, below the pane of glass and once more at night, and there one picture showed the hero as it stands at the end of its story. Browsers read their scroll timelines before `requestAnimationFrame` runs, so the stage heard of the jump one picture too late. The show now turns the stages itself. Nor does the bar at the top fade away afterwards, or the text after a change of the light: such a change is a cut now, some 10 ms of work instead of 150.
+- **In the workbench a section can be dragged past as many others as one likes,** with the mouse and with a finger. It was let go after the first one: the row itself was taken out of the list and put back in, and with that a browser drops the pointer. Now the others move, and the one in the hand is a card that covers what lies below it. At the edge of the window the page comes along, and with the arrow keys the row stays in sight.
+- **A new look in the workbench shows its preview from the top,** even after scrolling in it.
+- **On the phone the words of the device switch in the workbench no longer lie on top of each other.** It takes a line of its own where the colours leave no room.
+
+### Added
+
+- SKILL.md, under scenes: a script that jumps on a page with a stage does so outside `requestAnimationFrame`.
+
+### For derived projects
+
+- Nothing to do. All of it concerns the product page.
+
+### Template state at 1.15.3
+
+Everything as at 1.15.2 · 227 tests, the new ones drag a section through the whole list, look at the first picture after every jump, and find words that stick out of their button.
+
+---
+
 ## [1.15.2] – 2026-12-30
 
 ### Changed

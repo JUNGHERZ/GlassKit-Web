@@ -458,7 +458,9 @@ template's sections and for the project's own.
   from `--p`, nothing plays on a timer. A movement that takes a part of the way:
   `--k: clamp(0, (var(--p) - 0.3) / 0.2, 1)`, from 0 to 1 between 0.3 and 0.5, and
   soft at both ends with `calc(var(--k) * var(--k) * (3 - 2 * var(--k)))`. CSS counts
-  alone in Chrome, Edge and Safari, in Firefox scene.js turns the crank.
+  alone in Chrome, Edge and Safari, in Firefox scene.js turns the crank. A script that
+  jumps to another place does so outside `requestAnimationFrame`: by then the browser
+  has read the way, and for one picture the stage would stand as it did before.
 - *Without sticking.* `.glw-way` counts `--p` as well, but the section passes as any
   other: 0 when its upper edge reaches the middle of the window, 1 when the lower one
   has. Where nothing plays `--p` stands at 1 (or at `--still`): everything drawn, open,

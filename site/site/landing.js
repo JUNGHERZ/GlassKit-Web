@@ -16,6 +16,11 @@ const soft = k => k * k * (3 - 2 * k);
 const mix = (a, b, k) => a + (b - a) * k;
 const dayOrNight = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
 
+// What the pages in the frames wear. A cut: nothing in them glides over from what was before.
+// And in a page this file scrolls it also turns the stages, see `to`.
+const CUT = '.is-cut,.is-cut *,.is-cut ::before,.is-cut ::after,.is-leaping .glw-header a,.is-leaping .glw-header::before{transition:none!important}';
+const BY_HAND = '@media (prefers-reduced-motion:no-preference){.glw-scene__view{animation:none!important;--p:var(--hand,0)!important}}.glass-menu.glw-looks{display:none}';
+
 /** The demo in a frame: its light, its audience, its brand, its place. */
 class Frame {
   constructor(el, src, dress) {
@@ -26,7 +31,7 @@ class Frame {
         if (!doc?.body || doc.readyState !== 'complete' || doc.URL === 'about:blank') return;
         this.now = {}; this.y = -1;
         const style = doc.createElement('style');
-        style.textContent = `html{scroll-behavior:auto!important;scrollbar-width:none}::-webkit-scrollbar{display:none}${dress ?? ''}`;
+        style.textContent = `html{scroll-behavior:auto!important;scrollbar-width:none}::-webkit-scrollbar{display:none}${CUT}${dress ?? ''}`;
         doc.head.append(style);
         done(this);
       };
@@ -35,18 +40,40 @@ class Frame {
     });
   }
   get doc() { return this.el.contentDocument; }
+  /** A cut, as in a film: what is new stands there at once. */
+  cut(change, kind = 'is-cut') {
+    const { documentElement: html } = this.doc;
+    html.classList.add(kind); change(html); void html.offsetHeight; html.classList.remove(kind);
+  }
   /** Only what has changed: every one of these paints the whole page anew. */
   set(state) {
-    const { documentElement: html } = this.doc;
-    for (const [name, value] of Object.entries(state)) {
-      if (this.now[name] === value) continue;
-      this.now[name] = value;
-      if (name === 'theme') html.dataset.theme = value;
-      if (name === 'audience') { html.dataset.audience = value; for (const b of this.doc.querySelectorAll('[data-audience-btn]')) b.setAttribute('aria-pressed', String(b.dataset.audienceBtn === value)); }
-      if (name === 'brand') { const colors = value ? { '--gl-color-primary': value[0], '--gl-color-primary-dark': value[1] } : { '--gl-color-primary': '', '--gl-color-primary-dark': '' }; for (const [token, color] of Object.entries(colors)) html.style.setProperty(token, color); }
-    }
+    const fresh = Object.keys(state).filter(name => this.now[name] !== state[name]);
+    if (!fresh.length) return;
+    Object.assign(this.now, state);
+    this.cut(html => {
+      for (const name of fresh) {
+        const value = state[name];
+        if (name === 'theme') html.dataset.theme = value;
+        if (name === 'audience') { html.dataset.audience = value; for (const b of this.doc.querySelectorAll('[data-audience-btn]')) b.setAttribute('aria-pressed', String(b.dataset.audienceBtn === value)); }
+        if (name === 'brand') { const colors = value ? { '--gl-color-primary': value[0], '--gl-color-primary-dark': value[1] } : { '--gl-color-primary': '', '--gl-color-primary-dark': '' }; for (const [token, color] of Object.entries(colors)) html.style.setProperty(token, color); }
+      }
+    });
   }
-  to(y) { const at = Math.round(y); if (at !== this.y) { this.y = at; this.el.contentWindow.scrollTo({ top: at, behavior: 'instant' }); } }
+  /**
+   * Goes to a place, and turns the stages there. The browser would do that too, but it has read its
+   * scroll timelines before it calls us: after a leap a stage would stand there for one picture as it
+   * was at the old place. The bar at the top hears of a leap from here as well, not a picture later.
+   */
+  to(y) {
+    const at = Math.round(y), { contentWindow: page } = this.el, leap = Math.abs(at - this.y) > page.innerHeight;
+    if (at === this.y) return;
+    this.y = at;
+    const go = () => {
+      page.scrollTo({ top: at, behavior: 'instant' });
+      for (const scene of this.doc.querySelectorAll('.glw-scene')) scene.style.setProperty('--hand', bound((at - scene.offsetTop) / (scene.offsetHeight - page.innerHeight)).toFixed(4));
+    };
+    if (leap) this.cut(() => { go(); page.dispatchEvent(new Event('scroll')); }, 'is-leaping'); else go();
+  }
 }
 
 /* ---------- The show ---------- */
@@ -63,8 +90,7 @@ class Frame {
   const placeOf = t => { let from = 0, sum = 0; for (const [to, way] of PACE) { if (t <= to) return (sum + way * (t - from) / (to - from)) / WAY; sum += way; from = to; } return 1; };
   const FALLS = [[1.04, 1.5], [2.14, 2.6], [3.12, 3.55], [4.12, 4.55]];         // when each section falls
   // A section on its way is a sheet of its own: with the wall it will lie on, and a shade under it.
-  const DRESS = `
-    .glw-header{transition:none!important}.glass-menu.glw-looks{display:none}
+  const DRESS = `${BY_HAND}.glw-header{transition:none!important}
     main>:not(.glw-wall,.glw-rise,.glw-acts,.glw-pick,.glw-last){display:none}
     main>section.is-waiting{visibility:hidden}
     main>section.is-falling{position:relative;z-index:6;isolation:isolate;translate:0 calc((1 - var(--k))*-112vh);rotate:calc((1 - var(--k))*-2.6deg);transform-origin:50% 40vh}
@@ -207,7 +233,7 @@ class Frame {
     if (calm.matches) return;
     ready(base);
     // The other two pages wait behind it, with what the show needs of them.
-    const more = src => { const el = document.createElement('iframe'), pane = document.createElement('div'); pane.className = 'pane'; el.tabIndex = -1; el.title = ''; pane.append(el); view.insertBefore(pane, lens); return new Frame(el, src, '.glw-header{transition:none!important}.glass-menu.glw-looks,main>:not(.glw-wall,.glw-rise,.glw-pick){display:none}'); };
+    const more = src => { const el = document.createElement('iframe'), pane = document.createElement('div'); pane.className = 'pane'; el.tabIndex = -1; el.title = ''; pane.append(el); view.insertBefore(pane, lens); return new Frame(el, src, `${BY_HAND}.glw-header{transition:none!important}main>:not(.glw-wall,.glw-rise,.glw-pick){display:none}`); };
     other = await more(base.doc.URL).ready;
     other.doc.querySelector('[data-year]').checked = true; other.doc.querySelector('#plan-plus').checked = true;
     ready(other);
@@ -297,7 +323,7 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
       if (isIntersecting && !frames[i]) {
         const el = Object.assign(document.createElement('iframe'), { title: '', tabIndex: -1 });
         target.append(el);
-        const one = frames[i] = new Frame(el, new URL(target.dataset.page, location.href).href, '.glass-menu.glw-looks{display:none}.touch{position:fixed;z-index:99;width:64px;height:64px;margin:-32px;border-radius:50%;opacity:0;background:rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px rgba(20,16,10,.28),0 14px 34px rgba(0,0,0,.45);transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1),opacity .3s}');
+        const one = frames[i] = new Frame(el, new URL(target.dataset.page, location.href).href, `${BY_HAND}.touch{position:fixed;z-index:99;width:64px;height:64px;margin:-32px;border-radius:50%;opacity:0;background:rgba(255,255,255,.5);box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 5px rgba(20,16,10,.28),0 14px 34px rgba(0,0,0,.45);transition:left .5s cubic-bezier(.4,0,.2,1),top .5s cubic-bezier(.4,0,.2,1),opacity .3s}`);
         one.ready.then(() => { one.set({ theme: dayOrNight() }); one.to(calm.matches ? 0 : REST[i]); plays[i].hidden = calm.matches; });
       } else if (!isIntersecting && frames[i]) {
         if (now?.i === i) stop();
@@ -419,7 +445,7 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
     for (const [name, value] of [['--iw', iw], ['--ih', phone ? ih : h / s], ['--s', s]]) preview.style.setProperty(name, value);
   }
   const press = (group, button) => { [...group.querySelectorAll('button')].forEach((one, i) => { one.setAttribute('aria-pressed', String(one === button)); if (one === button) group.style.setProperty('--at', i); }); };
-  const setLook = look => { state.look = look; state.on = new Set(START[look]); state.order = inLook(look); press(bench.querySelector('[data-drop="look"]'), bench.querySelector(`[data-drop="look"] [data-value="${look}"]`)); rows(); build(); page?.to(0); };
+  const setLook = look => { state.look = look; state.on = new Set(START[look]); state.order = inLook(look); press(bench.querySelector('[data-drop="look"]'), bench.querySelector(`[data-drop="look"] [data-value="${look}"]`)); rows(); build(); page?.el.contentWindow.scrollTo({ top: 0, behavior: 'instant' }); };
 
   bench.addEventListener('click', ({ target }) => {
     const button = target.closest('button');
@@ -445,37 +471,57 @@ const LOOKS = [['calm', L('Calm', 'Ruhig')], ['photo', L('With a photo', 'Mit Fo
   list.addEventListener('change', ({ target }) => { const { id } = target.closest('li').dataset; if (target.checked) state.on.add(id); else state.on.delete(id); build(target.checked ? id : null); });
 
   // Order: by the grip, with a mouse, a finger or the arrow keys. The others glide out of the way.
-  const glide = change => {
-    const before = new Map([...list.children].map(li => [li, li.getBoundingClientRect().top]));
+  const glide = (change, moved) => {
+    const before = [...list.children].map(li => [li, li.getBoundingClientRect().top]);
     change();
-    if (!calm.matches) for (const [li, top] of before) { const moved = top - li.getBoundingClientRect().top; if (moved && !li.classList.contains('is-held')) li.animate([{ transform: `translateY(${moved}px)` }, {}], { duration: 260, easing: 'cubic-bezier(.2, .9, .3, 1)' }); }
+    for (const [li] of before) for (const old of li.getAnimations()) old.cancel();
+    if (calm.matches) return;
+    const ways = before.map(([li, top]) => [li, top - li.getBoundingClientRect().top]);
+    for (const [li, way] of ways) if (way && li !== moved) li.animate([{ transform: `translateY(${way}px)` }, {}], { duration: 260, easing: 'cubic-bezier(.2, .9, .3, 1)' });
   };
+  // Past the row above (-1) or below (1). In the page it is always the other one that moves:
+  // a row that is taken out and put back in loses the finger that holds it, and the focus.
+  const beside = (li, step) => (step < 0 ? li.previousElementSibling : li.nextElementSibling);
+  const pass = (li, step) => { const other = beside(li, step); glide(() => (step < 0 ? li.after(other) : li.before(other)), li); };
   const settle = id => { state.order = [...list.children].map(li => li.dataset.id); build(state.on.has(id) ? id : null); };
   list.addEventListener('keydown', e => {
-    const grip = e.target.closest('.parts__grip'), step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
-    if (!grip || !step) return;
+    const li = e.target.closest('.parts__grip')?.closest('li'), step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!li || !step) return;
     e.preventDefault();
-    const li = grip.closest('li'), next = step < 0 ? li.previousElementSibling : li.nextElementSibling;
-    if (!next) return;
-    glide(() => (step < 0 ? next.before(li) : next.after(li)));
-    grip.focus(); settle(li.dataset.id);
+    if (!beside(li, step)) return;
+    pass(li, step); settle(li.dataset.id);
+    li.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   });
   list.addEventListener('pointerdown', down => {
     const grip = down.target.closest('.parts__grip');
-    if (!grip || down.button) return;
+    if (!grip || down.button || list.querySelector('.is-held')) return;
     down.preventDefault();
-    const li = grip.closest('li');
-    let start = down.clientY;
+    const li = grip.closest('li'), end = new AbortController(), { signal } = end;
+    // Counted on the page and not in the window: it may scroll below the hand.
+    let y = down.clientY, from = y + scrollY, frame = 0;
     grip.setPointerCapture(down.pointerId); li.classList.add('is-held');
-    const move = e => {
-      let by = e.clientY - start;
-      const next = by > 0 ? li.nextElementSibling : li.previousElementSibling, high = li.offsetHeight;
-      if (next && Math.abs(by) > high * .6) { glide(() => (by > 0 ? next.after(li) : next.before(li))); start += Math.sign(by) * high; by = e.clientY - start; }
-      li.style.translate = `0 ${by}px`;
+    const place = () => {
+      let way = y + scrollY - from;
+      for (let step, other; (step = Math.sign(way)) && (other = beside(li, step)) && Math.abs(way) > other.offsetHeight * .6; way = y + scrollY - from) { from += step * other.offsetHeight; pass(li, step); }
+      if (!beside(li, -1)) way = Math.max(way, -6);
+      if (!beside(li, 1)) way = Math.min(way, 6);
+      li.style.translate = `0 ${way}px`;
     };
-    const up = () => { grip.removeEventListener('pointermove', move); li.style.translate = ''; li.classList.remove('is-held'); settle(li.dataset.id); };
-    grip.addEventListener('pointermove', move);
-    grip.addEventListener('lostpointercapture', up, { once: true });
+    const follow = () => {
+      // At the edge of the window the page comes along, as long as the list goes on there.
+      const { top, bottom } = list.getBoundingClientRect(), above = 130 - y, below = y - innerHeight + 90;
+      const by = above > 0 && top < 110 ? -above : below > 0 && bottom > innerHeight - 30 ? below : 0;
+      if (by) scrollBy({ top: Math.sign(by) * Math.min(18, 1 + Math.abs(by) / 7), behavior: 'instant' });
+      place();
+      frame = requestAnimationFrame(follow);
+    };
+    frame = requestAnimationFrame(follow);
+    grip.addEventListener('pointermove', move => { y = move.clientY; }, { signal });
+    grip.addEventListener('lostpointercapture', () => {
+      end.abort(); cancelAnimationFrame(frame); place();
+      glide(() => { li.style.translate = ''; li.classList.remove('is-held'); });
+      settle(li.dataset.id);
+    }, { signal });
   });
 
   rows(); tell(); fit();

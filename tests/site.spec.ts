@@ -102,6 +102,24 @@ test('Kein Querscrollen, von 320 bis 1920 Pixel', async ({ page }) => {
   }
 });
 
+test('Keine Schrift ragt aus ihrem Knopf, vom kleinsten Telefon bis zum Schreibtisch', async ({ page }) => {
+  test.slow();
+  await page.route('**/demo/**', (route) => route.abort());
+  for (const path of ['de/', '', 'de/docs.html', 'docs.html']) {
+    await page.goto(path);
+    for (const width of [320, 344, 375, 402, 430, 600, 834, 1180]) {
+      await page.setViewportSize({ width, height: 850 });
+      const wide = await page.locator('button:visible, a.glass-btn:visible, .chip:visible, .parts label:visible').evaluateAll((all) => all.filter((el) => {
+        const box = el.getBoundingClientRect(), text = document.createRange();
+        text.selectNodeContents(el);
+        const { left, right, width: long } = text.getBoundingClientRect();
+        return long && (right > box.right + 1.5 || left < box.left - 1.5);
+      }).map((el) => el.textContent!.trim()));
+      expect(wide, `${path || 'en'} bei ${width}`).toEqual([]);
+    }
+  }
+});
+
 test('Werkbank: Fassung, Auswahl und Reihenfolge stehen in der Vorschau und in der Datei', async ({ page }) => {
   test.slow();
   await page.goto('de/');
@@ -138,6 +156,54 @@ test('Werkbank: Fassung, Auswahl und Reihenfolge stehen in der Vorschau und in d
   const dark = /primary-dark: (#[0-9a-f]{6})/.exec((await file.getAttribute('data-copy'))!)![1];
   const [r, g, b] = [1, 3, 5].map((i) => { const c = parseInt(dark.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
   expect(1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05)).toBeGreaterThanOrEqual(4.5);
+});
+
+test('Werkbank: Am Griff wandert eine Sektion über viele Plätze, am Fensterrand kommt die Seite mit', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 1280, height: 640 }); // niedriger als die Liste
+  await page.goto('de/');
+  const row = page.locator('.parts li[data-id="hero"]'), grip = row.locator('.parts__grip'), file = page.locator('.file .install');
+  const place = () => page.locator('.parts li').evaluateAll((all) => all.findIndex((li) => (li as HTMLElement).dataset.id === 'hero'));
+  const show = async () => { await grip.evaluate((el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - innerHeight * 0.4, behavior: 'instant' })); await page.waitForTimeout(300); };
+  const take = async () => { const box = (await grip.boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 2; await page.mouse.move(x, y); await page.mouse.down(); return { x, y }; };
+  await expect(row).toBeVisible();
+  await show();
+
+  let { x, y } = await take();
+  for (let i = 1; i <= 5; i += 1) { await page.mouse.move(x, y + 43 * i, { steps: 8 }); await expect(row, `gehalten bei Platz ${i}`).toHaveClass(/is-held/); await expect.poll(place).toBe(i); }
+  await page.mouse.up();
+  await expect(row).not.toHaveClass(/is-held/);
+  expect(await place()).toBe(5);
+  await expect(page.locator('.parts__say b')).toHaveText('Der Hero kommt später');
+  const code = (await file.getAttribute('data-copy'))!;
+  expect(code.indexOf('<FeatureScene />')).toBeLessThan(code.indexOf('<HeroScene />'));
+
+  // Unten am Rand festgehalten, läuft die Seite mit, bis die Liste zu Ende ist
+  await show();
+  ({ x, y } = await take());
+  await page.mouse.move(x, 630, { steps: 10 });
+  await expect.poll(place, { timeout: 15_000 }).toBe(await page.locator('.parts li').count() - 1);
+  await page.mouse.up();
+
+  // Mit der Tastatur zurück, und die Zeile bleibt im Bild
+  await grip.focus();
+  for (let i = 0; i < 25; i += 1) await page.keyboard.press('ArrowUp');
+  expect(await place()).toBe(0);
+  await expect(grip).toBeFocused();
+  await expect(grip).toBeInViewport({ ratio: 1 });
+});
+
+test('Werkbank: Eine neue Fassung zeigt die Vorschau von oben, auch wenn man darin gescrollt hat', async ({ page }) => {
+  await page.goto('de/');
+  await page.locator('#bauen').scrollIntoViewIfNeeded();
+  const preview = page.locator('.preview iframe'), y = () => preview.evaluate((frame) => (frame as HTMLIFrameElement).contentWindow!.scrollY);
+  await expect.poll(() => preview.contentFrame().locator('[data-part]:not([hidden])').count().catch(() => 0)).toBe(5);
+  for (const look of ['photo', 'calm', 'scene']) {
+    await preview.evaluate((frame) => (frame as HTMLIFrameElement).contentWindow!.scrollTo({ top: 900, behavior: 'instant' }));
+    expect(await y()).toBeGreaterThan(500);
+    await page.locator(`[data-drop="look"] [data-value="${look}"]`).click();
+    await expect.poll(y, { message: look }).toBe(0);
+  }
 });
 
 test('Werkbank: Jede Datei, die sie nennt, gibt es', async ({ page }) => {
@@ -229,6 +295,34 @@ test('Vorführung: Die Seite im Fenster rennt dem Finger nicht davon', async ({ 
   // Fünf Akte, jeder mit genug Weg, um ihn zu lesen
   const story = steps.filter(({ act }) => act > 0.01 && act < 0.99).length * 45;
   expect(story / 5).toBeGreaterThan(300);
+});
+
+test('Vorführung: Springt die Seite im Fenster, stimmt schon das erste Bild', async ({ page }) => {
+  test.slow();
+  await page.goto('de/');
+  await expect(page.locator('#window .pane')).toHaveCount(2, { timeout: 15_000 });
+  await page.waitForTimeout(500);
+  const late = await page.evaluate(async () => {
+    const show = document.getElementById('show') as HTMLElement & { placeOf(t: number): number }, out: string[] = [];
+    const go = (t: number) => scrollTo({ top: show.offsetTop + (show.offsetHeight - innerHeight) * show.placeOf(t), behavior: 'instant' });
+    /** Wartet, bis genau ein Bild gezeichnet ist. */
+    const picture = () => new Promise<void>((done) => { requestAnimationFrame(() => { const { port1, port2 } = new MessageChannel(); port1.onmessage = () => done(); port2.postMessage(0); }); });
+    /** Was man in den Rahmen gerade sieht: wo die Bühnen stehen, die Leiste, die Farbe der Schrift. */
+    const look = () => [...document.querySelectorAll<HTMLIFrameElement>('#window iframe')].filter((frame) => getComputedStyle(frame).visibility === 'visible').map((frame) => {
+      const doc = frame.contentDocument!, view = frame.contentWindow!, bar = doc.querySelector('.glw-header')!;
+      const stages = [...doc.querySelectorAll('main > .glw-scene')].filter((el) => { const { top, bottom, height } = el.getBoundingClientRect(); return height && bottom > 0 && top < view.innerHeight; });
+      return [frame.id || 'Scheibe', ...stages.map((el) => `Bühne ${Number(view.getComputedStyle(el.querySelector('.glw-scene__view')!).getPropertyValue('--p')).toFixed(2)}`), `Leiste ${view.getComputedStyle(bar, '::before').opacity}`, `Schrift ${view.getComputedStyle(doc.body).color}`, `Link ${view.getComputedStyle(bar.querySelector('nav a')!).color}`].join(', ');
+    }).join(' | ');
+    // Erst die beiden Stellen, an denen die Seite unter der Scheibe zurückspringt, dann Tag und Nacht, dann quer hindurch, wie über die Punkte
+    for (const [from, to] of [[5.4, 5.46], [5.46, 5.4], [9.96, 10], [10, 9.96], [9.7, 9.78], [9.78, 9.7], [5.9, 6.5], [8.95, 9.4], [8.6, 5.9], [3.8, 1.7]]) {
+      go(from); await new Promise((done) => { setTimeout(done, 700); });
+      go(to); await picture();
+      const first = look(); await new Promise((done) => { setTimeout(done, 700); });
+      if (first !== look()) out.push(`${from} → ${to}: erst „${first}“, dann „${look()}“`);
+    }
+    return out;
+  });
+  expect(late).toEqual([]);
 });
 
 test('Drei Fassungen: Sie stehen still, bis man eine vorführen lässt, und nie laufen zwei', async ({ page }) => {

@@ -151,7 +151,7 @@ body.is-showing .bar:not(:focus-within) { translate: 0 -96px; opacity: 0; pointe
 .dots { display: flex; gap: 9px; }
 .dots :is(button, label) { position: relative; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 3px solid var(--gl-surface-5); background: var(--c); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
 .dots [aria-pressed="true"], .dots label.is-on { box-shadow: 0 0 0 3px var(--gl-color-text-heading); }
-.dots label { background: conic-gradient(#e0457b, #f5a623, #12976a, #2f7de1, #8a49ff, #e0457b); }
+.dots label { background: conic-gradient(#e0457b, #f5a623, #12976a, #2f7de1, #8a49ff, #e0457b) border-box; }
 .dots input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .parts { grid-row: 2 / 4; display: flex; flex-direction: column; min-width: 0; border-inline-end: 1px solid var(--line); }
 .parts__say { min-height: 7.4em; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
@@ -159,12 +159,15 @@ body.is-showing .bar:not(:focus-within) { translate: 0 -96px; opacity: 0; pointe
 .parts__say span { font-size: 15.5px; line-height: 1.45; color: var(--gl-color-text-muted); }
 .parts ol { margin: 0; padding: 8px; list-style: none; }
 .parts li { position: relative; display: flex; align-items: center; gap: 4px; min-height: 43px; padding-inline-end: 10px; border-radius: 13px; }
-.parts li.is-held { z-index: 2; background: var(--gl-surface-5); box-shadow: var(--gl-shadow-card); }
+/* In the hand it is a card, and it covers what lies below. Glass would not do here: within the
+   glass of the bench a filter leaves the sharp letters of the other row to be seen. */
+.parts li.is-held { z-index: 2; background: linear-gradient(var(--gl-surface-1) 0 0), linear-gradient(var(--gl-surface-5) 0 0), var(--gl-color-bg-light); box-shadow: var(--gl-shadow-card), var(--gl-inset-strong); }
+.parts .is-held .parts__grip { cursor: grabbing; }
 .parts__grip { display: grid; place-items: center; width: 34px; height: 42px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--gl-color-text-muted); cursor: grab; touch-action: none; }
 .parts__grip svg { width: 16px; height: 16px; fill: currentColor; }
 .parts label { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; font-size: 16px; cursor: pointer; }
 .parts label > span:first-child { transition: opacity .2s; }
-.parts li:not(:has(:checked)) label > span:first-child { opacity: .62; }
+.parts li:not(:has(:checked), .is-held) label > span:first-child { opacity: .62; }
 .parts .glass-toggle__track { scale: .86; transform-origin: 100% 50%; }
 .stagebox { position: relative; display: grid; place-items: center; min-width: 0; height: clamp(440px, 66vh, 680px); overflow: clip; background: radial-gradient(circle, color-mix(in srgb, var(--gl-color-text) 20%, transparent) 1px, transparent 1.5px) 0 0 / 20px 20px; }
 .preview { position: relative; box-sizing: content-box; width: calc(var(--iw) * var(--s) * 1px); height: calc(var(--ih) * var(--s) * 1px); overflow: clip; border: var(--b, 0px) solid #101214; border-radius: var(--r, 0px); background: #e9e4da; transition: width .6s cubic-bezier(.3, .9, .25, 1), height .6s cubic-bezier(.3, .9, .25, 1), border-radius .6s, border-width .6s; }
@@ -258,7 +261,7 @@ body.is-showing .bar:not(:focus-within) { translate: 0 -96px; opacity: 0; pointe
   .look__view { min-height: 0; aspect-ratio: 4 / 3.6; }
   .look__words { padding: 4px 20px 0; }
   .bench__top > div { width: 100%; justify-content: space-between; }
-  .bench__top .drop { flex: 1; } .drop button { padding: 0 8px; }
+  .bench__top .drop { flex: 1 1 auto; } .drop button { padding: 0 8px; } /* as wide as its words, or it takes a line of its own */
   .stagebox { height: 560px; }
   .use { background-size: auto 200%; background-position: 30% 5%; } /* the quiet corner of the photo, for the words */
   .is-live .use__track { animation-duration: 38s; }
